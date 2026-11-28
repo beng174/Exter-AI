@@ -15,6 +15,7 @@ import {AdMediaStorage,mediaDiskHealth} from "./storage.js";
 import {claimAdMedia,enqueueAdMedia,stepAdMedia,scheduleAdMedia} from "./jobs.js";
 import {brokerAcknowledgement,workerDiagnostic,type WorkerObserver} from "../infrastructure/worker-diagnostics.js";
 import {clearWorkerFailures} from "../infrastructure/worker-recovery.js";
+import {recoverRejectedMediaStarts} from "./rejected-starts.js";
 import {protectSettingsMutation} from "../request-guard.js";
 import {assertProxySupport} from "../connectors/http.js";
 import type {CreativeGalleryService} from "../demo/gallery.js";
@@ -114,11 +115,14 @@ export function attachAdMedia(app:Express,db:DatabaseSync,getPool=infrastructure
     if(!mediaEnabled()||!process.env.APIFY_TOKEN?.trim()||mediaGbpRate(process.env)===null){res.status(409).json({error:"Enable configured media collection in Render first."});return;}
     try{
       const pool=getPool(),rows=await pool.query("SELECT id FROM watchlists WHERE platform='Meta' AND workspace_id=$1 AND enabled AND purpose='brand' AND ($2::text IS NULL OR brand_key=$2) ORDER BY id",[brand.id,typeof req.body?.brandKey==='string'?req.body.brandKey:null]);
-      // Explicit retries resume safe existing checkpoints. Uncertain paid starts stay blocked.
-      const resumed=await pool.query("UPDATE ad_media_runs SET status=CASE WHEN actor_run_id IS NULL THEN 'queued' ELSE 'running' END,error_kind=NULL,available_at=now() WHERE workspace_id=$1 AND status='paused' AND (reservation_id IS NULL OR actor_run_id IS NOT NULL) AND (lease_until IS NULL OR lease_until<now()) RETURNING id",[brand.id]);
+      // An authentication rejection never started a paid run. Other uncertain starts stay blocked.
+      const recovered=await recoverRejectedMediaStarts(pool,brand.id,typeof req.body?.brandKey==='string'?req.body.brandKey:null);
+      const resumed=await pool.query("UPDATE ad_media_runs SET status=CASE WHEN actor_run_id IS NULL THEN 'queued' ELSE 'running' END,error_kind=NULL,available_at=now() WHERE workspace_id=$1 AND platform='Meta' AND ($2::text IS NULL OR brand_key=$2) AND status='paused' AND (reservation_id IS NULL OR actor_run_id IS NOT NULL) AND (lease_until IS NULL OR lease_until<now()) RETURNING id",[brand.id,typeof req.body?.brandKey==='string'?req.body.brandKey:null]);
       await clearWorkerFailures(pool,"media",resumed.rows.map(row=>row.id));
       for(const row of rows.rows)await enqueueAdMedia(pool,row.id);
-      res.status(202).json({queued:true});
+      const blocked=await pool.query("SELECT id FROM ad_media_runs WHERE workspace_id=$1 AND ($2::text IS NULL OR brand_key=$2) AND platform='Meta' AND status='uncertain' LIMIT 1",[brand.id,typeof req.body?.brandKey==='string'?req.body.brandKey:null]);
+      if(blocked.rowCount&&!resumed.rowCount){res.status(409).json({error:"A previous media run needs review before another paid request."});return;}
+      res.status(202).json({queued:true,recovered});
     }catch{res.status(503).json({error:"Missing media could not be queued. Saved files are retained."});}
   });
   app.get("/api/ad-media/files/:workspaceId/:brandKey/:nativeId/:artifactId",async(req,res)=>{

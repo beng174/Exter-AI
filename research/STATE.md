@@ -1329,3 +1329,24 @@ disabled collection, active leases, paid work and validation gates stay protecte
 No migration or new settings are required; deploy web, worker and scheduler.
 No live provider requests were used for verification. Check results are recorded
 in the PR and .agent/plans/tiktok-date-recovery.md.
+
+### 28 November 2026: ION8 population and rejected media-start recovery
+
+Live app health confirmed 345 official ION8 Meta ads with reach/demographics and
+completed indexing, but zero retained previews. A media start on 18 November
+received HTTP 401 and was marked as an uncertain paid start; its reserve and
+checkpoint blocked subsequent preview requests. A targeted fix releases only
+confirmed 401 start holds, preserving the ledger, initial hold, request history
+and diagnostics. Explicit Collect missing media recovers these old checkpoints;
+network/429/5xx or otherwise uncertain starts remain blocked for review. The collect
+API reports that blocker instead of claiming successful queueing. No schema,
+provider prices, budgets, index request paths or schedule change.
+
+Live operations: corrected ION8's website-backed primary categories to water
+bottles, kids water bottles and stainless steel water bottles. Retried Meta
+collection: access remains refused with Graph code 10, subcode 2332002. Reran
+TikTok discovery: no domain-backed advertiser match was found, so none was
+confirmed. Tagging remains queued behind the existing inference budget threshold.
+Provider access, budget approval and deployment are still needed before claiming
+ION8 images, videos or full analysis are populated. Fixtures do not confirm live
+coverage or release any accuracy or own-account gates.

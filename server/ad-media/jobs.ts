@@ -7,6 +7,7 @@ import {PUBLIC_ROWS_SQL} from "../infrastructure/public-rows-sql.js";
 import {reserveCost} from "../infrastructure/budget.js";
 import {AdMediaActor,AdMediaError,actorMedia,providerId,finalMediaCostUsd,actorCounts,mediaActorInput,record,type ActorScope} from "./apify.js";
 import {AdMediaStorage,videoFitsDisk} from "./storage.js";
+import {releaseRejectedMediaStart} from "./rejected-starts.js";
 const ACTIVE=["queued","running","starting","uncertain","paused"];
 const isoDay=(value:unknown)=>value instanceof Date?value.toISOString().slice(0,10):String(value).slice(0,10);
 function yearStart(now:Date){const date=new Date(now),month=date.getUTCMonth();date.setUTCFullYear(date.getUTCFullYear()-1);if(date.getUTCMonth()!==month)date.setUTCDate(0);return date.toISOString().slice(0,10);}
@@ -106,7 +107,11 @@ export async function stepAdMedia(pool:pg.Pool,id:string,owner:string,options:{n
         const started=await actor.start(scope);
         if(!providerId(started.id)||!providerId(started.defaultDatasetId))throw new AdMediaError("output");
         await client.query("UPDATE ad_media_runs SET status='running',actor_run_id=$3,dataset_id=$4,available_at=now() WHERE id=$1 AND lease_owner=$2",[id,owner,started.id,started.defaultDatasetId]);
-      }catch(error){options.onFailure?.(error);await update("uncertain","uncertain");}
+      }catch(error){
+        const rejected=error instanceof AdMediaError&&error.kind==='provider'&&error.httpStatus===401;
+        if(!rejected||!await releaseRejectedMediaStart(client,id,owner))await update("uncertain","uncertain");
+        options.onFailure?.(error);
+      }
       return true;
     }
     // Read terminal state before the dataset tail, so a final append cannot be missed.
