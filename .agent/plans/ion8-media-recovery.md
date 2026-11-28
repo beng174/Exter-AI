@@ -10,7 +10,8 @@ Do not bypass unresolved paid starts, change budgets without approval, or invent
 - [x] 2026-11-28 21:33 UTC: retry collection and discovery; correct website-backed categories.
 - [x] 2026-11-28 21:36 UTC: implement narrow 401 start recovery with preserved holds/history.
 - [x] 2026-11-28 21:44 UTC: all four checks and 667 unit tests pass; eight focused database/API recovery fixtures pass.
-- [ ] Finish the full infrastructure suite and final-commit CI; open the PR against exter-test-drive.
+- [x] 2026-11-28 21:45 UTC: full infrastructure suite passes (137 tests, no skips).
+- [x] 2026-11-28 21:45 UTC: PR 45 opened against exter-test-drive. Final-commit CI is tracked at https://github.com/beng174/Exter-AI/pull/45.
 - [ ] Deploy the reviewed fix, restore provider access and verify retained previews live.
 
 ## Surprises and discoveries
@@ -32,8 +33,8 @@ ledger row and original hold; keep its ID in the run's controlled input metadata
 
 ## Outcomes and retrospective
 The narrow recovery and HTTP action fixtures pass, alongside all four checks.
-Full infrastructure verification and CI are in progress. Live previews are not
-yet fixed. Source
+All 137 infrastructure fixtures pass. Final-commit CI is recorded on PR 45.
+Live previews are not yet fixed. Source
 credentials, budget approval and deployment remain external blockers.
 
 ## Context and orientation
