@@ -1,3 +1,4 @@
+import {organicHandle,organicUrl} from '../../shared/organic/rules.js';
 import {tikTokPublishedWindow} from "./tiktok-dates.js";
 import { createHash } from "node:crypto";
 import { isIP } from "node:net";
@@ -125,6 +126,23 @@ export class TikTokCommercialConnector {
             if (this.#pendingToken === request)
                 this.#pendingToken = null;
         }
+    }
+    /** OR-03: disclosures cover EEA creators, not UK creator coverage. */
+    async commercialContent(query:{handles:string[];from:string;to:string;cursor?:{searchId:string;queryHash:string;fingerprint:string};signal?:AbortSignal}){
+      const window=tikTokPublishedWindow(new Date(this.now())),to=query.to>window.to?window.to:query.to;
+      if(!query.handles.length||query.handles.length>20||query.handles.some(h=>organicHandle(h)!==h)||!sourceDate(query.from)||!sourceDate(to)||query.from>to||query.from<window.from)throw new TikTokCommercialError('configuration','Choose saved creators and a completed date window.');
+      const input={filters:{content_published_date_range:{min:query.from.replaceAll('-',''),max:to.replaceAll('-','')},creator_country_code:'ALL',creator_usernames:[...new Set(query.handles)].sort()},max_count:50};
+      const queryHash=createHash('sha256').update(JSON.stringify(input)).digest('hex');
+      if(query.cursor&&(query.cursor.queryHash!==queryHash||!query.cursor.searchId||query.cursor.searchId.length>2000||!/^[a-f0-9]{64}$/.test(query.cursor.fingerprint)))throw new TikTokCommercialError('configuration','The saved partnership cursor belongs to another query.');
+      const token=await this.token(query.signal),body=await this.json('/v2/research/adlib/commercial_content/query/?fields=id,create_timestamp,create_date,label,brand_names,creator,videos',{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({...input,...(query.cursor?{search_id:query.cursor.searchId}:{})})},query.signal),data=record(body.data);
+      if(!Array.isArray(data.commercial_contents)||data.commercial_contents.length>50||![true,false,'true','false'].includes(data.has_more as boolean))throw new TikTokCommercialError('schema','TikTok returned an unsupported partnership page.');
+      const secrets=[token,this.#env.TIKTOK_CLIENT_KEY!,this.#env.TIKTOK_CLIENT_SECRET!],rows=data.commercial_contents.flatMap(value=>{const r=record(value),creator=record(r.creator),handle=organicHandle(creator.username),names=Array.isArray(r.brand_names)?r.brand_names.map(v=>safeTikTokMessage(v,secrets).slice(0,100)).filter(Boolean).slice(0,20):[];
+       if(!handle||!Array.isArray(r.videos))return [];
+       return r.videos.slice(0,10).flatMap(value=>{const v=record(value),post=organicUrl(v.url);if(!post||post.author!==handle)return [];const created=typeof r.create_timestamp==='number'?new Date(r.create_timestamp*1000):new Date(String(r.create_date).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'));
+        if(!Number.isFinite(created.getTime()))return [];return [{...post,publishedAt:created.toISOString(),brandNames:names,label:safeTikTokMessage(r.label,secrets).slice(0,100)}];});});
+      const fingerprint=createHash('sha256').update(JSON.stringify(rows.map(r=>r.id))).digest('hex'),more=data.has_more===true||data.has_more==='true';
+      if(more&&(typeof data.search_id!=='string'||!data.search_id||data.search_id.length>2000||secrets.some(s=>String(data.search_id).includes(s))||query.cursor?.fingerprint===fingerprint))throw new TikTokCommercialError('schema','TikTok returned a repeating partnership page.');
+      return {rows,cursor:more?{searchId:String(data.search_id),queryHash,fingerprint}:null,coverage:'EEA creators; UK creators are not covered by this register.'};
     }
     async advertisers(searchTerm:string,signal?:AbortSignal){
       if(!searchTerm.trim()||searchTerm.length>50)throw new TikTokCommercialError("configuration","Use an advertiser name of at most 50 characters.");

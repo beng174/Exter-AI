@@ -1,3 +1,4 @@
+import {workOrganicOnce,scheduleOrganic} from '../organic/jobs.js';
 import {workTikTokOnce,scheduleTikTok} from "../tiktok/jobs.js";
 import {workCreativeIndexOnce,enqueueAllCreativeIndexes} from "./creative-index-jobs.js";
 import {workOnboardingOnce} from "../onboarding/worker.js";
@@ -18,7 +19,7 @@ try {
     onProgress: phase => console.log(`Database initialisation: ${phase}.`),
     onRetry: error => console.warn(`${migrationDiagnostic(error)} Retrying within the startup deadline.`),
   });
-  if (role === "scheduler") {await schedule(pool);await scheduleTikTok(pool);await enqueueAllCreativeIndexes(pool);}
+  if (role === "scheduler") {await schedule(pool);await scheduleTikTok(pool);await scheduleOrganic(pool);await enqueueAllCreativeIndexes(pool);}
   else if (role === "migrate") { /* schema is ready */ }
   else if (role === "worker") {
     const shutdown = new AbortController();
@@ -32,6 +33,7 @@ try {
       {type:"collection",run:observer=>workTikTokOnce(pool,observer)},
       {type:"owned",run:observer=>workOwnedOnce(pool,observer)},
       {type:"media",run:observer=>workAdMediaOnce(pool,observer)},
+      {type:"organic",run:observer=>workOrganicOnce(pool,observer)},
       {type:"creators",run:observer=>workCreatorDiscoveryOnce(pool,{...observer,thumbnail:(workspace,profile)=>retainCreatorPreviews(pool,workspace,profile)})},
       {type:"categories",run:observer=>workPublicCategoriesOnce(pool,observer)},
       {type:"kernel",run:observer=>{const client=configuredKernelArtifactClient();return client?workKernelOnce(pool,client,{...observer,signal:shutdown.signal}):Promise.resolve(false);}},

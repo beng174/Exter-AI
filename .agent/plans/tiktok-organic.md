@@ -3,18 +3,24 @@
 ## Purpose and big picture
 Implement OR-01 to OR-07 in PRODUCT-SPEC: domain-backed brand identities, public
 posts and creator references, budgeted daily jobs, retained media, existing
-47-factor analysis, Organic research and genuine organic Working Score inputs.
+native fixed-taxonomy analysis, Organic research and genuine organic Working Score inputs.
 Instagram is reserved in interfaces but no Instagram collection is enabled.
 
 ## Progress
 - [x] 2026-11-29 UTC: read current target 11b3121, repository rules and source contracts.
 - [x] 2026-11-29 UTC: document OR-01 to OR-07 before product code.
-- [ ] Implement pure public-post rules, additive schema and guarded durable sources.
-- [ ] Wire collection, media, analysis, creators, scores and bounded read models.
-- [ ] Build Organic/account controls using Exter shared components; capture fixtures.
+- [x] 2026-11-29 UTC: implemented pure post rules, additive schema and durable guarded sources.
+- [x] 2026-11-29 UTC: wired collection/media/native analysis, creator references, unchanged score weights and bounded reads.
+- [x] 2026-11-29 UTC: built Organic/account controls; browser fixtures pass at 390/1280/1440/1920px.
 - [ ] Run all four checks, infrastructure fixtures and final-commit CI; open PR.
 
 ## Surprises and discoveries
+The owner confirmed the 47-factor schema does not exist yet. Reuse the current
+analysis; the following PR will define a shared versioned schema. A cold 20,000-post
+fixture exposed PostgreSQL choosing a date index per reference. An identity-first
+bounded read now passes the two-second check without requiring ANALYZE or raw
+payloads in web memory.
+
 The official commercial-content endpoint covers EEA creators and explicitly
 excludes UK creators. Its rows contain disclosures and post links, not metrics or
 video downloads. Query known creator handles; join exact post URLs to public
@@ -32,8 +38,12 @@ Use Organic as a new Research view with existing Exter layouts; no supplied new
 reference exists. No models, plans, budgets or existing collection flags change.
 
 ## Outcomes and retrospective
-Documentation prepared; implementation and fixture verification pending. No live
-provider or production-data operations form part of this development task.
+Organic tracking is implemented. Unit checks passed (674); the full infrastructure
+run passed (151) before the final added input/version and cancellation fixtures.
+Final expanded integration and CI are running. Screenshots/audit are in
+output/playwright/organic/. No live provider or production-data operation occurred.
+The owner confirmed the new 47-factor schema is a separate following PR; nullable
+profile_version and persisted public analysis_inputs prepare that extension.
 
 ## Context and orientation
 server/creators/apify.ts supplies auth, paid holds, retries and final accounting.

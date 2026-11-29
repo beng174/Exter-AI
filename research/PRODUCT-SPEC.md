@@ -598,7 +598,13 @@ never bypasses strict qualification or publishes an unqualified creator in Resul
 
 After collection, queue the 20 highest-view brand posts and 20 highest-view
 creator-reference posts per tracked brand/window for the existing video/image
-analysis and fixed 47-factor profiling. Rank known views first; missing views
+analysis and its fixed field taxonomy. The owner confirmed the new 47-factor
+schema belongs in a separate following PR. Reuse current fields and validation
+without changing prompts here. Store versioned analysis inputs (public post text,
+context, format, timing and retained media references) plus a nullable
+`profile_version` field, so the next schema can reuse the original inputs.
+Do not claim a 47-factor profile exists before that follow-up is implemented.
+Rank known views first; missing views
 never become zero. Keep the same prompts, model methods, budgets and per-file
 reuse. Changed metrics do not rerun a completed analysis of unchanged media/copy.
 Protect unknown paid analysis starts; keep failure and coverage visible.

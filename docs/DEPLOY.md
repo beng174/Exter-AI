@@ -1789,3 +1789,81 @@ Meta code 10/subcode 2332002 requires restoring Ad Library authorisation before
 Retry collection. Analysis also needs room under the existing inference budget;
 change that limit only with owner approval. A successful queue response alone
 never establishes retained previews or completed analysis.
+
+## Organic TikTok posts (OR-01..07, 29 November 2026)
+
+This is separate from public ads and Instagram creator discovery. No existing
+collection switch, model setting, service plan or budget limit changes. Fixtures
+are not live verification and do not release any validation gate.
+
+Deployment order:
+
+1. Deploy this commit to `exter-ai`, `exter-worker` and `exter-scheduler` from
+   `exter-test-drive`. Run `npm run db:migrate` once using the deployed environment
+   before starting the new jobs. The migration adds organic tables/indexes and an
+   optional provider-run foreign key. It preserves ads, analyses and cost history.
+2. On all three services set `APIFY_TIKTOK_ACTOR_ID=clockworks/tiktok-scraper`.
+   The maintained profile/post/search actor's documented input matches this
+   adapter: profiles, search queries, hashtags, post URLs, completed-date bounds
+   and `resultsPerPage`. An alternative actor must accept the same contract and
+   return canonical post URLs, `authorMeta`, counts and media fields. No download,
+   subtitle or AI actor add-ons are enabled.
+3. Keep `APIFY_TOKEN` in Render secrets on web and scheduler; configure it on
+   worker as well for consistent health/configuration. Use the existing
+   `APIFY_REQUEST_RESERVE_GBP` and `EXTER_AD_MEDIA_GBP_PER_USD` on all three.
+   Each paid start reserves the configured amount, sets `maxTotalChargeUsd`,
+   persists its run/dataset identity before polling, then settles authenticated
+   final usage. Unknown starts/charges keep their hold and need review; they are
+   never silently replayed. Existing 90%-of-budget and disk guards still apply.
+4. Reuse `EXTER_AD_MEDIA_BROKER_ORIGIN` and the matching secret broker token on
+   web/worker. Workers delegate bounded source/media steps to the authenticated
+   web broker; the worker never assumes access to the web disk. Retained files
+   use the existing bounded raster/video storage and 720p H.264 conversion.
+   Videos stop at the existing 80% disk threshold. Signed URLs are used immediately
+   and discarded; only canonical post URLs and opaque dataset offsets persist.
+5. For the optional partnership register, keep the existing `TIKTOK_CLIENT_KEY`
+   and `TIKTOK_CLIENT_SECRET` on web. Approved `research.adlib.basic` access is
+   required. The official commercial-content endpoint **excludes UK and Swiss
+   creators**. Exter queries known creator handles with `creator_country_code=ALL`
+   for EEA disclosures, then exact-filters brand names and post URLs. This source
+   supplies labels/links, not engagement or downloads. UK posts come from public
+   scrapes and their published disclosures; do not claim UK register coverage.
+6. Open **Organic > Find official accounts** (also **Data sources > Organic
+   TikTok**). Website/Page checks are free; ambiguous accounts need confirmation
+   or manual entry. A paid profile lookup has a separate cost review. Set only
+   brand-specific hashtags. Choose **Review collection cost** before enabling
+   daily tracking for each account. The view shows the lookup maximum, remaining
+   provider budget and AI request reserve before approval. Actual actor charges
+   and remaining holds appear per run. Analysis costs remain token estimates,
+   shown in post details and the existing AI ledger, not provider invoices.
+7. The first approved run covers a completed 90-day window. Daily runs share
+   the existing **03:00 Europe/London** slot and re-pull seven days for restated
+   counts. Sources are deliberately bounded (up to 200 posts per lookup and 50
+   lookups per approved plan); the UI calls them a saved sample, not exhaustive
+   coverage. Repeated post IDs/brand mentions count once. Missing media retries
+   saved dataset rows up to three times for free, then the next approved plan may
+   refresh up to 50 exact missing-post URLs. Never increase a budget to bypass a
+   pause. Stop aborts paid work, imports partial results and reconciles usage.
+8. Top 20 brand and 20 creator posts per account use the unchanged native
+   video/image analysers in a separate `organic-analysis.db` beside `EXTER_DB_PATH`.
+   They cannot leak into the ad index or ad counts. Restarted paid analyses are
+   marked interrupted, not replayed. The owner confirmed the 47-factor schema is a separate following PR. This
+   branch stores the full existing fields, original analysis inputs and a nullable
+   `profile_version` hook; no new checklist or prompt is introduced here.
+   Only the same media file or a manually confirmed concept can supply Organic
+   response in the same-platform Working Score. Ten eligible brand baseline posts
+   are required. Existing weights and official reach/dates remain unchanged.
+
+Privacy: public captions, minimal professional handles, aggregate counters and
+post media only. No private profiles, DMs, follower lists, commenter identities
+or personal contact details. Organic account/post/creator deletion suppresses
+re-import and removes its references from trends, scores and analysis reads.
+Costs and unrelated ad evidence stay intact. In-flight native analysis writes
+are fenced in the separate namespace. Retained content-addressed files may also
+be referenced by ads; deletion removes access/references without deleting shared
+ad media. Apply the existing retention policy to unreferenced disk objects.
+
+After deployment, confirm one domain-backed account, approve its displayed cost
+within the existing budget, then verify real posts, previews, counters, source
+labels, final charge and the following daily run. No live scrape or model call
+was made while developing this change.

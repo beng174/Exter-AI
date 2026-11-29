@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS backup_runs(id bigint GENERATED ALWAYS AS IDENTITY PR
 
 -- Durable worker supervision is separate from provider attempts and paid holds.
 CREATE TABLE IF NOT EXISTS worker_job_failures (
- job_type text NOT NULL CHECK(job_type IN ('onboarding','collection','owned','media','creators','categories','kernel')),
+ job_type text NOT NULL CHECK(job_type IN ('onboarding','collection','owned','media','creators','categories','kernel','index','organic')),
  job_id text NOT NULL,workspace_id text,failures integer NOT NULL CHECK(failures>=0),
  status text NOT NULL CHECK(status IN ('retrying','paused','resolved')),last_error jsonb NOT NULL,
  resume_status text,last_failed_at timestamptz NOT NULL DEFAULT clock_timestamp(),next_attempt_at timestamptz,
@@ -332,7 +332,7 @@ CREATE TABLE IF NOT EXISTS creative_index_jobs (
  lease_owner text,lease_until timestamptz
 );
 ALTER TABLE worker_job_failures DROP CONSTRAINT IF EXISTS worker_job_failures_job_type_check;
-ALTER TABLE worker_job_failures ADD CONSTRAINT worker_job_failures_job_type_check CHECK(job_type IN ('onboarding','collection','owned','media','creators','categories','kernel','index'));
+ALTER TABLE worker_job_failures ADD CONSTRAINT worker_job_failures_job_type_check CHECK(job_type IN ('onboarding','collection','owned','media','creators','categories','kernel','index','organic'));
 
 -- TK-01..07: one public identity namespace per platform; original Meta rows remain.
 ALTER TABLE watchlists ADD COLUMN IF NOT EXISTS platform text NOT NULL DEFAULT 'Meta' CHECK(platform IN ('Meta','TikTok'));
@@ -398,4 +398,74 @@ CREATE INDEX IF NOT EXISTS web_creative_hash_key ON web_creative_index(workspace
 CREATE TABLE IF NOT EXISTS creator_forecast_validation (
  workspace_id text NOT NULL,model_id text NOT NULL,data jsonb NOT NULL,
  PRIMARY KEY(workspace_id,model_id),FOREIGN KEY(workspace_id,model_id) REFERENCES creator_forecast_models(workspace_id,id) ON DELETE CASCADE
+);
+
+-- OR-01..07: public posts stay separate from ads and private account outcomes.
+CREATE TABLE IF NOT EXISTS organic_accounts (
+ id text PRIMARY KEY,workspace_id text NOT NULL,brand_key text NOT NULL,name text NOT NULL,domain text NOT NULL,
+ platform text NOT NULL CHECK(platform IN ('TikTok','Instagram')),handle text,confirmed_by text,
+ revision integer NOT NULL DEFAULT 1,enabled boolean NOT NULL DEFAULT false,
+ status text NOT NULL DEFAULT 'not_requested',candidates jsonb NOT NULL DEFAULT '[]',hashtags jsonb NOT NULL DEFAULT '[]',
+ approved_plan jsonb,last_successful_check timestamptz,error text,deleted_at timestamptz,
+ UNIQUE(workspace_id,brand_key,platform)
+);
+CREATE TABLE IF NOT EXISTS organic_jobs (
+ id text PRIMARY KEY,account_id text NOT NULL REFERENCES organic_accounts,workspace_id text NOT NULL,
+ revision integer NOT NULL,kind text NOT NULL CHECK(kind IN ('discover','collect','analysis','disclosures','media')),
+ status text NOT NULL DEFAULT 'queued',config jsonb NOT NULL DEFAULT '{}',state jsonb NOT NULL DEFAULT '{}',
+ posts_saved integer NOT NULL DEFAULT 0,error text,stop_requested boolean NOT NULL DEFAULT false,
+ lease_owner text,lease_until timestamptz,available_at timestamptz NOT NULL DEFAULT now(),
+ started_at timestamptz NOT NULL DEFAULT now(),finished_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS organic_jobs_due ON organic_jobs(available_at) WHERE status IN ('queued','running');
+CREATE TABLE IF NOT EXISTS organic_schedule_slots (
+ account_id text NOT NULL REFERENCES organic_accounts,day date NOT NULL,job_id text NOT NULL REFERENCES organic_jobs,PRIMARY KEY(account_id,day)
+);
+ALTER TABLE creator_provider_runs ADD COLUMN IF NOT EXISTS organic_job_id text REFERENCES organic_jobs;
+CREATE UNIQUE INDEX IF NOT EXISTS organic_provider_step ON creator_provider_runs(organic_job_id,phase,step) WHERE organic_job_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS organic_posts (
+ workspace_id text NOT NULL,platform text NOT NULL,post_id text NOT NULL,author text NOT NULL,
+ published_at timestamptz NOT NULL,url text NOT NULL,data jsonb NOT NULL,content_hash text NOT NULL,
+ views bigint,likes bigint,comments bigint,shares bigint,saves bigint,format text,
+ media jsonb NOT NULL DEFAULT '[]',media_status text NOT NULL DEFAULT 'not_requested',media_hash text,
+ media_attempts integer NOT NULL DEFAULT 0,dataset_id text,dataset_offset integer,
+ analysis jsonb,analysis_status text NOT NULL DEFAULT 'not_requested',analysis_attempt text,analysis_hash text,
+ analysis_inputs jsonb,profile_version text,
+ last_confirmed_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(workspace_id,platform,post_id)
+);
+CREATE INDEX IF NOT EXISTS organic_posts_page ON organic_posts(workspace_id,platform,published_at DESC,post_id);
+CREATE INDEX IF NOT EXISTS organic_posts_author ON organic_posts(workspace_id,platform,author,published_at DESC);
+CREATE INDEX IF NOT EXISTS organic_posts_identity ON organic_posts(post_id,platform,workspace_id);
+CREATE TABLE IF NOT EXISTS organic_observations (
+ id bigserial PRIMARY KEY,workspace_id text NOT NULL,platform text NOT NULL,post_id text NOT NULL,
+ data jsonb NOT NULL,content_hash text NOT NULL,observed_at timestamptz NOT NULL,last_confirmed_at timestamptz NOT NULL,
+ FOREIGN KEY(workspace_id,platform,post_id) REFERENCES organic_posts ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS organic_observations_latest ON organic_observations(workspace_id,platform,post_id,observed_at DESC);
+CREATE TABLE IF NOT EXISTS organic_post_brands (
+ account_id text NOT NULL REFERENCES organic_accounts,workspace_id text NOT NULL,platform text NOT NULL,post_id text NOT NULL,
+ kind text NOT NULL CHECK(kind IN ('brand','creator')),account_revision integer NOT NULL DEFAULT 1,matched_by jsonb NOT NULL,disclosure text NOT NULL,
+ disclosure_flags jsonb NOT NULL DEFAULT '[]',promotional boolean NOT NULL DEFAULT false,official_label text,
+ PRIMARY KEY(account_id,platform,post_id),FOREIGN KEY(workspace_id,platform,post_id) REFERENCES organic_posts ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS organic_brand_posts ON organic_post_brands(workspace_id,account_id,disclosure,post_id);
+CREATE INDEX IF NOT EXISTS organic_post_references ON organic_post_brands(workspace_id,platform,post_id,account_id);
+CREATE TABLE IF NOT EXISTS organic_topics (
+ workspace_id text NOT NULL,platform text NOT NULL,post_id text NOT NULL,theme text NOT NULL,basis text NOT NULL,
+ PRIMARY KEY(workspace_id,platform,post_id,theme),FOREIGN KEY(workspace_id,platform,post_id) REFERENCES organic_posts ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS organic_ad_links (
+ account_id text NOT NULL REFERENCES organic_accounts,workspace_id text NOT NULL,brand_key text NOT NULL,
+ platform text NOT NULL,post_id text NOT NULL,ad_id text NOT NULL,basis text NOT NULL CHECK(basis IN ('same_media','confirmed_concept')),
+ created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(account_id,platform,post_id,ad_id),
+ FOREIGN KEY(workspace_id,platform,post_id) REFERENCES organic_posts ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS organic_ad_signals (
+ workspace_id text NOT NULL,brand_key text NOT NULL,platform text NOT NULL,ad_id text NOT NULL,
+ value numeric NOT NULL,baseline numeric NOT NULL,baseline_sample integer NOT NULL,post_ids jsonb NOT NULL,evidence jsonb NOT NULL DEFAULT '[]',
+ checked_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(workspace_id,brand_key,platform,ad_id)
+);
+CREATE TABLE IF NOT EXISTS organic_suppression (
+ workspace_id text NOT NULL,platform text NOT NULL,kind text NOT NULL CHECK(kind IN ('post','author','account')),
+ value text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(workspace_id,platform,kind,value)
 );

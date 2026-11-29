@@ -1350,3 +1350,31 @@ confirmed. Tagging remains queued behind the existing inference budget threshold
 Provider access, budget approval and deployment are still needed before claiming
 ION8 images, videos or full analysis are populated. Fixtures do not confirm live
 coverage or release any accuracy or own-account gates.
+
+### 29 November 2026: organic TikTok tracking (OR-01..07)
+
+Docs-first implementation adds separate public-post accounts, durable paid-run
+checkpoints and change-only observations. Official handles need a website-domain
+match or manual confirmation. A reviewed cost plan enables a 90-day window and
+daily 03:00 London refresh; provider and AI budgets remain unchanged. Public
+creator references are exact-filtered and kept outside qualified creator Results.
+Posts retain local images/video, native analysis and versioned public analysis
+inputs. `profile_version` is nullable for the next schema. The owner confirmed
+that the new 47-factor profile is a separate PR; creator matching/narratives follow
+later. No analysis prompt or model change is part of organic tracking.
+
+Organic uses bounded SQL, source labels, counters, format/hook/sound breakdowns,
+disclosure comparisons and weekly creator themes. Same-file or explicitly
+confirmed concepts can fill the existing 15% Organic response component after
+ten eligible brand baseline posts. Shared calculations and SQL fixtures agree;
+reach, dates, other weights and private outcomes are unchanged. A cold 20,000-post
+fixture checks a 48-post page and aggregates under two seconds without full web
+loads. Stop/account changes reconcile known paid runs. Deletion suppresses
+re-import and fences late native-analysis writes.
+
+The official partnership register excludes UK/Swiss creators; UK coverage comes
+from public feeds and published disclosures, not the EEA register. Provider search
+caps are labelled as a saved sample. Fixtures and screenshots are not live
+verification. Activation needs deployment/migration, the configured TikTok actor
+and the owner's in-app cost approval. Phase 0/Phase 1 own-account live gates remain
+open, and low-cost kernel tasks remain paused.

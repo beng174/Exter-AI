@@ -120,7 +120,7 @@ export function normaliseApifyCreators(rows: unknown[], platform: CreatorPlatfor
 }
 
 class CreatorRequestError extends CreatorProviderError {constructor(code:ConstructorParameters<typeof CreatorProviderError>[0],message:string,readonly temporary=false,readonly retryAfterMs=0){super(code,message);}}
-export interface CreatorRunHooks {scope?:CreatorRunScope;progress?:(run:CreatorActorRun)=>Promise<void>; source?:"hashtag"; shouldStop?:()=>Promise<boolean>}
+export interface CreatorRunHooks {scope?:CreatorRunScope;progress?:(run:CreatorActorRun)=>Promise<void>; source?:"hashtag"; purpose?:"organic"; shouldStop?:()=>Promise<boolean>}
 /** Paid starts are never retried. Only authenticated reads may retry. */
 export class ApifyCreatorProvider implements CreatorDiscoveryProvider {
  private readonly env:Record<string,string|undefined>;private readonly token:string;private readonly timeout:number;
@@ -167,7 +167,7 @@ export class ApifyCreatorProvider implements CreatorDiscoveryProvider {
  }
  private async progress(row:CreatorActorRun,hooks:CreatorRunHooks,signal?:AbortSignal){
   if(this.tracking())await trackCreatorProgress(this.pool(),row);
-  if(row.datasetId&&!finalActorStatus(row.status))try{const meta=record(record(await this.read(`/v2/datasets/${row.datasetId}`,signal)).data);if(Number.isSafeInteger(meta.itemCount)&&meta.itemCount>=0)row.found=meta.itemCount;}catch{/* Missing progress never terminates paid work. */}
+  if(row.datasetId&&(!finalActorStatus(row.status)||hooks.purpose==="organic"))try{const meta=record(record(await this.read(`/v2/datasets/${row.datasetId}`,signal)).data);if(Number.isSafeInteger(meta.itemCount)&&meta.itemCount>=0)row.found=meta.itemCount;}catch{/* Missing progress never terminates paid work. */}
   if(this.tracking())await trackCreatorProgress(this.pool(),row);
   await this.options.progress?.(row);await hooks.progress?.(row);
  }
@@ -192,7 +192,7 @@ export class ApifyCreatorProvider implements CreatorDiscoveryProvider {
     if(this.tracking())await trackCreatorReservation(this.pool(),hooks.scope??{},row,actor);
     accounting.requestAttempts++;
     const charge=Math.floor(reserve/conversion*100)/100;
-    row=this.state(await this.json(`/v2/acts/${actor}/runs?timeout=${platform==="instagram"?900:120}&maxItems=${maximum}&maxTotalChargeUsd=${charge}&restartOnError=false`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(input)},signal),row);
+    row=this.state(await this.json(`/v2/acts/${actor}/runs?timeout=${platform==="instagram"||hooks.purpose==="organic"?900:120}&maxItems=${maximum}&maxTotalChargeUsd=${charge}&restartOnError=false`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(input)},signal),row);
    }else if(!row.runId)throw new CreatorProviderError("pending","The earlier paid start needs its run ID before it can continue.",accounting);
    else row=this.state(await this.read(`/v2/actor-runs/${row.runId}`,signal),row);
    let abortSent=false;
@@ -214,7 +214,7 @@ export class ApifyCreatorProvider implements CreatorDiscoveryProvider {
    }}catch(e){if(!waitSignal.aborted || signal?.aborted)throw e;}
    if(finalActorStatus(row.status)&&row.usageUsd===null)try{row=this.state(await this.read(`/v2/actor-runs/${row.runId}`,signal),row);account();await this.progress(row,hooks);}catch{/* Unknown real charges retain their hold. */}
    if(finalActorStatus(row.status)&&row.usageUsd!==null){if(this.options.settle)await this.options.settle(row);else if(this.tracking())await settleCreatorRun(this.pool(),row);}
-   if(row.datasetId)for(let offset=0;offset<maximum;offset+=PAGE_SIZE){const limit=Math.min(PAGE_SIZE,maximum-offset),items=await this.read(`/v2/datasets/${row.datasetId}/items?clean=true&format=json&limit=${limit}&offset=${offset}`,signal);if(!Array.isArray(items)||items.length>limit)throw new CreatorProviderError("invalid_output","The provider returned an unsupported result page.");rows.push(...items);if(items.length<limit)break;}
+   if(row.datasetId&&hooks.purpose!=="organic")for(let offset=0;offset<maximum;offset+=PAGE_SIZE){const limit=Math.min(PAGE_SIZE,maximum-offset),items=await this.read(`/v2/datasets/${row.datasetId}/items?clean=true&format=json&limit=${limit}&offset=${offset}`,signal);if(!Array.isArray(items)||items.length>limit)throw new CreatorProviderError("invalid_output","The provider returned an unsupported result page.");rows.push(...items);if(items.length<limit)break;}
    if(!finalActorStatus(row.status))throw new CreatorProviderError("pending","The provider run is still waiting for a final check. No new paid run was started.");
    if(!row.datasetId && row.status==="SUCCEEDED")throw new CreatorProviderError("invalid_output","The provider did not supply a result dataset.");
    if(row.datasetId)row.found=Math.max(row.found??0,rows.length);account();await this.progress(row,hooks);return {rows,accounting};
@@ -222,6 +222,27 @@ export class ApifyCreatorProvider implements CreatorDiscoveryProvider {
    if(row?.runId && (e instanceof CreatorRequestError && e.temporary || e instanceof CreatorProviderError && e.code==="cancelled"))error.code="pending";
    error.accounting=accounting;error.partialRows=rows;throw error;
   }
+ }
+ /** OR-02: bounded public-post input uses the existing paid-run and accounting machinery. */
+ async collectOrganic(input:Record<string,unknown>,maximum:number,hooks:CreatorRunHooks={}){
+  if(!Number.isInteger(maximum)||maximum<1||maximum>200)throw new CreatorProviderError("configuration","Choose up to 200 posts per lookup.");
+  return this.execute(input,maximum,"tiktok",undefined,{...hooks,purpose:"organic"});
+ }
+ async readOrganicRows(dataset:string,offset:number,limit=1){
+  if(!this.id(dataset)||!Number.isInteger(offset)||offset<0||!Number.isInteger(limit)||limit<1||limit>20)throw new CreatorProviderError("configuration","Choose a saved public-post page.");
+  const rows=await this.read(`/v2/datasets/${dataset}/items?clean=true&format=json&limit=${limit}&offset=${offset}`);
+  if(!Array.isArray(rows)||rows.length>limit)throw new CreatorProviderError("invalid_output","The public-post dataset could not be read.");return rows as unknown[];
+ }
+ /** Stop/reconcile a superseded organic identity without ever starting paid work. */
+ async stopOrganic(scope:CreatorRunScope):Promise<'untracked'|'uncertain'|'pending'|'complete'>{
+  if(!scope.organicJobId)throw new CreatorProviderError('configuration','Choose a saved public-post run.');
+  const prior=await storedCreatorRun(this.pool(),scope);if(!prior)return 'untracked';if(!prior.runId)return 'uncertain';
+  if(!this.token.trim())throw new CreatorProviderError('configuration','Restore the public-post token to reconcile this run.');
+  let row=this.state(await this.read(`/v2/actor-runs/${prior.runId}`),prior);
+  if(!finalActorStatus(row.status))row=this.state(await this.json(`/v2/actor-runs/${prior.runId}/abort`,{method:'POST'}),row);
+  await this.progress(row,{scope,purpose:'organic'});
+  if(finalActorStatus(row.status)&&row.usageUsd!==null)await settleCreatorRun(this.pool(),row);
+  return finalActorStatus(row.status)&&row.usageUsd!==null?'complete':'pending';
  }
  async inspectActor(source?:"hashtag"){return this.read(`/v2/acts/${source==="hashtag"?"apify~instagram-hashtag-analytics-scraper":actorId(this.env.APIFY_INSTAGRAM_ACTOR_ID)}`);}
  async inspectRun(id:string){if(!this.id(id))throw new CreatorProviderError("configuration","Check the provider run ID.");return this.read(`/v2/actor-runs/${id}`);}
