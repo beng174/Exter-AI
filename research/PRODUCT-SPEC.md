@@ -527,6 +527,149 @@ removes their new association/profile data and training artefacts containing it.
 No outreach, provider calls from reads, budget increases or official reach/date
 changes are authorised by this extension. Fixtures are not live verification.
 
+## Organic TikTok tracking (29 November 2026)
+
+Owner-authorised extension: TikTok now; Instagram later through the same platform
+interfaces. Public brand and creator posts are separate from ads and owned-account
+outcomes. Existing collection, media, analysis, budget and accuracy gates remain.
+
+### OR-01 Official accounts
+
+For each workspace brand and configured competitor, discover its official handle
+from its own website links, published Meta Page links, or exact-name profile
+candidates whose bio links to the saved domain. Auto-confirm only a domain-backed
+match. Otherwise show Needs one click, the source and manual entry. A manual
+confirmation is recorded separately from automatic domain proof. Replacing an
+account invalidates old job revisions without deleting collected history.
+
+### OR-02 Public posts and cost approval
+
+Use the existing server-side provider client with APIFY_TIKTOK_ACTOR_ID and the
+Render-only APIFY_TOKEN. Support the documented profile/search/hashtag/video input
+contract; reject unsupported actor configuration rather than guessing inputs.
+Before enabling collection, show the maximum posts per step, number of steps,
+estimated maximum GBP hold, remaining shared budget and the actor's charge cap.
+Store that approved plan on the account. Start with a 90-day backfill; collect
+and refresh that rolling window daily in the existing 03:00 Europe/London slot.
+Changes to account identity, actor or charge bounds need a fresh estimate.
+
+Use durable jobs with leases and revision checks, resumable provider runs and
+bounded result pages. Reserve before each paid start, persist its checkpoint
+before dispatch, never replay an uncertain start, reconcile authenticated final
+usage, and release unused reserve. A failed status read never aborts a paid run.
+Keep partial results after timeout/abort. Apply the existing provider budget,
+rate pacing, disk checks and authenticated web media broker. No provider calls
+from page reads, startup or fixtures; collection needs explicit cost approval.
+
+Save only public post ID/URL, author handle, publication date, caption, hashtags,
+sound ID/name, published views/likes/comments/shares/saves, duration and format.
+Missing counts are null, including saves. Preserve dated change-only observations
+and a latest-read record; a repeated state only advances last-confirmed time.
+Retain bounded video/image/poster files immediately, content-addressed and deduped,
+with the existing 720p and 80% disk controls. Never persist temporary media URLs,
+provider datasets, tokens or raw provider error bodies. Failed downloads retain
+a controlled reason and can be retried without buying unrelated posts again.
+
+### OR-03 Creator references and disclosures
+
+Discover public creator posts using the official handle, editable brand hashtags,
+brand-name queries and authors already seen in ads. Keep a post only when its
+caption, tags, mention or official brand_names explicitly references that brand.
+Use exact token/phrase boundaries; category-only matches and unrelated substring
+matches are rejected. Account discovery is separate from post discovery.
+
+Query the approved Commercial Content API's commercial_content endpoint for
+known creator handles. Its documented country coverage excludes UK creators;
+use its supported ALL/EEA coverage, show that limitation, and never infer a UK
+partnership from absence in that register. It supplies labels, named brands and
+post links, not engagement counts or downloadable videos. Join by canonical
+post ID/URL to public post observations, never by similar caption alone.
+
+Disclosure precedence is paid partnership/#ad/#sponsored, gifted/#gifted,
+affiliate/explicit commission or a stated discount code, then earned (no disclosure
+found). Preserve all disclosure flags and the matching public words/label.
+Earned describes an observed absence of disclosure, not proof of no payment.
+A promotional-content label on the brand's own post identifies self-promotion,
+not a creator's paid deal. Store source/basis and source dates with each result.
+Link creators and their post evidence to Creators as research candidates; this
+never bypasses strict qualification or publishes an unqualified creator in Results.
+
+### OR-04 Existing creative analysis
+
+After collection, queue the 20 highest-view brand posts and 20 highest-view
+creator-reference posts per tracked brand/window for the existing video/image
+analysis and fixed 47-factor profiling. Rank known views first; missing views
+never become zero. Keep the same prompts, model methods, budgets and per-file
+reuse. Changed metrics do not rerun a completed analysis of unchanged media/copy.
+Protect unknown paid analysis starts; keep failure and coverage visible.
+
+### OR-05 Organic page and calculations
+
+Add Research > Organic, with a brand/competitor selector and URL filters. Use
+shared page headers, source pills, tiles, post cards, tables and section spacing
+from Creatives/Creators and the design reference rules. No new screen reference
+exists for Organic; those existing Exter components define its layout.
+
+Show 90-day post counts, views, engagement, posting frequency, top posts, format,
+hook and sound breakdowns, organic vs disclosed paid posts, Creators talking about
+[brand], and category creator trends. Counts/bars/rows open the matching stored
+posts using URL filters. Use bounded SQL pages and aggregates, never all posts in
+web memory. Keep missing-value sections muted and explain gaps once. Source
+coverage, sample size, dates and last check accompany comparisons.
+
+Definitions for pure shared functions and matching SQL:
+- Interactions = likes + comments + shares, only when all three are known.
+  Saves are shown separately; differing source availability cannot change this
+  numerator. Engagement rate per post = interactions / positive views * 100.
+- Summary engagement = sum interactions / sum views * 100 across posts with all
+  required fields and positive views. Show that eligible denominator separately.
+  Never mix this with creator follower-based engagement or ad reach.
+- Posting frequency = distinct posts / inclusive calendar days in the selected
+  window * 7 (posts per week). Partial collection is labelled as a saved sample.
+- Views = sum of latest published post views, not unique reach or impressions.
+  Reposted copies and repeated references never double-count one platform post.
+- Disclosure comparison uses the same eligible per-view definition and window;
+  no competitor sales, ROAS or causal uplift is inferred.
+- Weekly trends group creator posts in the workspace category by a saved analysed
+  theme (Modelled), falling back to explicit non-brand hashtags (Observed).
+  Count distinct posting accounts and post IDs per ISO week and sum known views.
+  Category-only discovery is forbidden: every included post first references a
+  tracked brand. No growth phase is invented when prior-week coverage is absent.
+
+### OR-06 Organic response in Working Score
+
+Keep the existing four weights (35/25/25/15) and availability normalisation.
+Link a public ad and post automatically only through the same retained media
+hash; otherwise require an explicit saved concept confirmation. Same brand,
+platform and format are mandatory. Proposed text/tag similarity alone never
+changes scores. Match within the selected category where tags exist.
+
+Use eligible earned, non-promotional post interaction/view rates and the tracked
+brand's median, within format and the same 90-day window. Require ten eligible
+brand baseline posts and a positive median. A matched ad's organic value is the
+median of its eligible matched-post rates divided by that baseline median.
+Turn available organic values into the existing same-brand/cohort percentile,
+then include the unchanged 15% weight. Missing, disclosed-paid or mismatched
+posts leave this component unavailable and the other weights rescale as before.
+Show the matched posts, baseline size and concept-link basis. Public post
+engagement is Observed; the percentile and Working Score remain Estimated.
+No official ad reach, dates, private outcomes or prediction gates change.
+
+### OR-07 Public-data privacy and deletion
+
+Collect public posts and minimal public professional profile handles only.
+No private accounts, DMs, follower lists, individual commenters, personal contacts
+or inferred sensitive traits. Store counts, not comment text. Restrict retained
+media and source reads to the existing authenticated workspace. Provide stop,
+account removal and post/creator deletion with suppression so daily jobs cannot
+immediately reimport deleted records. Exclude deleted material from scores,
+trends and creator evidence. Keep unrelated ads, outcomes and cost history.
+Fixtures are not live verification and never release accuracy or own-account gates.
+
+Provider contracts checked 29 November 2026:
+[TikTok commercial-content query](https://developers.tiktok.com/docs/en/commercial-content-api-query-commercial-content),
+[profile scraper input](https://apify.com/clockworks/tiktok-scraper/input-schema).
+
 ## Platform screens
 
 Fourteen screens, one per job. The rule across all of them: every number and every finding opens the ads behind it.
