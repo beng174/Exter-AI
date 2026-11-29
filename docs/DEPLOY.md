@@ -1768,3 +1768,24 @@ jobs are never restarted by this recovery.
 After deployment, check Data sources > TikTok advertisers for queued/running
 replacements and the next successful check. Fixtures prove date and recovery
 behaviour, not production approval or successful live collection.
+
+### Recover a rejected preview start (28 November 2026)
+
+A confirmed HTTP 401 at media-run creation means dispatch was rejected. New
+rejections release their own cost hold and pause for configuration. Existing
+uncertain runs can be recovered by **Data sources > Ad Library media > Collect
+missing media** only when the stored worker diagnostic records that exact 401,
+the lease has expired, and no provider run, dataset or results exist. The release
+and checkpoint update commit together; ledger rows, original holds and request
+history stay in place. Timeouts, network failures, 429 and 5xx remain uncertain.
+The API returns a review error when an uncertain start still blocks queueing.
+
+Deploy exter-ai and exter-worker from the reviewed revision; no migration, new
+variable or budget change is required. Correct APIFY_TOKEN in Render before
+retrying ION8. Keep tokens out of chat, command history and logs. Then click
+Collect missing media for ION8 and watch image/poster and video coverage increase.
+The standard back-to-back batching, costs, priority and disk checks still apply.
+Meta code 10/subcode 2332002 requires restoring Ad Library authorisation before
+Retry collection. Analysis also needs room under the existing inference budget;
+change that limit only with owner approval. A successful queue response alone
+never establishes retained previews or completed analysis.

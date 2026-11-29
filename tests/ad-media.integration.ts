@@ -2,6 +2,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import pg from "pg";
+import express from 'express';
+import {createServer} from 'node:http';
+import type {AddressInfo} from 'node:net';
+import {openDatabase} from '../server/db.js';
+import {basicAuth} from '../server/auth.js';
 import {randomUUID} from "node:crypto";
 import {mkdtemp,rm} from "node:fs/promises";
 import {join} from "node:path";
@@ -11,8 +16,9 @@ import {enqueueAdMedia,claimAdMedia,stepAdMedia} from "../server/ad-media/jobs.j
 import {AdMediaActor} from "../server/ad-media/apify.js";
 import {AdMediaStorage,mediaDiskMeasurement} from "../server/ad-media/storage.js";
 import {readRetainedMedia} from "../server/ad-media/read.js";
-import {adMediaRuns} from "../server/ad-media/api.js";
+import {adMediaRuns,attachAdMedia} from "../server/ad-media/api.js";
 import {readMediaCoverage} from "../server/ad-media/coverage.js";
+import {recoverRejectedMediaStarts} from "../server/ad-media/rejected-starts.js";
 const env={EXTER_AD_MEDIA_ENABLED:"true",APIFY_TOKEN:"fixture-only",EXTER_AD_MEDIA_GBP_PER_USD:"1"};
 const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),Buffer.alloc(40)]);
 const assetUrl="https://image.fixture.fbcdn.net/file.png?token=NEVER-PERSIST";
@@ -53,6 +59,56 @@ test("budget and token failures make zero paid calls; an ambiguous start keeps i
 }));
 test("an interrupted pre-dispatch checkpoint fails closed without a second paid start",async()=>fixture(async(pool,storage)=>{
   const id=await enqueueAdMedia(pool,"watch");await pool.query("UPDATE ad_media_runs SET status='starting' WHERE id=$1",[id]);let starts=0;const actor=actorFixture([],()=>starts++);await tick(pool,actor,storage);assert.equal(starts,0);assert.equal((await pool.query("SELECT status FROM ad_media_runs WHERE id=$1",[id])).rows[0].status,"uncertain");
+}));
+test('a rejected authentication start releases only its hold and waits for an explicit retry',async()=>fixture(async(pool,storage)=>{
+ let calls=0;
+ const actor=new AdMediaActor({env,fetch:async()=>{calls++;return new Response('private response body',{status:401});}});
+ const id=await enqueueAdMedia(pool,'watch');await tick(pool,actor,storage);
+ const run=(await pool.query('SELECT status,error_kind,reservation_id FROM ad_media_runs WHERE id=$1',[id])).rows[0];
+ assert.deepEqual(run,{status:'paused',error_kind:'configuration',reservation_id:null});
+ const ledger=(await pool.query('SELECT status,cost_gbp::float8,initial_reserved_gbp::float8 FROM cost_ledger')).rows;
+ assert.equal(ledger.length,1);assert.equal(ledger[0].status,'released');assert.equal(ledger[0].cost_gbp,0);assert(ledger[0].initial_reserved_gbp>0);
+ assert.equal(await tick(pool,actor,storage),false);assert.equal(calls,1);
+ assert.equal((await pool.query('SELECT count(*)::int n FROM ad_media_preview_days')).rows[0].n,0);
+ assert.equal((await pool.query('SELECT count(*)::int n FROM ad_media_requests')).rows[0].n,10);
+ assert(!JSON.stringify((await pool.query('SELECT row_to_json(r) FROM ad_media_runs r')).rows).includes('private response body'));
+ await pool.query("UPDATE ad_media_runs SET status='queued',lease_owner=NULL,lease_until=NULL WHERE id=$1",[id]);
+ await tick(pool,actorFixture([],()=>calls++),storage);assert.equal(calls,2);
+ assert.equal((await pool.query('SELECT status FROM ad_media_runs WHERE id=$1',[id])).rows[0].status,'running');
+ assert.equal((await pool.query('SELECT count(*)::int n FROM cost_ledger')).rows[0].n,2);
+}));
+for(const status of [401,403,429,500,null])test(`historical ${status??'network'} start recovery needs an expired lease, exact 401 diagnostic and matching workspace`,async()=>fixture(async(pool,storage)=>{
+ let calls=0;const id=await enqueueAdMedia(pool,'watch');
+ const ambiguous=new AdMediaActor({env,fetch:async()=>{calls++;throw new Error('ambiguous start');}});await tick(pool,ambiguous,storage);
+ await pool.query(`INSERT INTO worker_job_failures(job_type,job_id,workspace_id,last_error,status,failures)
+  VALUES('media',$1,'workspace',$2,'paused',1)`,[id,JSON.stringify({name:'AdMediaError',message:'provider',httpStatus:status})]);
+ assert.equal(await recoverRejectedMediaStarts(pool,'workspace'),0,'An active lease cannot be recovered.');
+ await pool.query('UPDATE ad_media_runs SET lease_owner=NULL,lease_until=NULL WHERE id=$1',[id]);
+ assert.equal(await recoverRejectedMediaStarts(pool,'other'),0);assert.equal(await recoverRejectedMediaStarts(pool,'workspace','other-brand'),0);
+ const recovered=await Promise.all([recoverRejectedMediaStarts(pool,'workspace'),recoverRejectedMediaStarts(pool,'workspace')]);
+ assert.equal(recovered.reduce((sum,n)=>sum+n,0),status===401?1:0);assert.equal(calls,1);
+ const run=(await pool.query('SELECT status,reservation_id FROM ad_media_runs WHERE id=$1',[id])).rows[0];
+ assert.equal(run.status,status===401?'paused':'uncertain');assert.equal(run.reservation_id===null,status===401);
+ assert.equal((await pool.query('SELECT status FROM cost_ledger')).rows[0].status,status===401?'released':'reserved');
+ assert.equal(await recoverRejectedMediaStarts(pool,'workspace'),0,'Recovery is idempotent.');
+}));
+for(const status of [401,500])test(`Collect missing media ${status===401?'recovers a rejected start':'reports an uncertain start without queueing another charge'}`,async()=>fixture(async(pool,storage)=>{
+ const id=await enqueueAdMedia(pool,'watch');await tick(pool,new AdMediaActor({env,fetch:async()=>{throw new Error('ambiguous start');}}),storage);
+ await pool.query("UPDATE ad_media_runs SET lease_owner=NULL,lease_until=NULL WHERE id=$1",[id]);
+ await pool.query("INSERT INTO worker_job_failures(job_type,job_id,workspace_id,last_error,status,failures) VALUES('media',$1,'workspace',$2,'paused',1)",[id,JSON.stringify({name:'AdMediaError',message:'provider',httpStatus:status})]);
+ const db=openDatabase(':memory:',false);db.prepare('INSERT INTO brands VALUES(?,?)').run('workspace',JSON.stringify({id:'workspace',name:'Fictional Bottle Co',domain:'bottles.example',mode:'imported'}));
+ const previous=Object.fromEntries(Object.keys(env).map(key=>[key,process.env[key]]));Object.assign(process.env,env);
+ const app=express();app.use(basicAuth({EXTER_ADMIN_USER:'fixture',EXTER_ADMIN_PASSWORD:'fixture-only'}));app.use(express.json());attachAdMedia(app,db,()=>pool);
+ const server=createServer(app);await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+ try{
+  const base=`http://127.0.0.1:${(server.address() as AddressInfo).port}`,response=await fetch(base+'/api/ad-media/collect',{method:'POST',headers:{Authorization:'Basic '+Buffer.from('fixture:fixture-only').toString('base64'),'Content-Type':'application/json',Origin:base},body:JSON.stringify({workspaceId:'workspace',brandKey:'fictional-brand'})});
+  assert.equal(response.status,status===401?202:409);const body=await response.json();
+  if(status===401)assert.deepEqual(body,{queued:true,recovered:1});else assert(body.error.includes('needs review'));
+  assert.equal((await pool.query('SELECT status FROM ad_media_runs WHERE id=$1',[id])).rows[0].status,status===401?'queued':'uncertain');
+  assert.equal((await pool.query('SELECT status FROM worker_job_failures WHERE job_id=$1',[id])).rows[0].status,status===401?'resolved':'paused');
+  const ledger=(await pool.query('SELECT status FROM cost_ledger')).rows;assert.equal(ledger.length,1);assert.equal(ledger[0].status,status===401?'released':'reserved');
+  assert.equal((await pool.query('SELECT count(*)::int n FROM ad_observations')).rows[0].n,10);
+ }finally{await new Promise<void>(resolve=>server.close(()=>resolve()));db.close();for(const [key,value]of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
 }));
 test("replaying a retained result checkpoint never downloads or counts the same creative twice",async()=>fixture(async(pool,storage)=>{
   const id=await enqueueAdMedia(pool,"watch"),actor=actorFixture([{type:"ad",adArchiveId:"9001",pageId:"12001",displayFormat:"IMAGE",imageUrls:[assetUrl]}]);
