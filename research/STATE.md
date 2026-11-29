@@ -1384,3 +1384,31 @@ and secrets scan passed locally. Browser fixtures passed at 390/1280/1440/1920px
 PR #46's initial infrastructure CI lacked FFmpeg; added the existing media tools
 to that runner, retaining the complete video/poster test. Final CI is tracked on
 the PR. No live provider calls were made.
+
+### 29 Nov 2026: shared creative profiling, separate from Organic
+
+PF-01..07 implements the owner's new 47-factor contract after Organic PR #46.
+PRODUCT-SPEC and ACCURACY-SPEC were written first. One shared runtime schema
+accepts ads, organic posts and future creator entities. Seven controlled
+vocabularies include Other plus text. Native taxonomy fields and official/media
+facts map into the profile, without changing scores, weights or official data.
+
+A bounded worker queue selects public Proven winner/Rising ads and each
+brand/platform's top 50, plus the top 20 brand and 20 creator organic posts per
+account. Optional native prompt extensions share the existing model, retained
+media, budget and accounting. Original paid analyses remain intact in their
+namespaces. Input/model/version identities and uncertain-start fencing prevent
+repeated charges. Creative detail and organic post details show groups A to E,
+basis, confidence, evidence and append-only corrections. Samples are read-only.
+
+Accuracy adds blind per-field review and measurements. Client profile reads hide
+Estimated factors until exact model/settings/format gates pass 90% agreement on
+200 independent media examples. Corrections, prior answer exposure, disputes,
+fixtures and stale sources cannot release a gate. Source-only facts cannot be
+edited here. No real labels or live gates are claimed. No appearance-based age,
+gender or face identity is authorised. Creator display/aggregation, matching and
+narratives remain for the next PR, as requested.
+
+Verification is recorded on the profiling PR and its ExecPlan. All sources/models
+in tests are fixtures; production and live provider calls were not used. Phase 0
+and Phase 1 own-account live gates stay open. Kernel tasks remain paused.

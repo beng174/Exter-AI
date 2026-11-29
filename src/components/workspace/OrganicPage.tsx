@@ -1,3 +1,4 @@
+import {CreativeProfilePanel} from "../ui/CreativeProfile";
 import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
 import {
@@ -660,6 +661,7 @@ export function OrganicPage({
                             processed.
                           </p>
                         )}
+                        <CreativeProfilePanel workspaceId={workspaceId} entityId={post.id} kind="organic_post" sample={data.sample}/>
                         <label>
                           Matching TikTok ad ID
                           <input

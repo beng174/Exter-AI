@@ -10,17 +10,20 @@ and narratives are a later PR.
 ## Progress
 - [x] 2026-11-29 UTC: read existing native analysis, shared taxonomy and accuracy gates.
 - [x] 2026-11-29 UTC: write PRODUCT-SPEC and ACCURACY-SPEC before product code.
-- [ ] Implement the shared schema, canonical mapping and publication rules.
-- [ ] Add additive storage, correction/validation APIs and bounded worker selection.
-- [ ] Extend eligible native prompts, persistence and cache identity without model changes.
-- [ ] Build grouped profile/evidence/correction UI and fixture browser checks.
-- [ ] Run all four checks, Postgres fixtures, push the separate PR and verify CI.
+- [x] Implement the shared schema, canonical mapping and publication rules.
+- [x] Add additive storage, correction/validation APIs and bounded worker selection.
+- [x] Extend eligible native prompts, persistence and cache identity without model changes.
+- [x] Build grouped profile/evidence/correction UI and fixture browser checks.
+- [x] Run all four local checks, Postgres fixtures and browser checks.
+- Publication and final CI evidence are recorded on the feature PR, after Organic #46.
 
 ## Surprises and discoveries
 The owner confirmed no 47-factor schema exists yet. Native video/image output is
 strictly validated, so the optional profile extension must be parsed separately
 before the original validator. Existing format means production style; preserve
 that meaning while source media format supplies the container field.
+
+Model/configuration gate keys exclude per-ad input hashes: one configuration can be tested across independent media. Uncertain paid starts retain a separate dispatch fence even after a worker retry. Native analysis already in flight is awaited, avoiding duplicate organic charges. A single correction editor keeps the factor rows compact. Client metadata/formatting is separate from server runtime validation, avoiding an extra validator in the browser bundle. Existing unrelated bundle-size warnings remain.
 
 ## Decision log
 2026-11-29: branch from the completed organic implementation; PR targets
@@ -30,7 +33,7 @@ corrections are not blind accuracy tests. On-screen age/gender requires explicit
 statements, never appearance. No creator matching/narrative work in this PR.
 
 ## Outcomes and retrospective
-Docs prepared; implementation/verification pending. No live provider calls.
+Implementation and browser checks complete. The expanded suite has 683 unit tests and 165 infrastructure tests; final results and CI are recorded on the PR. Profile/browser fixtures cover corrections, blind review, client filtering, source changes and privacy. No live provider calls.
 
 ## Context and orientation
 shared/creative-taxonomy.ts and native fields are canonical. server/video and

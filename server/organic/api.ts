@@ -118,7 +118,7 @@ export function attachOrganic(
   db: DatabaseSync,
   getPool: () => pg.Pool,
   env: Record<string, string | undefined> = process.env,
-  options: { forget?: (workspace: string, ids: string[]) => void } = {},
+  options: { forget?: (workspace: string, ids: string[]) => void;forgetProfiles?:(workspace:string,ids:string[])=>void } = {},
 ) {
   app.use("/api/organic", protectSettingsMutation);
   const real = (id: unknown) =>
@@ -468,6 +468,7 @@ export function attachOrganic(
       throw new Error("Choose a saved author or post.");
     if (b.kind === "account") await account(p, w, value);
     const rows = await forgetOrganic(p, w, b.kind, value);
+    options.forgetProfiles?.(w,[...new Set(rows.flatMap(r=>r.profile_ids||[]))] as string[]);
     options.forget?.(
       w,
       rows.map((r) => organicAnalysisId(r.account_id, r.post_id)),

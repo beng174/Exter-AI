@@ -1,3 +1,4 @@
+import {CreativeProfilePanel} from "../ui/CreativeProfile";
 import {IndexingNotice} from "../ui/IndexingNotice";
 import {LikelihoodSection} from "../ui/Likelihood";
 import {ComparisonFilters} from "../ui/ComparisonFilters";
@@ -134,6 +135,7 @@ function Detail({row,data,filtered,onOpen,onRefresh}:DetailProps&{row:BrowserCre
           {row.score&&<CreativeScoreBreakdown score={row.score} workspaceId={data.brand.id} evidenceTarget={(row.videoUrl||row.imageUrls.length)&&!mediaError?"creative":"original"} onSeek={row.videoUrl&&!mediaError?seek:undefined} onSlide={row.mediaKind!=="video"?n=>{setSlide(n);document.getElementById("creative-media")?.scrollIntoView({behavior:"smooth"});}:undefined}/>}
 
         </SectionCard>
+        <CreativeProfilePanel workspaceId={data.brand.id} entityId={row.adId} onSeek={row.videoUrl&&!mediaError?seek:undefined} onSlide={n=>setSlide(n)}/>
         {own&&<SectionCard title="Viewer retention"  meta={retentionMeta} empty={!hasRetention&&{reason:!cohort?"No owned retention data is selected.":"No retention counts were reported in this date range.",...(!cohort&&data.ownedStatus==="not_configured"?connect:dates)}}>
           {cohort&&hasRetention&&<><RetentionChart points={retentionNames.map(name=>({label:name,creative:cohort.metrics[name].value,benchmark:cohort.benchmark[name].value}))} onCreative={evidence} onBenchmark={openBenchmark}/>
             <DataTable caption="Retention checkpoints" basis="Observed" meta={retentionMeta} rows={retentionNames.map(name=>({name,creative:metricText(cohort.metrics[name],name),benchmark:metricText(cohort.benchmark[name],name)}))} rowKey={item=>item.name} columns={[{key:"name",label:"Checkpoint",value:item=>item.name},{key:"creative",label:"This creative",value:item=>item.creative},{key:"benchmark",label:"Account benchmark",value:item=>item.benchmark}]} onRow={openBenchmark}/>

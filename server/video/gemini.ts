@@ -1,3 +1,4 @@
+import {profileResponseSchema,splitProfileOutput} from "../profiling/extension.js";
 import type { GeminiReservation } from "../infrastructure/budget.js";
 import { GeminiSession } from "../gemini/transport.js";
 import { geminiPricingConfig, generationMetadata, servedGeminiModel, videoSamplingMetadata, type GeminiPricingOptions } from "../gemini/config.js";
@@ -242,7 +243,7 @@ export class GeminiVideoAnalyser implements VideoAnalyser {
         output = await session.json(new URL(`${API}/v1beta/interactions`), {
           method: "POST", headers: { ...authorization, "Content-Type": "application/json" },
           body: JSON.stringify({ model: this.model, input: [...parts, { type: "text", text: buildVideoPrompt(input, coverage) }],
-            response_format: { type: "text", mime_type: "application/json", schema: VIDEO_RESPONSE_JSON_SCHEMA },
+            response_format: { type: "text", mime_type: "application/json", schema: profileResponseSchema(VIDEO_RESPONSE_JSON_SCHEMA,input.profiling) },
             generation_config: { temperature: 0, max_output_tokens: 16384 }, store: false, background: false }),
         }, { stage: "agentic_generation", billable: true, agenticAttempt: true, signal: input.signal, beforeAttempt: awaitActive,
           onRaw: raw => session.setRawResponse({ unparsedText: raw }) });
@@ -256,7 +257,7 @@ export class GeminiVideoAnalyser implements VideoAnalyser {
           body: JSON.stringify({ contents: [{ role: "user", parts: [...parts, { text: buildVideoPrompt(input, coverage) }] }],
             generationConfig: { temperature: 0, seed: settings.generationSeed,
               ...(settings.mediaResolution === "low" ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}),
-              maxOutputTokens: 16384, responseMimeType: "application/json", responseJsonSchema: VIDEO_RESPONSE_JSON_SCHEMA } }),
+              maxOutputTokens: 16384, responseMimeType: "application/json", responseJsonSchema: profileResponseSchema(VIDEO_RESPONSE_JSON_SCHEMA,input.profiling) } }),
         }, { stage: "static_generation", billable: true, signal: input.signal, beforeAttempt: awaitActive,
           onRaw: raw => session.setRawResponse({ unparsedText: raw }) });
       }
@@ -281,9 +282,11 @@ export class GeminiVideoAnalyser implements VideoAnalyser {
       let fields: unknown;
       try { fields = JSON.parse(outputText); }
       catch { throw new VideoProviderError("invalid_output", "Gemini did not return the required structured video JSON."); }
+      const separated=splitProfileOutput(fields,Boolean(input.profiling));fields=separated.native;
       assertVideoAnalysisV2(fields);
       return {
         fields,
+        ...(input.profiling?{profileFactors:separated.extra}:{}),
         model: servedModel || resolvedModel,
         requestedModel: this.model,
         ...(servedModel ? { servedModel } : {}),

@@ -1,3 +1,4 @@
+import {enqueueProfiles} from '../profiling/jobs.js';
 import {refreshOrganicSignals} from '../organic/store.js';
 import {randomUUID,createHash,timingSafeEqual} from 'node:crypto';
 import type pg from 'pg';
@@ -57,7 +58,7 @@ export function attachCreativeIndexStep(app:Express,db:DatabaseSync,getPool:()=>
      WHERE id=$1 AND lease_owner=$2 AND lease_until>now() AND checkpoint IS NOT DISTINCT FROM $6::jsonb RETURNING id`,[id,owner,JSON.stringify(result.checkpoint),result.complete,result.processed,run.checkpoint?JSON.stringify(run.checkpoint):null]);
     if(!saved.rowCount)throw new Error('The indexing lease changed. This batch will retry.');
    }});
-   if(result.complete)await refreshOrganicSignals(pool,brand.id);
+   if(result.complete){await refreshOrganicSignals(pool,brand.id);await enqueueProfiles(pool,brand.id,[brand.id,...configuredCreativeCompetitors(db,brand,app.locals.demoCollection).map(c=>c.brandId||c.key)],brand.name);}
    res.json({worked:true});
   }catch(error){res.status(503).json({error:workerDiagnostic(error).message,diagnostic:workerDiagnostic(error)});}
  });

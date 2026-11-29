@@ -1,3 +1,4 @@
+import {profilePrompt,profileResponseSchema,splitProfileOutput} from "../profiling/extension.js";
 import { createHash } from "node:crypto";
 import { lstat, readFile } from "node:fs/promises";
 import { assertProxySupport } from "../connectors/http.js";
@@ -28,12 +29,14 @@ export interface GeminiImageOptions extends GeminiPricingOptions {
   confidenceThreshold?: number;
 }
 export interface ImageAnalyserInput {
+  profiling?: import("../../shared/profiling/schema.js").ProfileInput;
   media: StoredImageCreative;
   context: { brandName: string; adCopy: string };
   inferenceSettings?: InferenceSettings;
   mediaResolution?: MediaResolution;
 }
 export interface ImageProviderResult {
+  profileFactors?: Record<string,unknown> | null;
   model: string;
   requestedModel?: string;
   servedModel?: string;
@@ -94,10 +97,10 @@ export class GeminiImageAnalyser implements ImageAnalyser {
       }
       assertProxySupport(Boolean(this.options.fetch), process.env);
       const model = await session.json(new URL(`/v1beta/models/${this.model}`, HOST), { headers: { "x-goog-api-key": key } }, { stage: "model_metadata" });
-      const prompt = buildImagePrompt(input);
+      const prompt = buildImagePrompt(input)+profilePrompt(input.profiling);
       parts.push({ text: prompt });
       const payload = await session.json(new URL(`/v1beta/models/${this.model}:generateContent`, HOST), {
-        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0, seed: settings.generationSeed, ...(settings.mediaResolution === "low" ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}), maxOutputTokens: 8192, responseMimeType: "application/json", responseJsonSchema: IMAGE_RESPONSE_SCHEMA } }),
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0, seed: settings.generationSeed, ...(settings.mediaResolution === "low" ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}), maxOutputTokens: 8192, responseMimeType: "application/json", responseJsonSchema: profileResponseSchema(IMAGE_RESPONSE_SCHEMA,input.profiling) } }),
       }, { stage: "image_generation", billable: true, onRaw: raw => { session.setRawResponse({ unparsedText: raw }); } });
       session.setRawResponse(payload);
       const usage = record(payload.usageMetadata);
@@ -117,9 +120,10 @@ export class GeminiImageAnalyser implements ImageAnalyser {
       const output = Array.isArray(outputs) ? outputs.filter(part => typeof record(part).text === "string" && !record(part).thought).map(part => part.text).join("") : "";
       let parsed: unknown;
       try { parsed = JSON.parse(output); } catch { throw new VideoProviderError("invalid_output", "Gemini did not return structured image creative JSON."); }
-      return { model: servedModel || metadataModel, requestedModel: this.model, ...(servedModel ? { servedModel } : {}),
+      const separated=splitProfileOutput(parsed,Boolean(input.profiling));
+      return { ...(input.profiling?{profileFactors:separated.extra}:{}),model: servedModel || metadataModel, requestedModel: this.model, ...(servedModel ? { servedModel } : {}),
         modelVersion: typeof payload.model_version === "string" ? payload.model_version : typeof payload.modelVersion === "string" ? payload.modelVersion : null,
-        promptVersion: IMAGE_PROMPT_VERSION, fields: validateImageAnalysisFields(parsed, count, input.media.kind, 0, { requireV2: true }),
+        promptVersion: IMAGE_PROMPT_VERSION, fields: validateImageAnalysisFields(separated.native, count, input.media.kind, 0, { requireV2: true }),
         inferenceSettings: settings, generation: generationMetadata(settings, payload),
         accounting: session.accounting(pricingResult.pricing, pricingResult.pricingReason) };
     } catch (error) {

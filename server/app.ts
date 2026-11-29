@@ -1,3 +1,4 @@
+import {attachProfiles,attachProfileStep} from './profiling/api.js';
 import {attachOrganic,attachOrganicStep} from './organic/api.js';
 import {attachTikTok,attachTikTokStep,ensureWorkspaceTikTok} from "./tiktok/api.js";
 import {tiktokCommercialStatus} from "./connectors/tiktok-commercial.js";
@@ -263,6 +264,7 @@ export function createApp(db: DatabaseSync = openDatabase()) {
   attachKernelArtifactDownload(app, broker);
   attachCreativeIndexStep(app,db,infrastructureDatabase);
   attachMediaStep(app,db);
+  const profileActions=attachProfileStep(app,db,infrastructureDatabase);
   const organicActions=attachOrganicStep(app,db,infrastructureDatabase);
   attachTikTokStep(app,db,infrastructureDatabase);
   attachCategoryStep(app,db);
@@ -295,9 +297,10 @@ export function createApp(db: DatabaseSync = openDatabase()) {
   const video = attachVideoAnalysis(app, db);
   attachLabelling(app, db, video);
   attachAccuracy(app, db);
+  attachProfiles(app,db,infrastructureDatabase);
   attachGeminiSmoke(app, db, video);
   attachTikTok(app,db,infrastructureDatabase);
-  attachOrganic(app,db,infrastructureDatabase,process.env,organicActions);
+  attachOrganic(app,db,infrastructureDatabase,process.env,{...organicActions,forgetProfiles:profileActions.forget});
   if(process.env.DATABASE_URL&&tiktokCommercialStatus().configured)setImmediate(()=>{for(const row of db.prepare("SELECT id FROM brands LIMIT 1000").all())void ensureWorkspaceTikTok(infrastructureDatabase(),db,String(row.id),app.locals.demoCollection).catch(()=>{});});
   attachKernelJobs(app, broker, id => resolveDemoBrandId(db, id));
   attachBrandDemo(app, db);
