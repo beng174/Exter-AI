@@ -31,6 +31,19 @@ meanings to manufacture agreement. Person talking to camera is not person on
 camera. CTA words are not CTA intent. Those fields wait for comparable labels.
 Existing research tags remain Modelled, not validated predictions.
 
+### Profile judgement fields (PF-05, 29 November 2026)
+
+Add persona, pain point, emotional driver, awareness stage and story structure.
+Measure each exact field/schema/prompt/model/settings version and media format;
+primary/secondary fields do not share a denominator. Other plus free text must
+match the adjudicated controlled choice, not a guessed synonym. The same gate
+applies to all Estimated profile factors: 90% agreement on 200 independent blind
+labels, matched to the original input/media hash. Disputed/uncertain labels are
+excluded with counts; missing machine values count as mistakes. Corrections made
+after seeing the model are useful edits but not blind validation. Fixtures cannot
+release gates. Client publication excludes Estimated factors without a passing
+current measurement; source Observed facts and existing score gates are unchanged.
+
 ## AC-04 Prediction validation and publication
 Targets stay separate: a resolved public proven winner (Working Score definition
 in PRODUCT-SPEC), or beating a connected account's benchmark. Public success is
