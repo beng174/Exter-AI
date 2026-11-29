@@ -1378,3 +1378,9 @@ caps are labelled as a saved sample. Fixtures and screenshots are not live
 verification. Activation needs deployment/migration, the configured TikTok actor
 and the owner's in-app cost approval. Phase 0/Phase 1 own-account live gates remain
 open, and low-cost kernel tasks remain paused.
+
+Organic verification: 674 unit tests, 155 infrastructure fixtures, check, build
+and secrets scan passed locally. Browser fixtures passed at 390/1280/1440/1920px.
+PR #46's initial infrastructure CI lacked FFmpeg; added the existing media tools
+to that runner, retaining the complete video/poster test. Final CI is tracked on
+the PR. No live provider calls were made.

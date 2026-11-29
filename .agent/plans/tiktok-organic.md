@@ -12,7 +12,8 @@ Instagram is reserved in interfaces but no Instagram collection is enabled.
 - [x] 2026-11-29 UTC: implemented pure post rules, additive schema and durable guarded sources.
 - [x] 2026-11-29 UTC: wired collection/media/native analysis, creator references, unchanged score weights and bounded reads.
 - [x] 2026-11-29 UTC: built Organic/account controls; browser fixtures pass at 390/1280/1440/1920px.
-- [ ] Run all four checks, infrastructure fixtures and final-commit CI; open PR.
+- [x] 2026-11-29 UTC: all four checks, 674 unit tests, 155 infrastructure fixtures and four-width browser checks pass locally. Opened PR #46.
+- [ ] Verify final-commit CI on PR #46 after adding FFmpeg to its infrastructure runner.
 
 ## Surprises and discoveries
 The owner confirmed the 47-factor schema does not exist yet. Reuse the current
@@ -40,7 +41,10 @@ reference exists. No models, plans, budgets or existing collection flags change.
 ## Outcomes and retrospective
 Organic tracking is implemented. Unit checks passed (674); the full infrastructure
 run passed (151) before the final added input/version and cancellation fixtures.
-Final expanded integration and CI are running. Screenshots/audit are in
+The final expanded infrastructure run passed all 155 fixtures. Initial CI passed
+unit/build/secrets/scenes/visual, but its infrastructure runner had no FFmpeg for
+the new real-retention fixture. Added the existing media-tool setup; no test was
+weakened. PR #46 tracks the rerun on the final commit. Screenshots/audit are in
 output/playwright/organic/. No live provider or production-data operation occurred.
 The owner confirmed the new 47-factor schema is a separate following PR; nullable
 profile_version and persisted public analysis_inputs prepare that extension.
