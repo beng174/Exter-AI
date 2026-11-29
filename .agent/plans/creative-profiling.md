@@ -23,7 +23,7 @@ strictly validated, so the optional profile extension must be parsed separately
 before the original validator. Existing format means production style; preserve
 that meaning while source media format supplies the container field.
 
-Model/configuration gate keys exclude per-ad input hashes: one configuration can be tested across independent media. Uncertain paid starts retain a separate dispatch fence even after a worker retry. Native analysis already in flight is awaited, avoiding duplicate organic charges. A single correction editor keeps the factor rows compact. Client metadata/formatting is separate from server runtime validation, avoiding an extra validator in the browser bundle. Existing unrelated bundle-size warnings remain.
+Model/configuration gate keys exclude per-ad input hashes: one configuration can be tested across independent media. Uncertain paid starts retain a separate dispatch fence even after a worker retry. Native analysis already in flight is awaited. A final billing review also found that paused native analyses must block another paid profile; a fixture now verifies that cross-queue guard. A single correction editor keeps the factor rows compact. Client metadata/formatting is separate from server runtime validation, avoiding an extra validator in the browser bundle. Existing unrelated bundle-size warnings remain.
 
 ## Decision log
 2026-11-29: branch from the completed organic implementation; PR targets

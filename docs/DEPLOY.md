@@ -1895,7 +1895,8 @@ Existing AI reservations/accounting apply to the extended native generation.
 No key, missing media or paused budget means no dispatch. Input/media/schema/
 prompt/settings identities prevent daily reach updates from buying the same
 profile again. Known attempts resume their saved result; an uncertain start is
-paused and never automatically charged again. Profile job failures use the
+paused and never automatically charged again. An earlier paused native analysis
+also blocks a new paid profile until it is reviewed. Profile job failures use the
 existing three-failure worker policy and Data sources worker diagnostics.
 
 Check Creative detail's **Creative profile**, and **Creative profile checks** on

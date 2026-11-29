@@ -279,6 +279,8 @@ export class ProfileAnalysis {
         "paused",
         "An analysis start needs review. It will not be charged again.",
       );
+    if (source.nativeBlocked)
+      return state("queued", source.nativeBlocked, 3600);
     if (source.nativePending)
       return state(
         "queued",

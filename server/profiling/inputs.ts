@@ -25,6 +25,7 @@ export interface ProfileSource {
   organicAccount?: string;
   enabled: boolean;
   nativePending?: boolean;
+  nativeBlocked?: string | null;
   legacy?: {
     brandId: string;
     adId: string;
@@ -137,6 +138,10 @@ export async function profileSource(
       brand: scope.brand,
       organicAccount: p.account.id,
       enabled: p.account.enabled,
+      nativeBlocked:
+        p.analysis_status === "paused"
+          ? "The earlier analysis needs review before another paid run."
+          : null,
       nativePending: ["queued", "running", "starting"].includes(
         p.analysis_status,
       ),
@@ -298,17 +303,45 @@ export async function profileSource(
         )
         .get(local.brandId, local.id)
     : null;
-  const pendingTikTok =
+  const priorVideo = local
+    ? db
+        .prepare(
+          "SELECT status FROM video_jobs WHERE brand_id=? AND ad_id=? ORDER BY created_at DESC,rowid DESC LIMIT 1",
+        )
+        .get(local.brandId, local.id)
+    : null;
+  const priorImage = local
+    ? db
+        .prepare(
+          "SELECT json_extract(data,'$.status') status,json_extract(data,'$.accounting.reservedCostGbp') held,json_extract(data,'$.accounting.costBasis') basis FROM image_analysis_attempts WHERE brand_id=? AND ad_id=? ORDER BY created_at DESC,rowid DESC LIMIT 1",
+        )
+        .get(local.brandId, local.id)
+    : null;
+  const tikTokJob =
     first.platform === "TikTok"
       ? (
           await pool.query(
-            "SELECT id FROM tiktok_analysis_jobs WHERE workspace_id=$1 AND native_id=$2 AND status IN ('queued','running','starting') LIMIT 1",
+            "SELECT status FROM tiktok_analysis_jobs WHERE workspace_id=$1 AND native_id=$2 AND status IN ('queued','running','starting','paused') ORDER BY updated_at DESC LIMIT 1",
             [w, first.native_id],
           )
-        ).rowCount
-      : 0;
+        ).rows[0]
+      : null;
+  const blocked =
+    ["error", "interrupted"].includes(String(priorVideo?.status)) ||
+    (priorImage?.status === "failed" &&
+      (Number(priorImage.held) > 0 ||
+        !priorImage.basis ||
+        ["unavailable", "reservation_estimate"].includes(
+          String(priorImage.basis),
+        ))) ||
+    tikTokJob?.status === "paused";
   return {
-    nativePending: Boolean(pending || pendingImage || pendingTikTok),
+    nativeBlocked: blocked
+      ? "The earlier analysis needs review before another paid run."
+      : null,
+    nativePending: Boolean(
+      pending || pendingImage || (tikTokJob && tikTokJob.status !== "paused"),
+    ),
     input,
     assets,
     nativeProfile: native?.profile || null,

@@ -349,6 +349,23 @@ test("PF-02 top organic posts are capped by kind; waiting native analysis cannot
         ).rows[0].error,
         "The current creative analysis is still running.",
       );
+      await p.query(
+        "UPDATE organic_posts SET analysis_status='paused' WHERE post_id=$1",
+        [j.entity_id],
+      );
+      await service.step(p, j, { GEMINI_API_KEY: "fixture-key" });
+      const blocked = (
+        await p.query(
+          "SELECT status,error,native_attempt,paid_dispatch_in_flight FROM creative_profile_jobs WHERE id=$1",
+          [j.id],
+        )
+      ).rows[0];
+      assert.equal(
+        blocked.error,
+        "The earlier analysis needs review before another paid run.",
+      );
+      assert.equal(blocked.native_attempt, null);
+      assert.equal(blocked.paid_dispatch_in_flight, false);
       service.db.close();
     } finally {
       await rm(dir, { recursive: true, force: true });
