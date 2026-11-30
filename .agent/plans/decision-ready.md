@@ -1,7 +1,7 @@
 # Decision-ready analysis, portfolios and read-only data access
 
 ## Purpose and big picture
-Implement the 30 November owner request under DR-01..09, MX-01..03 and SP-01..03.
+Implement the 30 November owner request under DR-01..09, MX-01..03 and SP-01..04.
 Reuse Organic #46 and Profiles #47, which are still open, as explicit dependencies.
 Every collected item gets cheap text-first analysis, with selected full analysis;
 approved category pains, territories and creator portfolios turn that into useful
@@ -11,8 +11,10 @@ strategy. Add per-user read-only MCP and a consistent presentation on all pages.
 - [x] 2026-11-30 UTC: reconnect fresh checkout and verify exter-test-drive 11b3121.
 - [x] Reuse dependency head e8699fa; read product/UI/reference and creator guidance.
 - [x] Write product, UI and reference revisions before new product code.
-- [ ] Implement tiered coverage, cost approval, batch jobs and vocabulary lifecycle.
-- [ ] Implement territory metrics/proof, Instagram parity, filters and UI.
+- [x] 2026-11-30 UTC: implement tiered inputs, quoted batch starts, approved vocabulary and per-field versioning; initial 13 pure fixtures and SQL batch recovery pass.
+- [ ] Finish coverage inventory, resumption and full-tier quote/reuse checks.
+- [x] Implement territory denominators/proof, semantic aliases, filters, detail/creator chips and first UI.
+- [ ] Finish multi-platform privacy/media tests and all-category default checks.
 - [ ] Implement authorised commerce adapter, portfolio strategy and exports.
 - [ ] Implement scoped read-only MCP, credentials/consent and connection docs.
 - [ ] Capture before/after audit; standardise all fifteen pages and responsive UI.
@@ -23,19 +25,18 @@ The fresh checkout was a placeholder. Both prerequisite PRs remain open; current
 base is 11b3121. MCP SDK 1.32.2 already exists, but its legacy local monitor reads
 SQLite and has no per-user remote authorisation. Keep it compatible and add the
 scoped server. Existing category batching already uses Flash-Lite batch mode.
-Shop Partner documentation is partly script-rendered. An asynchronous question
-asks for the app's approved scopes/creator analytics contract; no secret requested.
+Shop Partner documentation is partly script-rendered. Analytics video v202605 and LIVE v202609 contracts, seller-only authorisation, numeric scope and the November 2026 30-day video-query cap are confirmed from official docs. The owner confirmed no Partner app or approved scopes. Official Shop stays off behind EXTER_TIKTOK_SHOP_ENABLED; use public-commerce estimates with a replaceable adapter, separate all-brand marketplace ranges and authorised shop outcomes. Official sample payloads are fixtures only. No live Shop calls or secrets are requested.
 
 ## Decision log
 2026-11-30: extend the existing 47-factor contract, not a parallel taxonomy.
 Keep unknown inputs/labels outside assessed denominators and show coverage.
 Latest user authorises Instagram references, new text batch tier, territories,
 portfolio and read-only MCP; it supersedes earlier deferrals and exact section
-order only for the three-findings/secondary-detail hierarchy. No score weights,
+order only for the three-findings/secondary-detail hierarchy. An older organic test fixed its source time on 29 November but stamped derived signals with the real database clock. Its read time now follows the computation, keeping the score assertion unchanged. No score weights,
 provider budgets, own-account gates or paused kernel tasks change.
 
 ## Outcomes and retrospective
-Implementation and verification pending. No production/provider calls performed.
+Foundations are implemented. Thirteen new pure fixtures, 61 targeted existing UI/security/media fixtures, and the first 23 combined new/organic SQL fixtures pass. Production/provider calls have not been performed. Final four checks, expanded isolation/recovery/large-library tests and final screenshots remain.
 
 ## Context and orientation
 server/profiling owns versioned native profiles; server/organic owns bounded

@@ -940,7 +940,7 @@ validated; client reports exclude them until their exact model/cohort passes.
 Public winner likelihood never claims competitor conversions.
 ## Complete analysis and creator portfolio strategy (30 November 2026)
 
-Owner-authorised DR-01..12, MX-01..04 and SP-01..05 supersede the earlier
+Owner-authorised DR-01..09, MX-01..03 and SP-01..03 supersede the earlier
 PF-03 eligibility limit and deferral of territories/creator aggregation. Keep the
 PF-01 47-factor contract (11/9/12/11/4), canonical taxonomy mappings, provenance,
 correction history, privacy rules and AC gates. No scoring weights change.
@@ -1213,3 +1213,63 @@ Shop authorisation/currency/restatements, MCP scopes/token leakage, privacy and
 responsive navigation. Run check, test, build and secrets scan, plus relevant
 Postgres/browser checks. Fixtures are not live verification and release no
 accuracy or own-account gate. Preserve all previous state notes and source data.
+
+### SP-04 Commerce sources and approval, 30 November 2026
+
+Owner clarification: Partner access is under review; no app or scopes are approved.
+`EXTER_TIKTOK_SHOP_ENABLED` defaults to false. Every official Shop transport,
+authorisation, scheduler and worker checks it. No live Shop calls or token requests
+are authorised in this task. Never scrape private seller pages.
+
+Use one replaceable creator-commerce interface with three distinct scopes:
+1. **GMV for this shop**: confirmed creator identity and authorised shop, currency,
+   date interval, GMV, orders, commission, video/LIVE/showcase breakdown. Observed.
+2. **Marketplace GMV (all brands)**: an authorised seller's marketplace response,
+   preserving returned ranges as ranges, items sold, followers, categories and
+   average video/LIVE views. Observed marketplace figures never become sales for
+   a competitor, category or single client shop.
+3. **Estimated GMV (public signals)**: a configured public-commerce actor through
+   the existing server-side paid-run client, with UK source links, dates, currency,
+   estimate/range, items, products, shops and content breakdown when supplied.
+   Missing fields remain null. Do not infer sales from views or multiply midpoints.
+
+Official affiliate GMV includes paid orders, including returns and refunds, within
+14 days of a product-link click. It covers LIVE, video and showcase. Preserve the
+provider's metric definition and scope: direct shop video GMV is a different
+measure and must never be added to affiliate GMV or an overview total.
+
+For a matching metric, creator, currency, time interval and attribution scope,
+shop data takes precedence over marketplace data, then public estimates. Keep
+all original observations. Non-matching windows/scopes appear separately, not
+as a misleading replacement or sum. Marketplace and public total commerce can
+rank discovery without any client shop. They cannot produce competitor-specific
+GMV. Attach creators to competitors only through linked promoted products/shops
+or existing explicit brand-post evidence.
+
+The public adapter uses `APIFY_TIKTOK_SHOP_ACTOR_ID`, a versioned documented input
+and output contract, bounded pages and durable run IDs. Quote the conservative
+cost ceiling before dispatch; reserve the existing provider budget and set the
+actor charge cap. Reconcile actual usage and release only known unused holds.
+Unknown paid starts pause for reconciliation; never automatically pay twice.
+Show source/date, errors and coverage. Replacing the actor with a licensed API
+requires only another adapter, with the same privacy, cost and scope contract.
+
+Commerce-informed discovery ranks only creators who already pass every hard
+brief rule. Introduce a versioned Commerce fit ranking: available GMV percentile
+40 points, items-sold percentile 25, existing brief fit 35, renormalised across
+assessed inputs. Ranges rank only by their lower bound and are identified as such;
+unknown commerce never becomes zero. Keep the existing brief fit visible.
+Creator Sales Signal v2 uses commerce 40%, ad outcomes/longevity 20%, repeat deals
+10%, sponsored engagement 10%, audience fit 10%, authenticity 10%; missing signals
+drop out. Commerce uses the same scoped GMV/items percentile, with its basis and
+cohort count shown. This remains Estimated, not ROAS or a validated prediction.
+Do not rewrite the previous signal version or its historical forecasts.
+
+Portfolio concentration and patterns use one selected source, metric definition,
+currency and interval. Exact eligible amounts permit Pareto/concentration;
+ranges alone show intervals and no invented concentration ratio. State the total
+sample and unknown creator coverage. Marketplace concentration means this selected
+creator sample across all brands, never this shop's market share. Public competitor
+portfolios remain views/engagement signals unless a promoted product/shop source
+explicitly attributes a sales estimate to that competitor; keep that estimate
+separate from all-brand marketplace figures.
