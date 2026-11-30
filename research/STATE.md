@@ -1441,3 +1441,16 @@ Phase 0 and Phase 1 owned-account live gates remain OPEN pending owner confirmat
 on Exter Media's own account. Low-cost kernel work remains paused until Phase 2;
 its code, tests and earlier state notes are retained. Fixtures are not live
 verification. See docs/DEPLOY.md for cost approval, secrets, MCP and rollout steps.
+
+30 November verification: all four required checks pass, including 705 unit tests.
+The complete disposable Postgres 17 infrastructure suite passes 182 tests. All
+15 requested screens were checked at 1440, 1280 and 390px in both the populated
+sample and a fictional 20,000-ad real-workspace replay: 90 after viewports, no
+page errors, external calls, horizontal page overflow or overlapping card metrics.
+Original before/after screenshots, 30 comparisons, the section inventory and
+retained differences are in output/playwright/decision-ready/README.md. PR #48
+targets exter-test-drive; its final-head CI status is recorded on the PR. This
+is fixture verification, not production coverage or live validation. No Shop
+app/scopes are approved; official Shop stays off and commission ingestion waits
+for the approved seller-order contract. Both owned live gates remain OPEN and
+the low-cost kernel remains paused.

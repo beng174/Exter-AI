@@ -12,13 +12,14 @@ strategy. Add per-user read-only MCP and a consistent presentation on all pages.
 - [x] Reuse dependency head e8699fa; read product/UI/reference and creator guidance.
 - [x] Write product, UI and reference revisions before new product code.
 - [x] 2026-11-30 UTC: implement tiered inputs, quoted batch starts, approved vocabulary and per-field versioning; initial 13 pure fixtures and SQL batch recovery pass.
-- [ ] Finish coverage inventory, resumption and full-tier quote/reuse checks.
+- [x] Finish coverage inventory, resumption and full-tier quote/reuse checks.
 - [x] Implement territory denominators/proof, semantic aliases, filters, detail/creator chips and first UI.
-- [ ] Finish multi-platform privacy/media tests and all-category default checks.
-- [ ] Implement disabled official shop adapter, public-commerce source contract, portfolio strategy and exports.
-- [ ] Implement scoped read-only MCP, credentials/consent and connection docs.
-- [ ] Capture before/after audit; standardise all fifteen pages and responsive UI.
-- [ ] Run four checks, infrastructure/browser fixtures, open PR and verify CI.
+- [x] Finish multi-platform privacy/media tests and all-category default checks.
+- [x] Implement disabled official shop adapter, mapped public-commerce source, portfolio strategy and exports. Commission stays unavailable pending the approved endpoint contract.
+- [x] Implement scoped read-only MCP, credentials/consent and connection docs.
+- [x] Capture before/after audit; standardise all fifteen pages at 1440/1280/390px in sample and real-shaped fixtures.
+- [x] Run all four checks (705 unit tests), full Postgres integration (182 tests), and 90 after-viewports; open PR #48 against exter-test-drive.
+- [x] Attach all before/after screenshots, section inventory and external release limits. Final-head CI is tracked on PR #48 before handback.
 
 ## Surprises and discoveries
 The fresh checkout was a placeholder. Both prerequisite PRs remain open; current
@@ -36,7 +37,15 @@ order only for the three-findings/secondary-detail hierarchy. An older organic t
 provider budgets, own-account gates or paused kernel tasks change.
 
 ## Outcomes and retrospective
-Foundations are implemented. Thirteen new pure fixtures, 61 targeted existing UI/security/media fixtures, and the first 23 combined new/organic SQL fixtures pass. Production/provider calls have not been performed. Final four checks, expanded isolation/recovery/large-library tests and final screenshots remain.
+Shared profiles, quoted background batches, approved pains, territories, portfolio
+strategy, source-isolated public/official commerce and scoped MCP are implemented.
+The final unit run passes 705 tests. Ninety after viewports pass across all fifteen
+pages and both fixture workspaces; all 180 before/after PNGs and 30 comparisons are
+in output/playwright/decision-ready. The sample Reports overflow at 390px and
+no-media card metric overlap were reproduced and fixed. Official Shop stays off;
+commission ingestion awaits the approved seller-order endpoint contract. No live
+provider/production verification or prediction release has occurred. The full Postgres suite passes 182 tests. Final-head GitHub CI is tracked on
+PR #48 before handback.
 
 ## Context and orientation
 server/profiling owns versioned native profiles; server/organic owns bounded
@@ -98,3 +107,20 @@ check for intersecting metric cells at every requested width. Missing-media card
 keep the useful copy tile and one short status, with the reason in its tooltip.
 Primary table actions remain visible when secondary columns collapse. Category
 pain identifiers no longer appear in sample territory names.
+
+2026-11-30 final source review: the public commerce adapter now advances its cursor
+by raw dataset rows, separately from accepted creator rows. A notice cannot stop
+later pages or cause a paid restart. Both pure and SQL fixtures cover it. Source
+lists paginate beyond the first 100 results. Raw card fallback IDs are hover-only.
+All screenshot/reference links resolve; the after audits record no page errors,
+external calls, page overflow or intersecting card metrics. The before sample
+Reports page's 390px overflow remains in its original evidence screenshot.
+
+2026-11-30 final local verification: npm run check, npm test (705/705), npm run
+build, npm run secrets:check and npm run test:infrastructure (182/182, disposable
+Postgres 17) pass. Ninety after viewports (15 screens x 3 widths x 2 fixtures)
+pass; 180 original PNGs and 30 before/after comparisons are attached. The large
+library tests retain the 20,000-ad partial-index/timeout recovery and 50,000-ad
+under-200-MB web heap gates. No test, model or provider call used live data.
+The final commit's GitHub CI result is kept on PR #48. Build emits its existing
+large-chunk warning; no dependency, budget cap or provider switch is changed.
