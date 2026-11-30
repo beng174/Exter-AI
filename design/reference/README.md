@@ -86,3 +86,12 @@ These rules sit on top of `research/UI-SPEC.md` and decide every layout question
    Store and refresh it using the same bounded raster validation, small local
    square copy and monthly cache as other automatic logos. Failed retrieval falls
    back to the website icon, then a monogram. Sample brands use monograms only.
+9. **Decision-ready revision, 30 November 2026.** The owner's latest request adds
+   three source-linked headline findings, secondary Show details panels and one
+   basis legend per section. Keep the shared reference header, cards, tables,
+   typography, spacing and alignment. These additions supersede the exact old
+   section order/copy only where necessary. Primary detail stays visible; missing
+   evidence gets one line/action. At most four metrics per row; raw IDs belong in
+   hover/detail, structured data gets readable tables rather than JSON. Audit the
+   fifteen requested pages at 1440, 1280 and 390px; attach before/after images.
+   Territories has no approved image and follows Patterns' existing structure.
