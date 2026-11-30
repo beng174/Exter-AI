@@ -15,7 +15,7 @@ export function DataTable<T>({caption,columns,rows,rowKey,onRow,meta,basis,rowBa
   const pageSize=50,pageCount=Math.max(1,Math.ceil(rows.length/pageSize));
   const page=paging.caption===caption&&paging.count===rows.length?Math.min(paging.page,pageCount-1):0;
   const changePage=(index:number)=>setPaging({caption,count:rows.length,page:Math.max(0,Math.min(index,pageCount-1))});
-  const visible=columns.filter(column=>!hideUnavailable||column.always||!rows.length||rows.some(row=>hasValue(column.value(row))&&(column.basis?.(row)||basis)!=="Unavailable"));
+  const visible=columns.filter(column=>!hideUnavailable||column.always||!rows.length||rows.filter(row=>hasValue(column.value(row))&&(column.basis?.(row)||basis)!=="Unavailable").length/rows.length>=.2);
   const alignment=(c:DataColumn<T>)=>(c.align==="mixed"?"number":c.align)||(/^(?:label|basis)$/i.test(c.label)?"chip":/^(?:#|Score|Working Score|Creative score|Survival|Scaling|Reach velocity|Organic|Days|Spend|ROAS|CPA|Cost per purchase|Ads|Active ads|Reviews|Records|Your ROAS|Median days|Usage gap|Customer demand|Category win rate|Women|Against benchmark)$/i.test(c.label)?"number":rows.some(row=>hasValue(c.value(row)))&&rows.filter(row=>hasValue(c.value(row))).every(row=>typeof c.value(row)==="number"||/^[£$€]?[-+−]?\d[\d,.]*(?:\s*(?:%|x|×|d|days?|ads?|pts|points?|to|[-+−]|[£$€]?\d[\d,.]*))*$/i.test(String(c.value(row)))||/^(?:Unavailable|Not synced)$/.test(String(c.value(row))))?"number":"text");
 
   // Infer alignment once per column, never once per rendered cell.

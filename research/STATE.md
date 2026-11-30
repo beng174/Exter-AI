@@ -1412,3 +1412,32 @@ narratives remain for the next PR, as requested.
 Verification is recorded on the profiling PR and its ExecPlan. All sources/models
 in tests are fixtures; production and live provider calls were not used. Phase 0
 and Phase 1 own-account live gates stay open. Kernel tasks remain paused.
+
+## 30 November 2026: decision-ready analysis and creator commerce
+
+Docs-first DR-01..09, MX-01..03 and SP-01..04 extend the shared 47-factor schema
+with cheap batch text/first-frame profiles, approved/versioned category pains,
+source-linked territories and portfolios, and per-user read-only MCP. Reuses
+Organic #46 and Profiles #47 as explicit dependencies; it does not merge them.
+All-item coverage uses source identity counts, not just completed index rows.
+Old payloads/media/paid analyses are preserved. Request paths never rebuild the
+creative index. Background work commits bounded chunks and retains uncertain
+paid starts/holds for reconciliation. A paused run cannot silently pay twice.
+
+Owner clarification: TikTok Shop Partner access is under review. No Partner app
+exists and no scopes are approved. Official Shop requests, callbacks, scheduler
+and worker remain off behind EXTER_TIKTOK_SHOP_ENABLED=false. No live Shop calls
+or secret requests are authorised. A replaceable public-commerce adapter can
+collect UK estimates within an approved provider budget without a client shop.
+Marketplace ranges mean all-brand activity; shop outcomes require that seller's
+authorisation. Public signals never become competitor ROAS or verified sales.
+The current official adapter supplies direct video/LIVE outcomes; affiliate
+commission remains unavailable pending the approved seller-order contract.
+
+Text/full field accuracy gates and prediction gates remain closed to fixtures.
+Creator qualification rules are unchanged. Commerce ranking never admits a creator
+who fails a hard brief rule. Deletions suppress late profile/commerce re-creation.
+Phase 0 and Phase 1 owned-account live gates remain OPEN pending owner confirmation
+on Exter Media's own account. Low-cost kernel work remains paused until Phase 2;
+its code, tests and earlier state notes are retained. Fixtures are not live
+verification. See docs/DEPLOY.md for cost approval, secrets, MCP and rollout steps.

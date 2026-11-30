@@ -157,6 +157,8 @@ export const profileSchema = z
       )
       .strict(),
     fixture: z.boolean(),
+    tier: z.enum(["text","full"]).optional(),
+    painVocabulary: z.object({id:z.string().max(200),category:z.string().max(200),main:z.string().max(100).nullable(),secondary:z.array(z.string().max(100)).max(5)}).strict().optional(),
   })
   .strict() as unknown as z.ZodType<CreativeProfile>;
 export const missingFactor = (

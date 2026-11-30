@@ -1,3 +1,4 @@
+import {TEXT_PROFILE_KEYS} from "../decision/types.js";
 import { agreement } from "../accuracy.js";
 import {
   PROFILE_FACTORS,
@@ -215,7 +216,7 @@ export function remainingProfileKeys(input: ProfileInput) {
   ).map((def) => def.key);
 }
 function textSources(input: ProfileInput) {
-  const out = [input.copy];
+  const out = [input.copy,...(Array.isArray(input.context?.linkHeadlines)?input.context.linkHeadlines.filter((s:any)=>typeof s==="string"):[]),...(Array.isArray(input.context?.landingPageTitles)?input.context.landingPageTitles.map((r:any)=>r.title).filter((s:any)=>typeof s==="string"):[])];
   const walk = (v: any) => {
     if (v && typeof v === "object") {
       if (typeof v.value === "string") out.push(v.value);
@@ -226,6 +227,7 @@ function textSources(input: ProfileInput) {
     }
   };
   walk(input.nativeFields);
+  walk(input.context);
   return out.join("\n").replace(/\s+/g, " ").toLowerCase();
 }
 export function buildCreativeProfile(
@@ -237,10 +239,11 @@ export function buildCreativeProfile(
     modelVersion?: string | null;
     settingsHash?: string | null;
     fixture?: boolean;
+    tier?: "text" | "full";
   },
 ): CreativeProfile {
   const factors = mappedProfileFactors(input),
-    allowed = new Set(remainingProfileKeys(input)),
+    allowed = new Set(meta.tier === "text" ? TEXT_PROFILE_KEYS.filter(k => factors[k].value === null) : remainingProfileKeys(input)),
     rows =
       raw && typeof raw === "object" && !Array.isArray(raw)
         ? (raw as Record<string, unknown>)
@@ -324,7 +327,16 @@ export function buildCreativeProfile(
     nativeVersion: input.nativeVersion,
     factors,
     fixture: meta.fixture === true,
+    ...(meta.tier?{tier:meta.tier}:{}),
   };
+  const approved=input.context?.approvedPain as {id:string;category:string;terms:{key:string;label:string}[]}|undefined;
+  if(approved){
+    const match=(v:any)=>approved.terms.find(t=>t.label.toLowerCase()===String(v?.choice==="Other"?v.other:v?.choice).toLowerCase());
+    const main=match(result.factors.mainPainPoint.value),secondary=(Array.isArray(result.factors.secondaryPainPoints.value)?result.factors.secondaryPainPoints.value:[]).map(match).filter(Boolean);
+    result.painVocabulary={id:approved.id,category:approved.category,main:main?.key||null,secondary:[...new Set(secondary.map(t=>t!.key))]};
+    if(!main)result.factors.mainPainPoint=missingFactor("No approved pain point matches the saved content.");
+    if(!secondary.length)result.factors.secondaryPainPoints=missingFactor("No approved secondary pain point matches the saved content.");
+  }
   profileSchema.parse(result);
   return result;
 }
@@ -464,6 +476,7 @@ export function profileVersionKey(
     | "modelVersion"
     | "settingsHash"
     | "nativeVersion"
+    | "painVocabulary"
   >,
 ) {
   return JSON.stringify([
@@ -473,6 +486,7 @@ export function profileVersionKey(
     profile.modelVersion,
     profile.settingsHash,
     profile.nativeVersion,
+    ...(profile.painVocabulary?[profile.painVocabulary.id]:[]),
   ]);
 }
 export { profileValueText } from "./format.js";

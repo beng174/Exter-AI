@@ -1,3 +1,4 @@
+import {readBrandResearch} from '../brand-research.js';
 import { createHash } from "node:crypto";
 import type pg from "pg";
 import type { DatabaseSync } from "node:sqlite";
@@ -113,6 +114,12 @@ export function organicProfileInput(
     env,
   );
 }
+export async function profileVocabularyInput(pool:Pick<pg.Pool,"query">,input:ProfileInput):Promise<ProfileInput>{
+  const category=Array.isArray(input.context?.categories)?String(input.context.categories[0]):"";
+  const vocabulary=(await pool.query("SELECT id,category,version,terms FROM decision_pain_vocabularies WHERE workspace_id=$1 AND category=$2 AND status='approved' ORDER BY version DESC LIMIT 1",[input.entity.workspaceId,category])).rows[0];
+  if(!vocabulary)return input;
+  return {...input,context:{...input.context,approvedPain:vocabulary},inputHash:profileHash([input.inputHash,vocabulary.id])};
+}
 export async function profileSource(
   pool: pg.Pool,
   db: DatabaseSync,
@@ -120,19 +127,21 @@ export async function profileSource(
   kind: "ad" | "organic_post",
   id: string,
   env: Record<string, string | undefined> = process.env,
+  brandKey?:string,
+  platform?:string,
 ): Promise<ProfileSource | null> {
   const scope = configured(db, w);
   if (!scope) return null;
   if (kind === "organic_post") {
     const p = (
       await pool.query(
-        `SELECT p.*,row_to_json(a) account FROM organic_posts p JOIN organic_post_brands b ON b.workspace_id=p.workspace_id AND b.platform=p.platform AND b.post_id=p.post_id JOIN organic_accounts a ON a.id=b.account_id AND a.revision=b.account_revision WHERE p.workspace_id=$1 AND p.post_id=$2 AND a.deleted_at IS NULL AND a.brand_key=ANY($3::text[]) ORDER BY a.brand_key LIMIT 1`,
-        [w, id, scope.keys],
+        `SELECT p.*,row_to_json(a) account FROM organic_posts p JOIN organic_post_brands b ON b.workspace_id=p.workspace_id AND b.platform=p.platform AND b.post_id=p.post_id JOIN organic_accounts a ON a.id=b.account_id AND a.revision=b.account_revision WHERE p.workspace_id=$1 AND p.post_id=$2 AND a.deleted_at IS NULL AND a.brand_key=ANY($3::text[]) AND ($4::text IS NULL OR a.brand_key=$4) AND ($5::text IS NULL OR p.platform=$5) ORDER BY a.brand_key LIMIT 1`,
+        [w, id, scope.keys,brandKey||null,platform||null],
       )
     ).rows[0];
     if (!p) return null;
     return {
-      input: organicProfileInput(p.account, p, scope.brand, env),
+      input: await profileVocabularyInput(pool,organicProfileInput(p.account, p, scope.brand, env)),
       assets: p.media,
       nativeProfile: p.analysis?.profile || null,
       brand: scope.brand,
@@ -149,8 +158,8 @@ export async function profileSource(
   }
   const rows = (
     await pool.query(
-      `SELECT i.* FROM web_creative_index i WHERE i.workspace_id=$1 AND i.brand_key=ANY($3::text[]) AND (i.data->>'adId'=$2 OR i.native_id=$2) AND (i.source_type='legacy' OR EXISTS(SELECT 1 FROM watchlists w WHERE w.id=i.watchlist_id AND w.workspace_id=i.workspace_id AND w.brand_key=i.brand_key AND w.platform=i.platform AND w.revision=i.revision AND w.page_ids @> to_jsonb(ARRAY[i.page_id]))) ORDER BY CASE i.source_type WHEN 'official' THEN 0 ELSE 1 END LIMIT 4`,
-      [w, id, scope.keys],
+      `SELECT i.* FROM web_creative_index i WHERE i.workspace_id=$1 AND i.brand_key=ANY($3::text[]) AND (i.data->>'adId'=$2 OR i.native_id=$2) AND ($4::text IS NULL OR i.brand_key=$4) AND ($5::text IS NULL OR i.platform=$5) AND (i.source_type='legacy' OR EXISTS(SELECT 1 FROM watchlists w WHERE w.id=i.watchlist_id AND w.workspace_id=i.workspace_id AND w.brand_key=i.brand_key AND w.platform=i.platform AND w.revision=i.revision AND w.page_ids @> to_jsonb(ARRAY[i.page_id]))) ORDER BY CASE i.source_type WHEN 'official' THEN 0 ELSE 1 END LIMIT 4`,
+      [w, id, scope.keys,brandKey||null,platform||null],
     )
   ).rows;
   if (!rows.length) return null;
@@ -237,8 +246,8 @@ export async function profileSource(
       video?.ref.sha256 ||
       (images.length
         ? profileHash(images.map((a) => a.ref.sha256))
-        : native?.mediaSha256 || localHash || null);
-  const input = finish(
+        : native?.mediaSha256 || localHash || assets.find(a=>a.role==="poster")?.ref.sha256 || null);
+  const input = await profileVocabularyInput(pool,finish(
     {
       entity: {
         kind: "ad",
@@ -285,10 +294,12 @@ export async function profileSource(
         categories:
           row.productCategories || scope.brand.primaryCategories || [],
         catalogue: format === "catalogue",
+        linkHeadlines:(row.headlines||[]).slice(0,5),
+        landingPageTitles:(readBrandResearch(db,first.brand_key)?.sources||[]).filter(s=>{try{return (row.landingPaths||[]).includes(new URL(s.url).pathname);}catch{return false;}}).slice(0,3).map(s=>({title:s.title,url:profileSourceUrl(s.url)})),
       },
     },
     env,
-  );
+  ));
   const pending = local
     ? db
         .prepare(

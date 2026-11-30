@@ -40,7 +40,7 @@ export async function setupOrganicAccounts(
       const row = savedPageLookupTarget(db, workspace, key, collection);
       return row ? [{ key, name: row.name, domain: row.domain }] : [];
     });
-  await ensureOrganicAccounts(pool, workspace, targets);
+  await ensureOrganicAccounts(pool, workspace, targets,["TikTok","Instagram"]);
 }
 export function attachOrganicStep(
   app: Express,
@@ -279,7 +279,7 @@ export function attachOrganic(
         (t) => typeof t !== "string" || !/^[\p{L}\p{N}_]{1,80}$/u.test(t),
       )
     )
-      throw new Error("Enter a TikTok handle and up to eight brand hashtags.");
+      throw new Error("Enter a public account handle and up to eight brand hashtags.");
     const normalTags = [
       ...new Set(tags.map((tag: string) => tag.toLowerCase())),
     ];
@@ -450,8 +450,8 @@ export function attachOrganic(
         "The post and ad need the same brand, platform and format.",
       );
     await p.query(
-      "INSERT INTO organic_ad_links(account_id,workspace_id,brand_key,platform,post_id,ad_id,basis) VALUES($1,$2,$3,'TikTok',$4,$5,'confirmed_concept') ON CONFLICT(account_id,platform,post_id,ad_id) DO UPDATE SET basis='confirmed_concept'",
-      [a.id, w, a.brand_key, b.postId, b.adId],
+      "INSERT INTO organic_ad_links(account_id,workspace_id,brand_key,platform,post_id,ad_id,basis) VALUES($1,$2,$3,$6,$4,$5,'confirmed_concept') ON CONFLICT(account_id,platform,post_id,ad_id) DO UPDATE SET basis='confirmed_concept'",
+      [a.id, w, a.brand_key, b.postId, b.adId,a.platform],
     );
     await refreshOrganicSignals(p, w);
     return { linked: true };
@@ -464,10 +464,10 @@ export function attachOrganic(
     )
       throw new Error("Choose a saved account, author or post.");
     const value = b.kind === "author" ? organicHandle(b.value) : b.value;
-    if (!value || (b.kind === "post" && !/^\d{1,30}$/.test(value)))
+    if (!value || (b.kind === "post" && !/^[A-Za-z0-9_-]{1,50}$/.test(value)))
       throw new Error("Choose a saved author or post.");
     if (b.kind === "account") await account(p, w, value);
-    const rows = await forgetOrganic(p, w, b.kind, value);
+    const rows = await forgetOrganic(p, w, b.kind, value,b.platform==="Instagram"?"Instagram":"TikTok");
     options.forgetProfiles?.(w,[...new Set(rows.flatMap(r=>r.profile_ids||[]))] as string[]);
     options.forget?.(
       w,
@@ -486,7 +486,7 @@ export function attachOrganic(
       const rows = (
           await getPool().query(
             "SELECT media FROM organic_posts WHERE workspace_id=$1 AND platform=$2 AND post_id=$3",
-            [w, "TikTok", req.params.post],
+            [w, req.query.platform==="Instagram"?"Instagram":"TikTok", req.params.post],
           )
         ).rows,
         asset = rows[0]?.media.find(
@@ -501,8 +501,8 @@ export function attachOrganic(
       const file = await new AdMediaStorage().store.load(asset.ref);
       if (!file) {
         await getPool().query(
-          "UPDATE organic_posts SET media_status='file_missing' WHERE workspace_id=$1 AND platform='TikTok' AND post_id=$2",
-          [w, req.params.post],
+          "UPDATE organic_posts SET media_status='file_missing' WHERE workspace_id=$1 AND platform=$3 AND post_id=$2",
+          [w, req.params.post,req.query.platform==="Instagram"?"Instagram":"TikTok"],
         );
         res.status(404).end();
         return;

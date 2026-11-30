@@ -186,17 +186,18 @@ export async function ensureOrganicAccounts(
   pool: pg.Pool,
   workspace: string,
   targets: { key: string; name: string; domain: string }[],
+  platforms: ("TikTok"|"Instagram")[]=["TikTok"],
 ) {
-  for (const t of targets)
+  for (const t of targets) for(const platform of platforms)
     await pool.query(
-      `INSERT INTO organic_accounts(id,workspace_id,brand_key,name,domain,platform) VALUES($1,$2,$3,$4,$5,'TikTok') ON CONFLICT(workspace_id,brand_key,platform) DO UPDATE SET name=excluded.name,domain=excluded.domain,
+      `INSERT INTO organic_accounts(id,workspace_id,brand_key,name,domain,platform) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(workspace_id,brand_key,platform) DO UPDATE SET name=excluded.name,domain=excluded.domain,
  revision=organic_accounts.revision+CASE WHEN organic_accounts.domain<>excluded.domain OR organic_accounts.name<>excluded.name THEN 1 ELSE 0 END,
  enabled=CASE WHEN organic_accounts.domain<>excluded.domain OR organic_accounts.name<>excluded.name THEN false ELSE organic_accounts.enabled END,
  approved_plan=CASE WHEN organic_accounts.domain<>excluded.domain OR organic_accounts.name<>excluded.name THEN NULL ELSE organic_accounts.approved_plan END,
  handle=CASE WHEN organic_accounts.domain<>excluded.domain OR organic_accounts.name<>excluded.name THEN NULL ELSE organic_accounts.handle END,
  confirmed_by=CASE WHEN organic_accounts.domain<>excluded.domain OR organic_accounts.name<>excluded.name THEN NULL ELSE organic_accounts.confirmed_by END,
  last_successful_check=CASE WHEN organic_accounts.domain<>excluded.domain OR organic_accounts.name<>excluded.name THEN NULL ELSE organic_accounts.last_successful_check END`,
-      [randomUUID(), workspace, t.key, t.name, t.domain],
+      [randomUUID(), workspace, t.key, t.name, t.domain,platform],
     );
 }
 export function mapOrganicAccount(a: Record<string, any>): OrganicAccount {

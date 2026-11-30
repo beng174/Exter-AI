@@ -1,0 +1,23 @@
+export interface PageFinding {text:string;href:string;basis:'Observed'|'Estimated'|'Modelled'}
+export interface FindingStats {ads:number;previews:number;knownFormats:number;profiled:number;full:number;text:number;posts:number;creators:number;reviews:number;qualified:number;territories:number;tests:number;leadingFormat:string|null;longest:number|null;checked:string|null;brands:number}
+export function pageFindings(view:string,w:string,s:FindingStats):PageFinding[]{
+ const url=(v:string,patch:Record<string,string>={})=>'/?'+new URLSearchParams({view:v,brandId:w,...patch}),n=(n:number)=>n.toLocaleString('en-GB'),f=(text:string,href:string,basis:PageFinding['basis']='Observed')=>({text,href,basis});
+ const options:Record<string,PageFinding[]>={
+ overview:[f(`${n(s.ads)} public ads show what the market is running.`,url('creatives')),f(`${n(s.tests)} territories are ready for a closer look.`,url('territories')),f(`${n(s.previews)} ads have a saved preview.`,url('creatives',{media:'available'}))],
+ brands:[f(`${n(s.brands)} brands are included in this watchlist.`,url('competitors')),f(`${n(s.reviews)} customer quotes can inform your next brief.`,url('audience')),f(`${n(s.profiled)} creatives have an audience and message profile.`,url('territories'))],
+ competitors:[f(`${n(s.brands)} brands are compared within your watchlist.`,url('competitors')),f(`${n(s.ads)} ads are available to compare.`,url('creatives')),f(`${n(s.territories)} narrative territories have supporting examples.`,url('territories'))],
+ creatives:[f(`${n(s.ads)} ads are available to explore.`,url('creatives')),f(`${n(s.previews)} have a saved image or poster.`,url('creatives',{media:'available'})),f(`${n(s.profiled)} have been profiled; ${n(s.full)} include full analysis.`,url('data'))],
+ creative:[f(s.longest===null?'Running history needs a source start date.':`This ad has run for ${n(s.longest)} days.`,url('winners')),f(`${n(s.profiled)} creatives have profiles for comparison.`,url('territories')),f(`${n(s.territories)} territories connect messages with customer needs.`,url('territories'))],
+ formats:[f(s.leadingFormat?`${s.leadingFormat} is the largest known format group.`:'Some formats still need to be identified.',url('formats')),f(`${n(s.knownFormats)} ads have a known format.`,url('creatives')),f(`${n(s.ads-s.knownFormats)} still need a format.`,url('data'))],
+ patterns:[f(`${n(s.tests)} territories have a suggested next action.`,url('territories')),f(`${n(s.profiled)} profiles support message comparisons.`,url('territories')),f(`${n(s.reviews)} customer quotes add context.`,url('audience'))],
+ territories:[f(`${n(s.territories)} territories link audiences, needs and messages.`,url('territories')),f(`${n(s.tests)} have a suggested next action.`,url('territories')),f(`${n(s.posts)} public posts can add creator context.`,url('organic'))],
+ audience:[f(`${n(s.reviews)} customer quotes are saved.`,url('audience')),f(`${n(s.profiled)} profiles describe intended audiences.`,url('territories'),'Estimated'),f(`${n(s.posts)} public posts show how people discuss these brands.`,url('organic'))],
+ winners:[f(s.longest===null?'Start dates are needed to rank running history.':`The longest saved run is ${n(s.longest)} days.`,url('winners')),f(`${n(s.previews)} ads have previews to inspect.`,url('winners')),f(`${n(s.profiled)} profiles help explain creative choices.`,url('territories'))],
+ briefs:[f(`${n(s.tests)} territories have a suggested next action.`,url('territories')),f(`${n(s.reviews)} customer quotes can strengthen a brief.`,url('audience')),f(`${n(s.qualified)} creators currently pass the saved discovery brief.`,url('creators'))],
+ creators:[f(`${n(s.creators)} creators appear in saved public posts.`,url('creators')),f(`${n(s.qualified)} currently pass the discovery brief.`,url('creators')),f(`${n(s.territories)} territories can guide your creator mix.`,url('creators',{portfolio:'1'}))],
+ scores:[f(`${n(s.full)} creatives have full analysis.`,url('creatives')),f(`${n(s.text)} have text-first profiles.`,url('territories')),f('Independent labels decide which judgements are ready for clients.',url('accuracy'))],
+ reports:[f(`${n(s.ads)} public ads are available for reporting.`,url('creatives')),f(`${n(s.profiled)} have profiles; client judgements still need validation.`,url('accuracy')),f(`${n(s.tests)} territories have a suggested next action.`,url('territories'))],
+ data:[f(`${n(s.ads)} public ads are saved.`,url('creatives')),f(`${n(s.previews)} have a saved image or poster.`,url('data')),f(`${n(s.profiled)} have profiles; ${n(s.ads-s.profiled)} await processing.`,url('data'))]
+ };
+ return s.ads+s.posts+s.reviews>0?(options[view]||options.overview):[];
+}

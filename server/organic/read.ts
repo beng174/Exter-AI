@@ -33,7 +33,7 @@ export function organicQuote(
     env,
     identity ? 1 : 3 + (account.hashtags || []).length,
     maxPosts,
-    maxSteps,
+    maxSteps,account.platform,
   );
   return plan
     ? {
@@ -66,6 +66,7 @@ export async function readOrganic(
   ).rows;
   const account =
       rows.find((a) => a.id === q.account) ||
+      rows.find((a) => a.brand_key === workspace&&a.handle&&a.posts>0) ||
       rows.find((a) => a.brand_key === workspace) ||
       rows[0],
     window = organicWindow(now),
@@ -92,7 +93,7 @@ export async function readOrganic(
   const empty: OrganicView = {
     accounts: rows.map(mapOrganicAccount),
     selected: q.account === "all" ? "all" : account?.id || null,
-    configured: Boolean(env.APIFY_TOKEN?.trim() && organicPlan(env, 2)),
+    configured: Boolean(env.APIFY_TOKEN?.trim() && (organicPlan(env, 2)||organicPlan(env,2,100,10,"Instagram"))),
     quote: account ? organicQuote(account, env, !account.handle) : null,
     posts: [],
     total: 0,
@@ -187,10 +188,10 @@ export async function readOrganic(
     ${q.account === "all" ? "ORDER BY pb.platform,pb.post_id,a.brand_key,pb.account_id" : ""}
   ) b JOIN LATERAL (SELECT * FROM organic_posts p WHERE p.platform=b.platform AND p.post_id=b.post_id OFFSET 0) p ON p.workspace_id=b.workspace_id WHERE ${conditions.join(" AND ")}`;
   const eligible =
-    "p.views>0 AND p.likes IS NOT NULL AND p.comments IS NOT NULL AND p.shares IS NOT NULL";
+    "p.views>0 AND p.likes IS NOT NULL AND p.comments IS NOT NULL AND (p.platform='Instagram' OR p.shares IS NOT NULL)";
   const summary = (
     await pool.query(
-      `SELECT count(*)::integer posts,sum(p.views)::float8 views,count(p.views)::integer view_sample,count(*) FILTER(WHERE ${eligible})::integer rate_sample,100*sum(p.likes+p.comments+p.shares) FILTER(WHERE ${eligible})::numeric/nullif(sum(p.views) FILTER(WHERE ${eligible}),0) AS rate ${scope}`,
+      `SELECT count(*)::integer posts,sum(p.views)::float8 views,count(p.views)::integer view_sample,count(*) FILTER(WHERE ${eligible})::integer rate_sample,CASE WHEN count(DISTINCT p.platform)>1 THEN NULL ELSE 100*sum(p.likes+p.comments+CASE WHEN p.platform='Instagram' THEN 0 ELSE p.shares END) FILTER(WHERE ${eligible})::numeric/nullif(sum(p.views) FILTER(WHERE ${eligible}),0) END AS rate ${scope}`,
       values,
     )
   ).rows[0];
@@ -205,7 +206,7 @@ export async function readOrganic(
       video = asset("video"),
       url = (asset: any) =>
         asset
-          ? `/api/organic/media/${encodeURIComponent(workspace)}/${encodeURIComponent(r.data.id)}/${asset.ref.artifactId}`
+          ? `/api/organic/media/${encodeURIComponent(workspace)}/${encodeURIComponent(r.data.id)}/${asset.ref.artifactId}?platform=${r.data.platform}`
           : null;
     return {
       ...r.data,
@@ -237,7 +238,7 @@ export async function readOrganic(
   for (const [dimension, column] of groupColumns) {
     const list = (
       await pool.query(
-        `SELECT ${column} AS name,count(*)::integer posts,sum(p.views)::float8 views,100*sum(p.likes+p.comments+p.shares) FILTER(WHERE ${eligible})::numeric/nullif(sum(p.views) FILTER(WHERE ${eligible}),0) rate,count(*) FILTER(WHERE ${eligible})::integer sample ${scope} AND ${column} IS NOT NULL GROUP BY ${column} ORDER BY count(*) DESC,${column} LIMIT 20`,
+        `SELECT ${column} AS name,count(*)::integer posts,sum(p.views)::float8 views,CASE WHEN count(DISTINCT p.platform)>1 THEN NULL ELSE 100*sum(p.likes+p.comments+CASE WHEN p.platform='Instagram' THEN 0 ELSE p.shares END) FILTER(WHERE ${eligible})::numeric/nullif(sum(p.views) FILTER(WHERE ${eligible}),0) END rate,count(*) FILTER(WHERE ${eligible})::integer sample ${scope} AND ${column} IS NOT NULL GROUP BY ${column} ORDER BY count(*) DESC,${column} LIMIT 20`,
         values,
       )
     ).rows;

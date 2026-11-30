@@ -1,4 +1,4 @@
-import {organicProfileInput} from '../profiling/inputs.js';
+import {organicProfileInput,profileVocabularyInput} from '../profiling/inputs.js';
 import {saveProfile} from '../profiling/store.js';
 import {PROFILE_VERSION} from '../../shared/profiling/schema.js';
 import type { DatabaseSync } from "node:sqlite";
@@ -98,7 +98,7 @@ export class OrganicAnalysis {
               }
             : null,
         };
-        if(analysis.profile){const input=organicProfileInput(a,{...post,analysis},readBrand(this.main,a.workspace_id));analysis.profile={...analysis.profile,inputHash:input.inputHash,nativeVersion:input.nativeVersion};}
+        if(analysis.profile){const input=await profileVocabularyInput(pool,organicProfileInput(a,{...post,analysis},readBrand(this.main,a.workspace_id)));analysis.profile={...analysis.profile,inputHash:input.inputHash,nativeVersion:input.nativeVersion};}
         const saved = await pool.query(
           "UPDATE organic_posts SET analysis=$4,analysis_status='complete',analysis_hash=$5,profile_version=CASE WHEN $6 THEN $7 ELSE profile_version END WHERE workspace_id=$1 AND platform=$2 AND post_id=$3",
           [
@@ -239,7 +239,7 @@ export class OrganicAnalysis {
         provider: "gemini",
         processingMode: "static-high-fps-hook",
         force: false,
-        profiling:organicProfileInput(a,post,brand),
+        profiling:await profileVocabularyInput(pool,organicProfileInput(a,post,brand)),
       });
       await pool.query(
         "UPDATE organic_posts SET analysis_status='running',analysis_attempt=$4 WHERE workspace_id=$1 AND platform=$2 AND post_id=$3",
@@ -258,7 +258,7 @@ export class OrganicAnalysis {
         [a.workspace_id, "TikTok", post.post_id, attempt],
       );
       await complete(
-        await this.images.analyse(brand.id, adId, String(media.id), attempt,{profiling:organicProfileInput(a,post,brand)}),
+        await this.images.analyse(brand.id, adId, String(media.id), attempt,{profiling:await profileVocabularyInput(pool,organicProfileInput(a,post,brand))}),
       );
     }
     return true;

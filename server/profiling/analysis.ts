@@ -200,7 +200,7 @@ export class ProfileAnalysis {
         job.workspace_id,
         job.entity_kind,
         job.entity_id,
-        env,
+        env,job.brand_key,job.platform,
       ),
       id = `profile:${job.id}:${job.input_hash || source?.input.inputHash || "pending"}`,
       w = job.workspace_id;
@@ -224,7 +224,7 @@ export class ProfileAnalysis {
         w,
         job.entity_kind,
         job.entity_id,
-        env,
+        env,job.brand_key,job.platform,
       );
       if (!latest)
         return state("paused", "The creative was removed during analysis.");
@@ -287,7 +287,8 @@ export class ProfileAnalysis {
         "The current creative analysis is still running.",
         30,
       );
-    if (await readProfile(pool, source.input)) return state("complete");
+    const existing=await readProfile(pool,source.input);
+    if(existing&&existing.profile.tier!=="text") return state("complete");
     if (
       source.nativeProfile?.version === PROFILE_VERSION &&
       source.nativeProfile.promptVersion === PROFILE_PROMPT_VERSION &&
@@ -296,7 +297,7 @@ export class ProfileAnalysis {
       return complete(source.nativeProfile);
     const cached = (
       await pool.query(
-        "SELECT data FROM creative_profiles WHERE workspace_id=$1 AND input_hash=$2 AND schema_version=$3 AND prompt_version=$4 ORDER BY created_at DESC LIMIT 1",
+        "SELECT data FROM creative_profiles WHERE workspace_id=$1 AND input_hash=$2 AND schema_version=$3 AND prompt_version=$4 AND COALESCE(data->>'tier','full')='full' ORDER BY created_at DESC LIMIT 1",
         [w, source.input.inputHash, PROFILE_VERSION, PROFILE_PROMPT_VERSION],
       )
     ).rows[0];

@@ -58,7 +58,7 @@ function OrganicPreview({ post }: { post: OrganicView["posts"][number] }) {
       ) : (
         <div className="organic-copy-tile">
           <BrandName name={post.brandName} size={20} />
-          <SourceLabel name="TikTok" detail="Public post" inline />
+          <SourceLabel name={post.platform} detail="Public post" inline />
           <strong>{title(post.caption)}</strong>
           <small
             title={
@@ -404,7 +404,7 @@ export function OrganicPage({
       />
       <div className="organic-source-pills">
         <span>
-          TikTok public posts <DataLabel basis="Observed" />
+          Public posts <DataLabel basis="Observed" />
         </span>
         <span>Partnership register · EEA only</span>
       </div>
@@ -433,7 +433,7 @@ export function OrganicPage({
                 <option value="all">All tracked brands</option>
                 {data.accounts.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.name}
+                    {a.name} · {a.platform}
                   </option>
                 ))}
               </select>
@@ -632,7 +632,7 @@ export function OrganicPage({
                           : "Show post details"}
                       </button>
                       <a href={post.url} target="_blank" rel="noreferrer">
-                        Open TikTok post
+                        Open post
                       </a>
                     </div>
                     {expanded === post.id ? (
@@ -663,7 +663,7 @@ export function OrganicPage({
                         )}
                         <CreativeProfilePanel workspaceId={workspaceId} entityId={post.id} kind="organic_post" sample={data.sample}/>
                         <label>
-                          Matching TikTok ad ID
+                          Matching ad ID
                           <input
                             value={linkAd}
                             onChange={(e) =>

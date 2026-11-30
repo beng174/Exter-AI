@@ -15,7 +15,7 @@ strategy. Add per-user read-only MCP and a consistent presentation on all pages.
 - [ ] Finish coverage inventory, resumption and full-tier quote/reuse checks.
 - [x] Implement territory denominators/proof, semantic aliases, filters, detail/creator chips and first UI.
 - [ ] Finish multi-platform privacy/media tests and all-category default checks.
-- [ ] Implement authorised commerce adapter, portfolio strategy and exports.
+- [ ] Implement disabled official shop adapter, public-commerce source contract, portfolio strategy and exports.
 - [ ] Implement scoped read-only MCP, credentials/consent and connection docs.
 - [ ] Capture before/after audit; standardise all fifteen pages and responsive UI.
 - [ ] Run four checks, infrastructure/browser fixtures, open PR and verify CI.
@@ -32,7 +32,7 @@ Shop Partner documentation is partly script-rendered. Analytics video v202605 an
 Keep unknown inputs/labels outside assessed denominators and show coverage.
 Latest user authorises Instagram references, new text batch tier, territories,
 portfolio and read-only MCP; it supersedes earlier deferrals and exact section
-order only for the three-findings/secondary-detail hierarchy. An older organic test fixed its source time on 29 November but stamped derived signals with the real database clock. Its read time now follows the computation, keeping the score assertion unchanged. No score weights,
+order only for the three-findings/secondary-detail hierarchy. An older organic test fixed its source time on 29 November but stamped derived signals with the real database clock. Its read time now follows the computation, keeping the score assertion unchanged. The media handoff fixture called a fixed 9 November ad “new”; on 30 November it legitimately outranked the stale older fixture by confirmed duration. Its new-ad start now uses the test day, preserving the older-first assertion and production formula. No score weights,
 provider budgets, own-account gates or paused kernel tasks change.
 
 ## Outcomes and retrospective

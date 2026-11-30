@@ -59,7 +59,7 @@ export function OrganicAccounts({
   }
   return (
     <SectionCard
-      title="Organic TikTok"
+      title="Organic accounts"
       actions={
         <button
           className="button secondary"
@@ -86,7 +86,7 @@ export function OrganicAccounts({
           {data.accounts.map((a) => (
             <article className="organic-account" key={a.id}>
               <header>
-                <BrandName name={a.name} size={20} />
+                <BrandName name={a.name} size={20} /><small>{a.platform}</small>
                 <StatusChip
                   status={
                     a.enabled
@@ -100,7 +100,7 @@ export function OrganicAccounts({
               <p>
                 {a.handle ? (
                   <a
-                    href={`https://www.tiktok.com/@${a.handle}`}
+                    href={a.platform==="Instagram"?`https://www.instagram.com/${a.handle}/`:`https://www.tiktok.com/@${a.handle}`}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -157,7 +157,7 @@ export function OrganicAccounts({
                   }}
                 >
                   <label>
-                    Official TikTok handle
+                    Official account handle
                     <input
                       value={handle}
                       onChange={(e) => setHandle(e.target.value)}

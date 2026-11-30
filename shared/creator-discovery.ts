@@ -38,7 +38,7 @@ export interface CreatorEvaluation {
   excluded: string[]; review: string[]; fit: number | null; assessedPoints: number;
   provisional: boolean; parts: FitPart[]; goodFit: boolean; ruleVersion: string; screen: CreatorScreen;
 }
-export interface DiscoveryCreator { salesSignal?:import("./creator-performance.js").CreatorSalesSignal; profile: DiscoveryProfile; evaluation: CreatorEvaluation; saved: boolean; briefVersion: string; nextRefreshAt: string }
+export interface DiscoveryCreator { commerce?:import("./decision/commerce.js").CreatorCommerce & {label:string;basis:string;sample:number}; commerceFit?:ReturnType<typeof import("./decision/commerce.js").commerceFit>; salesSignal?:import("./creator-performance.js").CreatorSalesSignal; profile: DiscoveryProfile; evaluation: CreatorEvaluation; saved: boolean; briefVersion: string; nextRefreshAt: string }
 export interface CreatorFilters {
   minSales?:number; tier?: string; niche?: string; engagement?: string; uk?: string; style?: string;
   worked?: boolean; ads?: boolean; minFit?: number; saved?: boolean; review?: boolean;

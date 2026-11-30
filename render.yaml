@@ -12,6 +12,10 @@ services:
       mountPath: /var/data
       sizeGB: 10
     envVars:
+      - key: EXTER_TIKTOK_SHOP_ENABLED
+        value: "false"
+      - key: APIFY_TIKTOK_SHOP_ACTOR_ID
+        sync: false
       - key: APIFY_TIKTOK_ACTOR_ID
         sync: false
       - key: NODE_ENV
@@ -68,6 +72,10 @@ services:
     branch: exter-test-drive
     dockerCommand: npm run worker
     envVars:
+      - key: EXTER_TIKTOK_SHOP_ENABLED
+        value: "false"
+      - key: APIFY_TIKTOK_SHOP_ACTOR_ID
+        sync: false
       - key: APIFY_TIKTOK_ACTOR_ID
         sync: false
       - key: NODE_ENV
@@ -96,6 +104,10 @@ services:
     schedule: "0 2,3 * * *"
     dockerCommand: npm run scheduler
     envVars:
+      - key: EXTER_TIKTOK_SHOP_ENABLED
+        value: "false"
+      - key: APIFY_TIKTOK_SHOP_ACTOR_ID
+        sync: false
       - key: APIFY_TIKTOK_ACTOR_ID
         sync: false
       - key: EXTER_AD_MEDIA_ENABLED

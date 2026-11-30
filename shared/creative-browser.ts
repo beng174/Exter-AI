@@ -85,6 +85,8 @@ export interface CreativeBrowserResponse {
     };
 }
 export interface BrowserFilters extends EvidenceSelection {
+    territory?:string;
+    pain?:string;
     offset?:string;
     cohort?: string;
     show?: string;
@@ -103,7 +105,7 @@ export interface BrowserFilters extends EvidenceSelection {
     layout?: string;
     similarTo?:string;
 }
-export const BROWSER_FILTERS = ["offset","similarTo","category","adFormat","demographicCountry","reachAge","reachGender","reachCountry","measure","take","dimension","value","kind","activityFrom","activityTo","asOf","ad","cohort", "show", "brand", "platform", "format", "hook", "angle", "offer", "ugc", "status", "from", "to", "search", "sort", "layout"] as const;
+export const BROWSER_FILTERS = ["territory","pain","offset","similarTo","category","adFormat","demographicCountry","reachAge","reachGender","reachCountry","measure","take","dimension","value","kind","activityFrom","activityTo","asOf","ad","cohort", "show", "brand", "platform", "format", "hook", "angle", "offer", "ugc", "status", "from", "to", "search", "sort", "layout"] as const;
 export function browserFilters(params: URLSearchParams): BrowserFilters {
     return Object.fromEntries(BROWSER_FILTERS.flatMap(key => params.get(key) ? [[key, params.get(key)!]] : []));
 }

@@ -1132,7 +1132,8 @@ test("OR-06 SQL organic percentiles keep existing weights and show matched-post 
         previews: "all",
         sort: "working",
       },
-      new Date(now.getTime() + 60000),
+      // Read after the calculation, even when this fixed source fixture ages.
+      new Date(Math.max(now.getTime(),Date.now()) + 60000),
     );
     assert.equal(page.rows.length, 10);
     for (const row of page.rows) {

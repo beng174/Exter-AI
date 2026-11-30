@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS backup_runs(id bigint GENERATED ALWAYS AS IDENTITY PR
 
 -- Durable worker supervision is separate from provider attempts and paid holds.
 CREATE TABLE IF NOT EXISTS worker_job_failures (
- job_type text NOT NULL CHECK(job_type IN ('onboarding','collection','owned','media','creators','categories','kernel','index','organic','profiling')),
+ job_type text NOT NULL CHECK(job_type IN ('onboarding','collection','owned','media','creators','categories','kernel','index','organic','profiling','decision')),
  job_id text NOT NULL,workspace_id text,failures integer NOT NULL CHECK(failures>=0),
  status text NOT NULL CHECK(status IN ('retrying','paused','resolved')),last_error jsonb NOT NULL,
  resume_status text,last_failed_at timestamptz NOT NULL DEFAULT clock_timestamp(),next_attempt_at timestamptz,
@@ -332,7 +332,7 @@ CREATE TABLE IF NOT EXISTS creative_index_jobs (
  lease_owner text,lease_until timestamptz
 );
 ALTER TABLE worker_job_failures DROP CONSTRAINT IF EXISTS worker_job_failures_job_type_check;
-ALTER TABLE worker_job_failures ADD CONSTRAINT worker_job_failures_job_type_check CHECK(job_type IN ('onboarding','collection','owned','media','creators','categories','kernel','index','organic','profiling'));
+ALTER TABLE worker_job_failures ADD CONSTRAINT worker_job_failures_job_type_check CHECK(job_type IN ('onboarding','collection','owned','media','creators','categories','kernel','index','organic','profiling','decision'));
 
 -- TK-01..07: one public identity namespace per platform; original Meta rows remain.
 ALTER TABLE watchlists ADD COLUMN IF NOT EXISTS platform text NOT NULL DEFAULT 'Meta' CHECK(platform IN ('Meta','TikTok'));
@@ -506,4 +506,138 @@ CREATE INDEX IF NOT EXISTS creative_profile_labels_scope ON creative_profile_lab
 CREATE TABLE IF NOT EXISTS creative_profile_exposures (
  workspace_id text NOT NULL,profile_id text NOT NULL REFERENCES creative_profiles ON DELETE CASCADE,reviewer text NOT NULL,
  seen_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(workspace_id,profile_id,reviewer)
+);
+
+-- DR-01..07: narrow, replayable analysis inputs. Never rebuild these on a page request.
+CREATE TABLE IF NOT EXISTS decision_pain_vocabularies (
+ id text PRIMARY KEY,workspace_id text NOT NULL,category text NOT NULL,version integer NOT NULL,
+ status text NOT NULL CHECK(status IN ('draft','approved')),terms jsonb NOT NULL,
+ approved_at timestamptz,created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(workspace_id,category,version)
+);
+CREATE TABLE IF NOT EXISTS decision_policies (
+ workspace_id text PRIMARY KEY,installed_at timestamptz NOT NULL DEFAULT now(),backfill_before timestamptz,
+ approved_quote text,max_batch_gbp numeric,auto_new boolean NOT NULL DEFAULT true
+);
+CREATE TABLE IF NOT EXISTS decision_items (
+ workspace_id text NOT NULL,kind text NOT NULL CHECK(kind IN ('ad','organic_post','review')),platform text NOT NULL,
+ entity_id text NOT NULL,brand_key text NOT NULL,brand_name text NOT NULL,source_updated timestamptz NOT NULL,
+ source_created timestamptz NOT NULL,source_url text,copy text NOT NULL DEFAULT '',title text NOT NULL DEFAULT '',
+ category text,format text,author text,published_at timestamptz,views bigint,engagement float8,working_label text,
+ input jsonb NOT NULL,input_hash text NOT NULL,profile_id text REFERENCES creative_profiles(id) ON DELETE SET NULL,profile_tier text,
+ vocabulary_id text REFERENCES decision_pain_vocabularies(id),pain_keys text[] NOT NULL DEFAULT '{}',
+ persona text,theme text,territory_key text,status text NOT NULL DEFAULT 'waiting_approval',reason text,
+ batch_id text,updated_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(workspace_id,kind,platform,entity_id,brand_key)
+);
+CREATE INDEX IF NOT EXISTS decision_items_scope ON decision_items(workspace_id,brand_key,platform,category,format);
+CREATE INDEX IF NOT EXISTS decision_items_territory ON decision_items(workspace_id,territory_key,platform,format) WHERE territory_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS decision_items_pending ON decision_items(workspace_id,status,source_created) WHERE status IN ('queued','waiting_approval');
+CREATE TABLE IF NOT EXISTS decision_batches (
+ id text PRIMARY KEY,workspace_id text NOT NULL,kind text NOT NULL CHECK(kind IN ('profiles','vocabulary','narrative')),
+ status text NOT NULL DEFAULT 'queued',items jsonb NOT NULL,provider_name text,reservation_id text,gbp_per_usd numeric,
+ input_tokens bigint,output_tokens bigint,actual_gbp numeric,error text,available_at timestamptz NOT NULL DEFAULT now(),
+ created_at timestamptz NOT NULL DEFAULT now(),finished_at timestamptz
+);
+CREATE TABLE IF NOT EXISTS decision_territories (
+ workspace_id text NOT NULL,key text NOT NULL,name text NOT NULL,definition text NOT NULL,
+ explanation text,evidence_hash text,source_ids jsonb NOT NULL DEFAULT '[]',updated_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(workspace_id,key)
+);
+CREATE TABLE IF NOT EXISTS decision_workers (
+ id text PRIMARY KEY,workspace_id text NOT NULL UNIQUE,available_at timestamptz NOT NULL DEFAULT now(),lease_owner text,lease_until timestamptz,
+ status text NOT NULL DEFAULT 'queued',error text
+);
+
+ALTER TABLE worker_job_failures DROP CONSTRAINT IF EXISTS worker_job_failures_job_type_check;
+ALTER TABLE worker_job_failures ADD CONSTRAINT worker_job_failures_job_type_check CHECK(job_type IN ('onboarding','collection','owned','media','creators','categories','kernel','index','organic','profiling','decision'));
+
+-- MX-01..03: personal read grants store digests only. Provider credentials are unrelated.
+CREATE TABLE IF NOT EXISTS mcp_read_grants (
+ id text PRIMARY KEY,user_name text NOT NULL,token_hash text NOT NULL UNIQUE,brand_ids text[] NOT NULL,
+ audience text NOT NULL CHECK(audience IN ('internal','client')),created_at timestamptz NOT NULL DEFAULT now(),
+ expires_at timestamptz NOT NULL,revoked_at timestamptz,last_used_at timestamptz
+);
+CREATE TABLE IF NOT EXISTS mcp_read_limits (
+ token_hash text NOT NULL,minute timestamptz NOT NULL,requests integer NOT NULL,PRIMARY KEY(token_hash,minute)
+);
+CREATE TABLE IF NOT EXISTS mcp_oauth_clients (id text PRIMARY KEY,data jsonb NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS mcp_oauth_codes (
+ hash text PRIMARY KEY,client_id text NOT NULL,params jsonb NOT NULL,grant_id text REFERENCES mcp_read_grants,
+ expires_at timestamptz NOT NULL,consented boolean NOT NULL DEFAULT false
+);
+CREATE TABLE IF NOT EXISTS mcp_oauth_tokens (
+ hash text PRIMARY KEY,client_id text NOT NULL,grant_id text NOT NULL REFERENCES mcp_read_grants,
+ kind text NOT NULL CHECK(kind IN ('access','refresh')),expires_at timestamptz NOT NULL,revoked boolean NOT NULL DEFAULT false
+);
+
+-- SP-01..03: authorised shop snapshots, no credentials or signed URLs in Postgres.
+CREATE TABLE IF NOT EXISTS shop_accounts (
+ id text PRIMARY KEY,workspace_id text NOT NULL,brand_key text NOT NULL,shop_id text NOT NULL,shop_cipher text NOT NULL,
+ name text NOT NULL,region text NOT NULL,timezone text NOT NULL DEFAULT 'Europe/London',vault_ref text NOT NULL,
+ scopes jsonb NOT NULL,status text NOT NULL DEFAULT 'needs_confirmation',last_successful_check timestamptz,error text,
+ UNIQUE(workspace_id,shop_id)
+);
+CREATE TABLE IF NOT EXISTS shop_auth_states (hash text PRIMARY KEY,workspace_id text NOT NULL,expires_at timestamptz NOT NULL);
+CREATE TABLE IF NOT EXISTS shop_sync_jobs (
+ id text PRIMARY KEY,account_id text NOT NULL REFERENCES shop_accounts,workspace_id text NOT NULL,
+ status text NOT NULL DEFAULT 'queued',from_date date NOT NULL,to_date date NOT NULL,kind text NOT NULL DEFAULT 'video',cursor text,
+ available_at timestamptz NOT NULL DEFAULT now(),lease_owner text,lease_until timestamptz,error text,pages integer NOT NULL DEFAULT 0,
+ UNIQUE(account_id,from_date,to_date)
+);
+CREATE TABLE IF NOT EXISTS shop_creator_outcomes (
+ account_id text NOT NULL REFERENCES shop_accounts,creator_key text NOT NULL,handle text,content_id text NOT NULL,
+ kind text NOT NULL CHECK(kind IN ('video','live')),from_date date NOT NULL,to_date date NOT NULL,currency text NOT NULL,
+ gmv numeric,orders numeric,sku_orders numeric,commission numeric,url text,title text,views bigint,
+ checked_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(account_id,kind,content_id,from_date,to_date,currency)
+);
+CREATE TABLE IF NOT EXISTS shop_outcome_history (
+ id bigserial PRIMARY KEY,account_id text NOT NULL REFERENCES shop_accounts,data jsonb NOT NULL,hash text NOT NULL,
+ checked_at timestamptz NOT NULL DEFAULT now(),UNIQUE(account_id,hash)
+);
+CREATE TABLE IF NOT EXISTS decision_profile_inputs (
+ workspace_id text NOT NULL,hash text NOT NULL,input jsonb NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(workspace_id,hash)
+);
+CREATE TABLE IF NOT EXISTS decision_backfill_inputs (
+ workspace_id text NOT NULL,input_hash text NOT NULL,quote_hash text NOT NULL,approved_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(workspace_id,input_hash)
+);
+ALTER TABLE decision_batches DROP CONSTRAINT IF EXISTS decision_batches_kind_check;
+ALTER TABLE decision_batches ADD CONSTRAINT decision_batches_kind_check CHECK(kind IN ('profiles','vocabulary','narrative','clusters'));
+ALTER TABLE decision_items ADD COLUMN IF NOT EXISTS tuple_key text;
+CREATE TABLE IF NOT EXISTS decision_territory_aliases (
+ workspace_id text NOT NULL,alias text NOT NULL,canonical text NOT NULL,category text NOT NULL,persona text NOT NULL,pain text NOT NULL,
+ batch_id text NOT NULL REFERENCES decision_batches(id),created_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(workspace_id,alias,batch_id)
+);
+CREATE INDEX IF NOT EXISTS decision_aliases_current ON decision_territory_aliases(workspace_id,alias,created_at DESC);
+-- Post identifiers are unique only within their platform.
+CREATE UNIQUE INDEX IF NOT EXISTS creative_profile_jobs_identity_v2 ON creative_profile_jobs(workspace_id,entity_kind,entity_id,platform,schema_version);
+DO $$ DECLARE old_name text; BEGIN
+ FOR old_name IN SELECT conname FROM pg_constraint WHERE conrelid='creative_profile_jobs'::regclass AND contype='u' AND array_length(conkey,1)=4 LOOP
+ EXECUTE format('ALTER TABLE creative_profile_jobs DROP CONSTRAINT %I',old_name);
+ END LOOP;
+END $$;
+ALTER TABLE decision_policies ADD COLUMN IF NOT EXISTS brand_keys text[] NOT NULL DEFAULT '{}';
+
+-- SP-04: public commerce is scoped independently from private shop outcomes.
+CREATE TABLE IF NOT EXISTS creator_commerce_jobs (
+ id text PRIMARY KEY, workspace_id text NOT NULL, brand_keys text[] NOT NULL,
+ handles text[] NOT NULL, categories text[] NOT NULL DEFAULT '{}',
+ from_date date NOT NULL,to_date date NOT NULL, quote_hash text NOT NULL,
+ status text NOT NULL DEFAULT 'queued',offset_rows integer NOT NULL DEFAULT 0,
+ error text, created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE creator_provider_runs ADD COLUMN IF NOT EXISTS commerce_job_id text REFERENCES creator_commerce_jobs(id);
+CREATE UNIQUE INDEX IF NOT EXISTS commerce_paid_step ON creator_provider_runs(commerce_job_id,phase,step) WHERE commerce_job_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS creator_commerce_observations (
+ workspace_id text NOT NULL, hash text NOT NULL,handle text NOT NULL,source_type text NOT NULL,
+ from_date date NOT NULL,to_date date NOT NULL,currency text NOT NULL,metric text NOT NULL,
+ shop_id text,data jsonb NOT NULL,checked_at timestamptz NOT NULL,
+ PRIMARY KEY(workspace_id,hash),CHECK(source_type IN ('public_estimate','marketplace','shop'))
+);
+CREATE INDEX IF NOT EXISTS creator_commerce_reads ON creator_commerce_observations(workspace_id,handle,source_type,from_date,to_date);
+CREATE TABLE IF NOT EXISTS creator_commerce_links (
+ workspace_id text NOT NULL,instagram_handle text NOT NULL,tiktok_handle text NOT NULL,
+ confirmed_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(workspace_id,instagram_handle)
 );

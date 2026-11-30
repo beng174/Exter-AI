@@ -1,7 +1,7 @@
 import { House, Building2, Eye, Grid2X2, Layers2, MessageSquare, Gauge, Database, UserRound, BarChart3, ClipboardCheck, Compass, FileChartColumnIncreasing, Globe2, Layers, MessageSquareText, Settings2, Sparkles, Target, Trophy, UsersRound } from "lucide-react";
 import type { Page } from "../shared/types";
 
-export type ViewId = "overview" | "brands" | "competitors" | "creatives" | "creative" | "formats" | "patterns" | "audience" | "winners" | "briefs" | "creators" | "scores" | "reports" | "ask" | "demo" | "data" | "settings" | "labelling" | "accuracy" | "organic";
+export type ViewId = "overview" | "brands" | "competitors" | "creatives" | "creative" | "formats" | "patterns" | "audience" | "winners" | "briefs" | "creators" | "scores" | "reports" | "ask" | "demo" | "data" | "settings" | "labelling" | "accuracy" | "organic" | "territories";
 export type NavigationGroup = "Overview" | "Research" | "Act" | "Share" | "Settings";
 export interface NavigationItem {
   id: ViewId; label: string; group: NavigationGroup; icon: typeof Compass;
@@ -18,6 +18,7 @@ export const navigation: readonly NavigationItem[] = [
   { id:"creative", label:"Creative detail", group:"Research", icon:Grid2X2, ready:true, screen:"ads", rebuilt:"UI-03", hidden:true },
   { id:"formats", label:"Formats", group:"Research", icon:Layers2, ready:true, screen:"formats", rebuilt:"UI-07" },
   { id:"patterns", label:"Patterns", group:"Research", icon:BarChart3, ready:true, screen:"patterns", rebuilt:"UI-08" },
+  { id:"territories", label:"Territories", group:"Research", icon:Layers, ready:true, screen:"territories" },
   { id:"audience", label:"Audience & voice", group:"Research", icon:MessageSquare, ready:true, screen:"audiences", rebuilt:"UI-09", aliases:["audiences"] },
   { id:"winners", label:"Winners", group:"Act", icon:Trophy, ready:true, screen:"winners", rebuilt:"UI-10" },
   { id:"briefs", label:"Opportunities & briefs", group:"Act", icon:Target, ready:true, screen:"briefs", rebuilt:"UI-11" },

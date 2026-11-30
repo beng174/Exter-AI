@@ -6,7 +6,7 @@ import { CreatorProviderError } from "../creators/types.js";
 import type { CreatorActorRun } from "../creators/run-store.js";
 import type { OrganicPlan, OrganicPost } from "../../shared/organic/types.js";
 import {
-  normaliseOrganicPost,
+  normaliseOrganicPost,normalisePlatformPost,
   profileCandidate,
   organicPlan,
   ORGANIC_VERSION,
@@ -44,6 +44,11 @@ export function organicLookups(
   to: string,
   maxPosts: number,
 ) {
+  if(account.platform==="Instagram")return [
+    {mode:"profile",input:{directUrls:[`https://www.instagram.com/${account.handle}/`],resultsType:"posts",resultsLimit:maxPosts,onlyPostsNewerThan:from}},
+    {mode:"mentions",input:{directUrls:[`https://www.instagram.com/${account.handle}/tagged/`],resultsType:"posts",resultsLimit:maxPosts,onlyPostsNewerThan:from}},
+    ...(account.hashtags||[]).slice(0,8).map((tag:string)=>({mode:"hashtag",input:{directUrls:[`https://www.instagram.com/explore/tags/${tag}/`],resultsType:"posts",resultsLimit:maxPosts,onlyPostsNewerThan:from}}))
+  ];
   return [
     { mode: "profile", input: { profiles: [account.handle] } },
     {
@@ -95,8 +100,8 @@ export async function enqueueOrganic(
         [accountId],
       )
     ).rows[0];
-    if (!a || a.platform !== "TikTok")
-      throw new Error("Choose a saved TikTok account.");
+    if (!a || !["TikTok","Instagram"].includes(a.platform))
+      throw new Error("Choose a saved public account.");
     if (
       options.expectedRevision !== undefined &&
       a.revision !== options.expectedRevision
@@ -172,12 +177,12 @@ export async function scheduleOrganic(
   env: Record<string, string | undefined> = process.env,
   now = new Date(),
 ) {
-  if (!env.APIFY_TOKEN?.trim() || !organicPlan(env, 2)) return;
+  if (!env.APIFY_TOKEN?.trim() || !organicPlan(env, 2)&&!organicPlan(env,2,100,10,"Instagram")) return;
   const day = metaScheduleDay(now);
   if (!day) return;
   const accounts = (
     await pool.query(
-      "SELECT id FROM organic_accounts WHERE platform='TikTok' AND enabled AND handle IS NOT NULL AND approved_plan IS NOT NULL AND deleted_at IS NULL ORDER BY id",
+      "SELECT id FROM organic_accounts WHERE platform IN ('TikTok','Instagram') AND enabled AND handle IS NOT NULL AND approved_plan IS NOT NULL AND deleted_at IS NULL ORDER BY id",
     )
   ).rows;
   for (const a of accounts)
@@ -278,7 +283,7 @@ export async function stepOrganic(
         maxPolls: 1,
         pollIntervalMs: 5000,
       });
-    if (a.deleted_at || a.revision !== j.revision || a.platform !== "TikTok") {
+    if (a.deleted_at || a.revision !== j.revision || !["TikTok","Instagram"].includes(a.platform)) {
       const stopped = await provider.stopOrganic({
         workspaceId: a.workspace_id,
         organicJobId: id,
@@ -361,9 +366,9 @@ export async function stepOrganic(
             1,
           )
         )[0],
-        normal = normaliseOrganicPost(raw, now.toISOString(), [
+        normal = normalisePlatformPost(raw, now.toISOString(), [
           env.APIFY_TOKEN || "",
-        ]);
+        ],a.platform);
       if (normal && normal.post.id === post.post_id)
         await retainOrganicMedia(
           pool,
@@ -373,13 +378,14 @@ export async function stepOrganic(
         );
       else
         await c.query(
-          "UPDATE organic_posts SET media_status='source_changed',media_attempts=3 WHERE workspace_id=$1 AND platform='TikTok' AND post_id=$2",
-          [a.workspace_id, post.post_id],
+          "UPDATE organic_posts SET media_status='source_changed',media_attempts=3 WHERE workspace_id=$1 AND platform=$3 AND post_id=$2",
+          [a.workspace_id, post.post_id,a.platform],
         );
       await save("queued", null, 5000);
       return true;
     }
     if (j.kind === "disclosures") {
+      if(a.platform!=="TikTok"){await save("complete");return true;}
       if (!tiktokCommercialStatus(env).configured) {
         await save(
           "paused",
@@ -442,7 +448,7 @@ export async function stepOrganic(
         env,
         plan?.queryCount || 2,
         plan?.maxPosts,
-        plan?.maxSteps,
+        plan?.maxSteps,a.platform,
       );
     if (
       !plan ||
@@ -467,7 +473,7 @@ export async function stepOrganic(
           {
             mode: "identity",
             input: {
-              searchQueries: [a.name],
+              ...(a.platform==="Instagram"?{search:a.name,searchType:"user",searchLimit:plan.maxPosts,resultsType:"details"}:{searchQueries:[a.name]}),
               resultsPerPage: plan.maxPosts,
               shouldDownloadVideos: false,
               shouldDownloadCovers: false,
@@ -482,7 +488,7 @@ export async function stepOrganic(
                 {
                   mode: "media",
                   input: {
-                    postURLs: j.config.missingUrls,
+                    ...(a.platform==="Instagram"?{directUrls:j.config.missingUrls,resultsType:"posts"}:{postURLs:j.config.missingUrls}),
                     resultsPerPage: Math.min(50, plan.maxPosts),
                     shouldDownloadVideos: false,
                     shouldDownloadCovers: false,
@@ -531,7 +537,7 @@ export async function stepOrganic(
               found: r.found,
             };
           },
-        });
+        },a.platform==="Instagram"?"instagram":"tiktok");
         state.terminal = true;
       } catch (error) {
         if (!(error instanceof CreatorProviderError)) throw error;
@@ -621,14 +627,14 @@ export async function stepOrganic(
     if (j.config.identityPaid) {
       const author = raw.authorMeta || raw.author || raw,
         candidate = profileCandidate(
-          author.uniqueId || author.unique_id || author.name || raw.username,
+          a.platform==="Instagram"?raw.username:author.uniqueId || author.unique_id || author.name || raw.username,
           author.bioLink?.link ||
             author.bioLink ||
             author.externalUrl ||
             raw.externalUrl,
           author.nickName || author.nickname || raw.fullName,
           a.name,
-          a.domain,
+          a.domain,a.platform,
         );
       if (
         candidate &&
@@ -640,9 +646,9 @@ export async function stepOrganic(
           )
           .slice(0, 3);
     } else {
-      const normal = normaliseOrganicPost(raw, now.toISOString(), [
+      const normal = normalisePlatformPost(raw, now.toISOString(), [
         env.APIFY_TOKEN || "",
-      ]);
+      ],a.platform);
       if (
         normal &&
         normal.post.publishedAt.slice(0, 10) >=
@@ -712,7 +718,7 @@ export async function queueOrganicDisclosures(
   const a = (
     await pool.query("SELECT * FROM organic_accounts WHERE id=$1", [account])
   ).rows[0];
-  if (!a || a.deleted_at) return;
+  if (!a || a.deleted_at || a.platform!=="TikTok") return;
   const handles = (
     await pool.query(
       "SELECT p.author FROM organic_posts p JOIN organic_post_brands b ON b.workspace_id=p.workspace_id AND b.platform=p.platform AND b.post_id=p.post_id WHERE b.account_id=$1 AND b.account_revision=$2 AND b.kind='creator' AND p.published_at>=now()-interval '90 days' GROUP BY p.author ORDER BY max(p.views) DESC NULLS LAST,p.author LIMIT 20",

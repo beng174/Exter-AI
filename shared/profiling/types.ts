@@ -265,4 +265,6 @@ export interface CreativeProfile {
   nativeVersion: string | null;
   factors: Record<ProfileFactorKey, ProfileFactor>;
   fixture: boolean;
+  tier?: "text" | "full";
+  painVocabulary?: {id:string;category:string;main:string|null;secondary:string[]};
 }
