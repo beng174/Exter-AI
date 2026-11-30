@@ -18,8 +18,12 @@ with sync_playwright() as pw:
  for width in [1440,1280,390]:
   page.set_viewport_size({'width':width,'height':1100})
   for name,view in SCREENS.items():
-   page.goto(BASE+'/?brandId='+('workspace' if REAL else 'sample-northwick&demo=1')+'&view='+view,wait_until='networkidle')
+   page.goto(BASE+'/?brandId='+('workspace' if REAL else 'sample-northwick&demo=1')+'&view='+view,wait_until='domcontentloaded')
    page.locator('main h1').wait_for()
+   # Locator readiness is stable while profile/source checks poll in the background.
+   page.locator('main .ui-section-card, main .ui-creative-card, main .ui-ad-preview').first.wait_for()
+   if phase.endswith('after'):page.locator('main .decision-findings li').first.wait_for()
+   page.evaluate('document.fonts.ready')
    overflow=page.evaluate('document.documentElement.scrollWidth>innerWidth')
    audit.append({'screen':name,'width':width,'overflow':overflow,'title':page.locator('main h1').inner_text()})
    page.screenshot(path=str(OUT/f'{phase}-{name}-{width}.png'),full_page=True)
@@ -27,6 +31,7 @@ with sync_playwright() as pw:
     assert not overflow,(name,width)
     assert page.locator('main .decision-findings li').count()==3,(name,width,'missing findings')
     assert 'n = Unavailable' not in page.locator('main').inner_text()
+    assert page.evaluate('''() => [...document.querySelectorAll('.ui-creative-card dl')].every(dl=>{const rows=[...dl.children].map(e=>e.getBoundingClientRect());return rows.every((a,i)=>rows.every((b,j)=>i===j||a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1));})'''),(name,width,'overlapping card metrics')
  assert not errors,errors
  assert not external,external
  browser.close()

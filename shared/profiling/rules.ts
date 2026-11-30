@@ -262,6 +262,7 @@ export function buildCreativeProfile(
     row.basis = "Estimated";
     delete row.mapping;
     let valid = true;
+    if(meta.tier==='text'&&!row.evidence.every(e=>Boolean(e.quote)||(e.kind==='source'&&e.imageIndex===1&&e.source===input.context?.frameSource&&Boolean(input.context?.frameSource))||(e.kind==='timestamp'&&e.startSeconds===0&&e.endSeconds===0&&input.context?.frameSource==='First video frame at 0:00')))valid=false;
     for (const e of row.evidence) {
       if (
         e.kind === "timestamp" &&

@@ -90,3 +90,11 @@ same pure action function as Territories, with SQL winner-rate/sample aggregates
 Public commerce now has an explicit documented UK actor mapping, with analytics/
 contacts off, USD preserved and all-brand/product/shop cohorts separated. Full
 historical native analysis also requires the frozen reviewed input quote.
+
+Final visual audit found a real narrow-card regression: the older auto-fit rule
+collapsed two metric columns into one inside a two-row subgrid, so both metrics
+overlapped. The metrics now declare their actual column count; browser assertions
+check for intersecting metric cells at every requested width. Missing-media cards
+keep the useful copy tile and one short status, with the reason in its tooltip.
+Primary table actions remain visible when secondary columns collapse. Category
+pain identifiers no longer appear in sample territory names.
