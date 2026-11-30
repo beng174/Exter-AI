@@ -12,6 +12,16 @@ services:
       mountPath: /var/data
       sizeGB: 10
     envVars:
+      - key: TIKTOK_SHOP_APP_KEY
+        sync: false
+      - key: TIKTOK_SHOP_APP_SECRET
+        sync: false
+      - key: TIKTOK_SHOP_SERVICE_ID
+        sync: false
+      - key: EXTER_SHOP_VAULT_KEY
+        sync: false
+      - key: EXTER_PUBLIC_ORIGIN
+        sync: false
       - key: EXTER_TIKTOK_SHOP_ENABLED
         value: "false"
       - key: APIFY_TIKTOK_SHOP_ACTOR_ID
@@ -72,6 +82,12 @@ services:
     branch: exter-test-drive
     dockerCommand: npm run worker
     envVars:
+      - key: TIKTOK_SHOP_APP_KEY
+        sync: false
+      - key: TIKTOK_SHOP_APP_SECRET
+        sync: false
+      - key: TIKTOK_SHOP_SERVICE_ID
+        sync: false
       - key: EXTER_TIKTOK_SHOP_ENABLED
         value: "false"
       - key: APIFY_TIKTOK_SHOP_ACTOR_ID

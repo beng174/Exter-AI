@@ -5,7 +5,7 @@ export interface SqlBrandStats {
  brandId:string;format:string;sample:number;lastChecked:string|null;statuses:number;active:number;starts:number;launches:number;previousLaunches:number;stopsKnown:number;stopped:number;daysKnown:number;medianDays:number|null;ukKnown:number;ukReach:number|null;
 }
 export interface SqlCohort {format:AdFormat;yours:number;competitors:number;hidden:boolean}
-export interface SqlDimensionStats {format:string;brandId:string;kind:string;dimension:string;value:string|null;count:number;sample:number;classified:number;medianDays:number|null}
+export interface SqlDimensionStats {format:string;brandId:string;kind:string;dimension:string;value:string|null;count:number;sample:number;classified:number;medianDays:number|null;scored?:number;winners?:number;benchmarkScored?:number;benchmarkWinners?:number}
 export interface SqlProductionStats {format:string;show:string;duration:number|null;durationKnown:number;talkingShare:number|null;talkingKnown:number}
 export interface SqlAudienceCell {key:string;brandId:string;brand:string;country:string;age:string;gender:string;reach:number;ads:number}
 export interface CreativeReadModel {

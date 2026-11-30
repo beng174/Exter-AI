@@ -1925,7 +1925,7 @@ input preparation, approve each category pain vocabulary, review the historical
 text backfill quote, then approve it. New items queue automatically within the
 existing AI budget. Full analysis keeps its existing native cost/dispatch guards;
 Proven winner/Rising, top 50 per brand/platform and top organic posts are eligible.
-Text and full-analysis reserve ceilings are shown separately. The full reserve allows two native requests per item and their configured retries; it is a conservative hold estimate, not a promise of total spend. Historical full work also requires the frozen input approval.
+The text estimate assumes four characters per input token, 768 first-frame tokens and 2,048 output tokens per item, at the existing batch rates. It is an estimate, not billing evidence. Text and full-analysis reserve ceilings are shown separately. The full reserve allows two native requests per item and their configured retries; it is a conservative hold estimate, not a promise of total spend. Historical full work also requires the frozen input approval.
 Unknown paid starts keep their hold; use the original batch identifier to resume,
 never start another paid request to replace an uncertain one. Low budgets pause
 work. Per-field client validation gates stay closed until real blind reviews pass.

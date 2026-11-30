@@ -19,6 +19,7 @@ export function TerritoriesPage({workspaceId,sample=false}:{workspaceId:string;s
  {key:'posts',label:'Creator posts',align:'number',value:(r:any)=>r.posts,render:(r:any)=><a href={link({territory:r.key,platform:r.platform,format:r.format||'',kind:'organic_post'})}>{number(r.posts)}</a>},
  {key:'creatorShare',label:'Creator share',align:'number',value:(r:any)=>r.creatorShare,render:(r:any)=><a href={link({territory:r.key,platform:r.platform,kind:'organic_post'})}>{number(r.creatorShare,'%')}</a>},
  {key:'win',label:'Winner rate',align:'number',value:(r:any)=>r.winRate,render:(r:any)=><a title={`${r.winners} proven winners of ${r.scored} scored ads`} href={link({territory:r.key,platform:r.platform,format:r.format||'',kind:'ad'})}>{number(r.winRate,'%')}</a>},
+ {key:'gap',label:'Usage gap',align:'number',value:(r:any)=>r.gap,render:(r:any)=><a href={link({territory:r.key,platform:r.platform,kind:'ad'})}>{number(r.gap,' pts')}</a>},
  {key:'action',label:'Action',align:'chip',always:true,value:(r:any)=>r.action,render:(r:any)=><StatusChip status={r.action}/>}
  ]}/></SectionCard>
  {selected&&<SectionCard title="Why this territory matters"><h3>{selected.name}</h3><p>{selected.definition}</p>{selected.explanation?<p>{selected.explanation}</p>:<p>Its explanation is being prepared from the linked examples.</p>}<p><StatusChip status={selected.action}/> {selected.reason}</p>

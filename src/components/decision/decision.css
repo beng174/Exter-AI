@@ -54,3 +54,8 @@
 .reference-ui :is(.ui-section-card>div,.ui-section-card details,.ui-section-details>div,.report-sections,.report-sections>section) {min-width:0;max-width:100%;}
 .reference-shell .reference-ui .read-model-working>div>small {grid-column:1 / -1;padding:8px 0;color:var(--muted);}
 @media(max-width:719px){.reference-ui .report-sections{grid-template-columns:minmax(0,1fr);}.reference-shell .reference-ui .read-model-working>div{grid-template-columns:minmax(0,1fr) 100px 48px;}}
+
+.ui-empty-line {display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;padding:8px 0;background:transparent;border:0;color:var(--muted);font-size:14px;}
+.ui-empty-line p {margin:0;}
+.ui-empty-line button,.ui-table-details {min-height:44px;border:0;background:transparent;color:var(--exter-blue);font:inherit;cursor:pointer;text-align:left;}
+.ui-table-details {display:block;margin-left:auto;font-size:13px;}

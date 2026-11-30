@@ -79,3 +79,14 @@ No new UI framework. Reuse existing MCP SDK, native analysers, cheap batch clien
 budget guard, broker and media store. External release needs approved shop scopes,
 app credentials/callback and per-client authorisation, plus normal cost approvals.
 Per-field/model client gates remain fail-closed. Fixtures are not live verification.
+
+2026-11-30 verification checkpoint: 701 unit fixtures and 179 full infrastructure
+fixtures passed. The added end-to-end OAuth fixture now uses node:http to set its
+virtual Host reliably (undici rewrote it); it still requires the real origin guard,
+consent preview, PKCE rejection and revocation. Two simultaneously launched SQL
+suites briefly shared a global advisory-lock name despite separate schemas;
+serial execution passed without changing the index guard. Patterns now calls the
+same pure action function as Territories, with SQL winner-rate/sample aggregates.
+Public commerce now has an explicit documented UK actor mapping, with analytics/
+contacts off, USD preserved and all-brand/product/shop cohorts separated. Full
+historical native analysis also requires the frozen reviewed input quote.
