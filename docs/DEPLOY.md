@@ -1925,7 +1925,7 @@ input preparation, approve each category pain vocabulary, review the historical
 text backfill quote, then approve it. New items queue automatically within the
 existing AI budget. Full analysis keeps its existing native cost/dispatch guards;
 Proven winner/Rising, top 50 per brand/platform and top organic posts are eligible.
-The displayed text quote is a conservative ceiling, not a promise of total spend.
+Text and full-analysis reserve ceilings are shown separately. The full reserve allows two native requests per item and their configured retries; it is a conservative hold estimate, not a promise of total spend. Historical full work also requires the frozen input approval.
 Unknown paid starts keep their hold; use the original batch identifier to resume,
 never start another paid request to replace an uncertain one. Low budgets pause
 work. Per-field client validation gates stay closed until real blind reviews pass.
@@ -2046,3 +2046,17 @@ ranking, not a bypass. Instagram and TikTok handles are different identities:
 use “Link confirmed commerce profile” only after checking they belong to the same
 person. An identical handle or display name never links accounts automatically.
 The linked public commerce record keeps its original platform, source and dates.
+
+A built-in mapping is also supplied for
+[`lergassy/tiktok-shop-creators-scraper`](https://apify.com/lergassy/tiktok-shop-creators-scraper),
+whose public documentation lists UK support, recent maintenance, estimated revenue,
+units and video/LIVE split. Set `APIFY_TIKTOK_SHOP_ACTOR_ID` to that actor to use
+its documented input instead of the neutral adapter contract. It uses UK category
+keywords, the last 30 days, revenue ranking, at most five inputs/500 rows, and
+`addAnalytics=false` so contact enrichment is never requested. Revenue is USD
+in every market: it is not silently converted to GBP. At the documented November
+pricing, allow for the $0.025 start fee and minimum 25 billable rows per input,
+plus ordinary row charges. The configured reserve/actor cap remains the ceiling;
+low reserves can return partial or no results. Verify current terms/pricing before
+using it. Sample payloads test the mapping; no live run has been made. Arbitrary
+actors must implement the neutral contract or receive another explicit mapping.

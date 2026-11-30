@@ -641,3 +641,5 @@ CREATE TABLE IF NOT EXISTS creator_commerce_links (
  workspace_id text NOT NULL,instagram_handle text NOT NULL,tiktok_handle text NOT NULL,
  confirmed_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(workspace_id,instagram_handle)
 );
+ALTER TABLE creator_commerce_observations ADD COLUMN IF NOT EXISTS scope_type text NOT NULL DEFAULT 'all_brands';
+ALTER TABLE creator_commerce_observations ADD COLUMN IF NOT EXISTS scope_id text;

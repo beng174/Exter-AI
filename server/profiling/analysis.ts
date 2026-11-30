@@ -316,6 +316,10 @@ export class ProfileAnalysis {
         "waiting_media",
         "The complete creative is needed before analysis.",
       );
+    const policy=(await pool.query('SELECT installed_at FROM decision_policies WHERE workspace_id=$1',[w])).rows[0];
+    if(policy){const item=(await pool.query('SELECT source_created FROM decision_items WHERE workspace_id=$1 AND kind=$2 AND entity_id=$3 AND platform=$4 AND brand_key=$5',[w,source.input.entity.kind,source.input.entity.id,source.input.entity.platform,source.input.entity.brandKey])).rows[0],approved=(await pool.query('SELECT 1 FROM decision_backfill_inputs WHERE workspace_id=$1 AND input_hash=$2',[w,source.input.inputHash])).rowCount;
+      if(!approved&&(!item||new Date(item.source_created)<new Date(policy.installed_at)))return state('queued','Review and approve the historical analysis quote in Data sources.',3600);
+    }
     if (!env.GEMINI_API_KEY?.trim())
       return state("queued", "Analysis needs the configured AI key.", 3600);
     if (
