@@ -5,12 +5,12 @@ export interface CommerceQuery {handles:string[];categories:string[];country:'GB
 /** Replacements return the same bounded, provenance-preserving DTO, never provider rows. */
 export interface CreatorCommerceSource {
  run(query:CommerceQuery,scope:CreatorRunScope):Promise<{datasetId:string|null;found:number|null;status:string}>;
- page(dataset:string,offset:number):Promise<CreatorCommerce[]>;
+ page(dataset:string,offset:number):Promise<{records:CreatorCommerce[];read:number;done:boolean}>;
 }
 export class PublicCommerceSource implements CreatorCommerceSource {
  constructor(private client:ApifyCreatorProvider,private actor=process.env.APIFY_TIKTOK_SHOP_ACTOR_ID||''){}
  async run(query:CommerceQuery,scope:CreatorRunScope){let current:any;const known=this.actor.replace('~','/')==='lergassy/tiktok-shop-creators-scraper',actorInput=known?{keywords:query.categories.slice(0,5),country:'GB',period:'last30Day',sortBy:'revenue',maxResultsPerSource:100,addAnalytics:false}:{contractVersion:'exter-creator-commerce-v1',country:'GB',creatorHandles:query.handles,categoryKeywords:query.categories,dateFrom:query.from,dateTo:query.to,includeProducts:true,includeShops:true,maxResults:500};await this.client.collectCommerce(actorInput,500,{scope,progress:async r=>{current=r;}});return {datasetId:current?.datasetId||null,found:current?.found??null,status:current?.status||'UNKNOWN'};}
- async page(dataset:string,offset:number){const rows=await this.client.readOrganicRows(dataset,offset,20);return rows.filter((row:any)=>row?.type!=='notice'&&row?.type!=='error').map(row=>{const parsed=this.actor.replace('~','/')==='lergassy/tiktok-shop-creators-scraper'?normalisePublicCommerce(row):commerceRecordSchema.parse(row);if(parsed.sourceType!=='public_estimate'||parsed.shopId!==null)throw new Error('Public commerce returned an unsupported source scope.');return parsed;});}
+ async page(dataset:string,offset:number){const rows=await this.client.readOrganicRows(dataset,offset,20);const records=rows.filter((row:any)=>row?.type!=='notice'&&row?.type!=='error').map(row=>{const parsed=this.actor.replace('~','/')==='lergassy/tiktok-shop-creators-scraper'?normalisePublicCommerce(row):commerceRecordSchema.parse(row);if(parsed.sourceType!=='public_estimate'||parsed.shopId!==null)throw new Error('Public commerce returned an unsupported source scope.');return parsed;});return {records,read:rows.length,done:rows.length<20};}
 }
 const numeric=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:typeof v==='string'&&/^\d+(\.\d+)?$/.test(v)?Number(v):null;
 /** Marketplace ranges stay ranges. No midpoint or competitor attribution is invented. */
