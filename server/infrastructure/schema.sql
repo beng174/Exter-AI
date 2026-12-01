@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS backup_runs(id bigint GENERATED ALWAYS AS IDENTITY PR
 
 -- Durable worker supervision is separate from provider attempts and paid holds.
 CREATE TABLE IF NOT EXISTS worker_job_failures (
- job_type text NOT NULL CHECK(job_type IN ('onboarding','collection','owned','media','creators','categories','kernel','index','organic')),
+ job_type text NOT NULL CHECK(job_type IN ('onboarding','collection','owned','media','creators','categories','kernel','index','organic','profiling')),
  job_id text NOT NULL,workspace_id text,failures integer NOT NULL CHECK(failures>=0),
  status text NOT NULL CHECK(status IN ('retrying','paused','resolved')),last_error jsonb NOT NULL,
  resume_status text,last_failed_at timestamptz NOT NULL DEFAULT clock_timestamp(),next_attempt_at timestamptz,
@@ -332,7 +332,7 @@ CREATE TABLE IF NOT EXISTS creative_index_jobs (
  lease_owner text,lease_until timestamptz
 );
 ALTER TABLE worker_job_failures DROP CONSTRAINT IF EXISTS worker_job_failures_job_type_check;
-ALTER TABLE worker_job_failures ADD CONSTRAINT worker_job_failures_job_type_check CHECK(job_type IN ('onboarding','collection','owned','media','creators','categories','kernel','index','organic'));
+ALTER TABLE worker_job_failures ADD CONSTRAINT worker_job_failures_job_type_check CHECK(job_type IN ('onboarding','collection','owned','media','creators','categories','kernel','index','organic','profiling'));
 
 -- TK-01..07: one public identity namespace per platform; original Meta rows remain.
 ALTER TABLE watchlists ADD COLUMN IF NOT EXISTS platform text NOT NULL DEFAULT 'Meta' CHECK(platform IN ('Meta','TikTok'));
@@ -468,4 +468,42 @@ CREATE TABLE IF NOT EXISTS organic_ad_signals (
 CREATE TABLE IF NOT EXISTS organic_suppression (
  workspace_id text NOT NULL,platform text NOT NULL,kind text NOT NULL CHECK(kind IN ('post','author','account')),
  value text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(workspace_id,platform,kind,value)
+);
+
+-- PF-01..07: versioned creative profiles. Source facts and native histories stay canonical.
+CREATE TABLE IF NOT EXISTS creative_profiles (
+ id text PRIMARY KEY,workspace_id text NOT NULL,entity_kind text NOT NULL CHECK(entity_kind IN ('ad','organic_post','creator')),
+ entity_id text NOT NULL,brand_key text NOT NULL,input_hash text NOT NULL,media_hash text,schema_version text NOT NULL,prompt_version text NOT NULL,
+ model_version_key text NOT NULL,format text NOT NULL,data jsonb NOT NULL,created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS creative_profiles_entity ON creative_profiles(workspace_id,entity_kind,entity_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS creative_profiles_reuse ON creative_profiles(workspace_id,input_hash,schema_version,prompt_version,created_at DESC);
+CREATE TABLE IF NOT EXISTS creative_profile_jobs (
+ id text PRIMARY KEY DEFAULT gen_random_uuid()::text,workspace_id text NOT NULL,entity_kind text NOT NULL CHECK(entity_kind IN ('ad','organic_post')),
+ entity_id text NOT NULL,brand_key text NOT NULL,platform text NOT NULL,native_id text NOT NULL,
+ status text NOT NULL DEFAULT 'queued',schema_version text NOT NULL,requested_at timestamptz NOT NULL DEFAULT now(),started_at timestamptz,
+ input jsonb,input_hash text,native_attempt text,analysis_namespace text,error text,cost jsonb,paid_dispatch_in_flight boolean NOT NULL DEFAULT false,
+ available_at timestamptz NOT NULL DEFAULT now(),lease_owner text,lease_until timestamptz,finished_at timestamptz,
+ UNIQUE(workspace_id,entity_kind,entity_id,schema_version)
+);
+CREATE INDEX IF NOT EXISTS creative_profiles_due ON creative_profile_jobs(available_at) WHERE status IN ('queued','running');
+CREATE TABLE IF NOT EXISTS creative_profile_corrections (
+ id text PRIMARY KEY,workspace_id text NOT NULL,profile_id text NOT NULL REFERENCES creative_profiles ON DELETE CASCADE,
+ factor text NOT NULL,original jsonb NOT NULL,corrected jsonb NOT NULL,created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS creative_profile_corrections_latest ON creative_profile_corrections(workspace_id,profile_id,factor,created_at DESC);
+CREATE TABLE IF NOT EXISTS creative_profile_review_sessions (
+ id text PRIMARY KEY,workspace_id text NOT NULL,profile_id text NOT NULL REFERENCES creative_profiles ON DELETE CASCADE,
+ factor text NOT NULL,reviewer text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),submitted_at timestamptz
+);
+CREATE TABLE IF NOT EXISTS creative_profile_labels (
+ id text PRIMARY KEY,workspace_id text NOT NULL,profile_id text NOT NULL REFERENCES creative_profiles ON DELETE CASCADE,
+ session_id text NOT NULL UNIQUE REFERENCES creative_profile_review_sessions ON DELETE CASCADE,factor text NOT NULL,
+ input_hash text NOT NULL,media_hash text NOT NULL,version_key text NOT NULL,format text NOT NULL,
+ expected jsonb NOT NULL,actual jsonb,blind boolean NOT NULL,fixture boolean NOT NULL,created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS creative_profile_labels_scope ON creative_profile_labels(workspace_id,factor,version_key,format);
+CREATE TABLE IF NOT EXISTS creative_profile_exposures (
+ workspace_id text NOT NULL,profile_id text NOT NULL REFERENCES creative_profiles ON DELETE CASCADE,reviewer text NOT NULL,
+ seen_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(workspace_id,profile_id,reviewer)
 );

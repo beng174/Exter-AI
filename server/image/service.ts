@@ -1,3 +1,5 @@
+import {buildCreativeProfile} from "../../shared/profiling/rules.js";
+import {PROFILE_PROMPT_VERSION,type ProfileInput} from "../../shared/profiling/schema.js";
 import { createHash, randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import type { Ad } from "../../shared/types.js";
@@ -17,6 +19,7 @@ export interface ImageServiceOptions {
   analyserFactory?: () => ImageAnalyser;
 }
 interface StoredAttempt {
+  profileInputHash?: string;
   id: string;
   brandId: string;
   adId: string;
@@ -81,7 +84,7 @@ export class ImageAnalysisService {
   private saveAttempt(attempt: StoredAttempt) {
     this.db.prepare("INSERT INTO image_analysis_attempts VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data").run(attempt.id,attempt.brandId,attempt.adId,attempt.createdAt,JSON.stringify(attempt));
   }
-  async analyse(brandId: string, adId: string, mediaId: string, attemptId: string = randomUUID(), settings: Partial<InferenceSettings> = {}): Promise<ImageAnalysisResult> {
+  async analyse(brandId: string, adId: string, mediaId: string, attemptId: string = randomUUID(), settings: Partial<InferenceSettings> & {profiling?:ProfileInput} = {}): Promise<ImageAnalysisResult> {
     const ad = this.ad(brandId,adId);
     let inferenceSettings: InferenceSettings;
     try { inferenceSettings = resolveInferenceSettings(settings); }
@@ -89,6 +92,7 @@ export class ImageAnalysisService {
     const previous = this.db.prepare("SELECT data FROM image_analysis_attempts WHERE id=?").get(attemptId) as { data: string } | undefined;
     if (previous) {
       const attempt = JSON.parse(previous.data) as StoredAttempt;
+      if (attempt.profileInputHash !== settings.profiling?.inputHash) throw new VideoProviderError("configuration", "This attempt uses different profile inputs.");
       if (attempt.brandId !== brandId || attempt.adId !== adId || attempt.mediaId !== mediaId) throw new VideoProviderError("configuration", "Image attempt belongs to another source input.");
       if (attempt.inferenceSettings && (attempt.inferenceSettings.mediaResolution !== inferenceSettings.mediaResolution || attempt.inferenceSettings.generationSeed !== inferenceSettings.generationSeed))
         throw new VideoProviderError("configuration", "This image attempt already uses different inference settings. Start a new explicit attempt to compare settings.");
@@ -100,16 +104,17 @@ export class ImageAnalysisService {
     if (!media) throw new VideoProviderError("configuration", "Retained images are unavailable or changed. Prepare them before inference.");
     // Disk verification yielded to other callers. Recheck before claiming dispatch.
     if (this.db.prepare("SELECT id FROM image_analysis_attempts WHERE id=?").get(attemptId))
-      return this.analyse(brandId,adId,mediaId,attemptId,inferenceSettings);
-    const attempt: StoredAttempt = { id: attemptId,brandId,adId,mediaId,status: "analysing",createdAt: new Date().toISOString(),inferenceSettings };
+      return this.analyse(brandId,adId,mediaId,attemptId,{...inferenceSettings,...(settings.profiling?{profiling:settings.profiling}:{})});
+    const attempt: StoredAttempt = { id: attemptId,brandId,adId,mediaId,status: "analysing",createdAt: new Date().toISOString(),inferenceSettings, ...(settings.profiling?{profileInputHash:settings.profiling.inputHash}:{}) };
     // Persist the caller's identity before dispatch. Restart recovery can reconcile it.
     this.saveAttempt(attempt);
     try {
       const provider = this.factory();
-      const output = await provider.analyse({ media, context: { brandName: ad.brand,adCopy: ad.copy || "" }, inferenceSettings, mediaResolution: inferenceSettings.mediaResolution });
+      const output = await provider.analyse({ ...(settings.profiling?{profiling:settings.profiling}:{}),media, context: { brandName: ad.brand,adCopy: ad.copy || "" }, inferenceSettings, mediaResolution: inferenceSettings.mediaResolution });
       attempt.accounting = output.accounting;
-      const analysisConfigSha256 = createHash("sha256").update(JSON.stringify({ provider: "gemini", requestedModel: provider.model, processingMode: media.kind, promptVersion: output.promptVersion, temperature: 0, ...inferenceSettings })).digest("hex");
+      const analysisConfigSha256 = createHash("sha256").update(JSON.stringify({ provider: "gemini", requestedModel: provider.model, processingMode: media.kind, promptVersion: output.promptVersion, temperature: 0, ...(settings.profiling?{profileVersion:PROFILE_PROMPT_VERSION,profileInputHash:settings.profiling.inputHash}:{}),...inferenceSettings })).digest("hex");
       const result: ImageAnalysisResult = { id: attemptId,brandId,adId,mediaId,mediaSha256: media.sha256,provider: "gemini",model: output.model,requestedModel: output.requestedModel || provider.model,...(output.servedModel ? { servedModel: output.servedModel } : {}),modelVersion: output.modelVersion,processingMode: media.kind,promptVersion: output.promptVersion,createdAt: new Date().toISOString(),confidencePolicy: "uncalibrated-not-filtered",analysisConfigSha256,inferenceSettings,...(output.generation ? { generation: output.generation } : {}),fields: output.fields,accounting: output.accounting };
+      if(settings.profiling)result.profile=buildCreativeProfile({...settings.profiling,nativeFields:Object.keys(settings.profiling.nativeFields).length?settings.profiling.nativeFields:output.fields,nativeAnalysisId:settings.profiling.nativeAnalysisId||result.id,nativeVersion:settings.profiling.nativeVersion||result.promptVersion},output.profileFactors,{at:result.createdAt,model:result.model,modelVersion:result.modelVersion,settingsHash:createHash("sha256").update(JSON.stringify({model:result.model,settings:result.inferenceSettings,mode:result.processingMode})).digest("hex")});
       this.db.exec("BEGIN");
       try {
         this.db.prepare("INSERT INTO image_analysis_runs VALUES (?,?,?,?,?)").run(result.id,brandId,adId,result.createdAt,JSON.stringify(result));

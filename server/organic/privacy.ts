@@ -39,6 +39,9 @@ export async function forgetOrganic(
       `DELETE FROM organic_posts p WHERE p.workspace_id=$1 AND p.platform='TikTok' AND ${kind === "post" ? "p.post_id=$2" : kind === "author" ? "p.author=$2" : "p.post_id=ANY($2::text[]) AND NOT EXISTS(SELECT 1 FROM organic_post_brands b WHERE b.workspace_id=p.workspace_id AND b.platform=p.platform AND b.post_id=p.post_id)"}`,
       [workspace, kind === "account" ? posts.map((p) => p.post_id) : value],
     );
+    const forgotten=(await c.query("DELETE FROM creative_profile_jobs j WHERE j.workspace_id=$1 AND j.entity_kind='organic_post' AND NOT EXISTS(SELECT 1 FROM organic_posts p WHERE p.workspace_id=j.workspace_id AND p.post_id=j.entity_id) RETURNING id,input_hash",[workspace])).rows;
+    await c.query("DELETE FROM creative_profiles j WHERE j.workspace_id=$1 AND j.entity_kind='organic_post' AND NOT EXISTS(SELECT 1 FROM organic_posts p WHERE p.workspace_id=j.workspace_id AND p.post_id=j.entity_id)",[workspace]);
+    for(const row of posts)row.profile_ids=forgotten.map(j=>`profile:${j.id}:${j.input_hash}`);
     // A leased paid run may finish, but its writes must see suppression before import.
     await c.query(
       "UPDATE organic_jobs SET stop_requested=true WHERE workspace_id=$1 AND status IN ('queued','running','starting','paused','uncertain') AND ($2::text IS NULL OR account_id=$2)",

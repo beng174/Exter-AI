@@ -1,3 +1,6 @@
+import {organicProfileInput} from '../profiling/inputs.js';
+import {saveProfile} from '../profiling/store.js';
+import {PROFILE_VERSION} from '../../shared/profiling/schema.js';
 import type { DatabaseSync } from "node:sqlite";
 import { dirname, join } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -84,6 +87,8 @@ export class OrganicAnalysis {
           id: result.id,
           model: result.model,
           promptVersion: result.promptVersion,
+          modelVersion: result.modelVersion,
+          profile:result.profile||null,
           createdAt: result.createdAt,
           cost: result.accounting
             ? {
@@ -93,20 +98,23 @@ export class OrganicAnalysis {
               }
             : null,
         };
+        if(analysis.profile){const input=organicProfileInput(a,{...post,analysis},readBrand(this.main,a.workspace_id));analysis.profile={...analysis.profile,inputHash:input.inputHash,nativeVersion:input.nativeVersion};}
         const saved = await pool.query(
-          "UPDATE organic_posts SET analysis=$4,analysis_status='complete',analysis_hash=$5 WHERE workspace_id=$1 AND platform=$2 AND post_id=$3",
+          "UPDATE organic_posts SET analysis=$4,analysis_status='complete',analysis_hash=$5,profile_version=CASE WHEN $6 THEN $7 ELSE profile_version END WHERE workspace_id=$1 AND platform=$2 AND post_id=$3",
           [
             a.workspace_id,
             "TikTok",
             post.post_id,
             JSON.stringify(analysis),
             hash,
+            Boolean(analysis.profile),PROFILE_VERSION,
           ],
         );
         if (!saved.rowCount) {
           this.forget(a.workspace_id, [adId]);
           return true;
         }
+        if(analysis.profile)await saveProfile(pool,analysis.profile);
         if (analysis.angle)
           await pool.query(
             "INSERT INTO organic_topics(workspace_id,platform,post_id,theme,basis) VALUES($1,'TikTok',$2,$3,'Modelled') ON CONFLICT(workspace_id,platform,post_id,theme) DO UPDATE SET basis='Modelled'",
@@ -231,6 +239,7 @@ export class OrganicAnalysis {
         provider: "gemini",
         processingMode: "static-high-fps-hook",
         force: false,
+        profiling:organicProfileInput(a,post,brand),
       });
       await pool.query(
         "UPDATE organic_posts SET analysis_status='running',analysis_attempt=$4 WHERE workspace_id=$1 AND platform=$2 AND post_id=$3",
@@ -249,7 +258,7 @@ export class OrganicAnalysis {
         [a.workspace_id, "TikTok", post.post_id, attempt],
       );
       await complete(
-        await this.images.analyse(brand.id, adId, String(media.id), attempt),
+        await this.images.analyse(brand.id, adId, String(media.id), attempt,{profiling:organicProfileInput(a,post,brand)}),
       );
     }
     return true;

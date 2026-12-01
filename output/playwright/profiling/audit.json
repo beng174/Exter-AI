@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "width": 1280,
+      "noOverflow": true,
+      "groups": 5
+    },
+    {
+      "width": 1440,
+      "noOverflow": true,
+      "groups": 5
+    },
+    {
+      "width": 1920,
+      "noOverflow": true,
+      "groups": 5
+    },
+    {
+      "width": 390,
+      "noOverflow": true,
+      "groups": 5
+    }
+  ],
+  "actions": [
+    "/api/profiles/correct",
+    "/api/profiles/review",
+    "/api/profiles/review/submit"
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "providerCalls": 0,
+  "note": "New authorised profile section has no reference. Existing detail frame/components are reused. Fixtures are not live verification."
+}

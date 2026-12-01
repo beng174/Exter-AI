@@ -107,6 +107,7 @@ export interface VideoNormalization {
   uploadFps?: number | null;
 }
 export interface VideoAnalysisResult {
+  profile?: import("./profiling/schema.js").CreativeProfile;
   id: string;
   adId: string;
   brandId: string;

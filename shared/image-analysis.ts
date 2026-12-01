@@ -46,6 +46,7 @@ export interface ImageAnalysisFields {
   tags?: Record<CreativeBooleanTag, ImageField<boolean>>;
 }
 export interface ImageAnalysisResult {
+  profile?: import("./profiling/schema.js").CreativeProfile;
   id: string;
   brandId: string;
   adId: string;

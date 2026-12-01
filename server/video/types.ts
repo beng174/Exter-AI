@@ -20,6 +20,7 @@ export interface VideoMediaStore {
   load(mediaId: string): Promise<StoredVideo | null>;
 }
 export interface VideoAnalyserInput {
+  profiling?: import("../../shared/profiling/schema.js").ProfileInput;
   adId: string;
   brandId: string;
   media: StoredVideo;
@@ -31,6 +32,7 @@ export interface VideoAnalyserInput {
   signal?: AbortSignal;
 }
 export interface VideoProviderResult {
+  profileFactors?: Record<string,unknown> | null;
   fields: unknown;
   model: string;
   requestedModel?: string;

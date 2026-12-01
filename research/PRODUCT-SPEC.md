@@ -676,6 +676,139 @@ Provider contracts checked 29 November 2026:
 [TikTok commercial-content query](https://developers.tiktok.com/docs/en/commercial-content-api-query-commercial-content),
 [profile scraper input](https://apify.com/clockworks/tiktok-scraper/input-schema).
 
+## Ad and creator profiling
+
+Owner-authorised follow-up, 29 November 2026. This extends organic tracking
+OR-01..07. Build the shared schema and ad/organic profiling now. Creator profile
+aggregation, creator matching and narrative generation belong to the following
+PR; schema support for a creator does not enable those features.
+
+### PF-01 Shared 47-factor schema
+
+One versioned schema serves ads, organic posts and creators. Each factor stores
+`value` (null when unsupported), evidence (timestamp, exact quote or public source),
+confidence (null when unassessed) and basis: **Observed** or **Estimated**. Model
+confidence is not measured accuracy. Do not turn absent facts into zero or model
+opinion into a source fact. A profile includes entity/workspace identity, schema,
+prompt/model/settings provenance, input/media hashes and creation time.
+
+| Group | Factors | Count |
+| --- | --- | --- |
+| A Audience | Primary persona; secondary persona; age band; gender skew; life stage; role; price tier; location/culture; interests; lifestyle/values; identity/subculture | 11 |
+| B Psychology | Main pain point; secondary pain points; desired outcome; job to be done; emotional driver; objection addressed; buying occasion; awareness stage; market sophistication | 9 |
+| C Message | Theme; angle; hook type; hook text (first 2 seconds); main claim; claim type; proof type; offer type; offer depth; call to action; tone; story structure | 12 |
+| D Execution | Format; length; who is on screen; their age/gender; setting; production style; pacing; audio; captions/on-screen text; product first appearance; language/accent | 11 |
+| E Delivery | Published age/gender reach; targeting chosen; placements; dates/season | 4 |
+
+Persona, life stage, pain point, emotional driver, awareness stage, story structure
+and setting use versioned controlled vocabularies. Every vocabulary includes
+`Other`, which requires the person's free-text description. Null remains distinct
+from Other. Secondary personas/pain points may contain several choices. Other
+factors use bounded text, structured published facts, numbers or arrays as defined
+in the shared schema. Timing is seconds within the retained video's duration;
+first-two-second hook evidence must lie in that interval. Quotes must be tied to
+the supplied copy/transcript/on-screen text, not invented sources.
+
+Initial vocabularies are Exter's implementation choices, not performance rules:
+- Persona: Gift buyer, Home enthusiast, Parent, Value seeker, Professional,
+  Self-care buyer, Outdoor enthusiast, Creator, Other.
+- Life stage: Student, Early career, Parent of young children, Parent of teens,
+  Mid career, Empty nester, Retired, Other.
+- Pain point: Cost, Time, Convenience, Quality, Choice, Confidence, Comfort,
+  Waste, Performance, Other.
+- Emotional driver: Relief, Belonging, Pride, Joy, Security, Trust, Curiosity,
+  Nostalgia, Urgency, Other.
+- Awareness: Unaware, Problem aware, Solution aware, Product aware, Most aware,
+  Other.
+- Story: Problem and solution, Demonstration, Testimonial, Before and after,
+  Day in the life, Founder story, Comparison, List, Unboxing, Offer first, Other.
+- Setting: Home, Kitchen, Bathroom, Studio, Shop, Outdoors, Office, Car, Gym,
+  Mixed, Other.
+
+### PF-02 Map current analysis and source facts
+
+Existing fixed-taxonomy hook type, angle, offer, claims, format, audio and creator
+attribution remain canonical. Map their values/evidence into the profile, with
+analysis/source pointers; never ask the model to create a competing taxonomy.
+Legacy `format` describes production (studio/UGC/etc.); map that to Production
+style. Media container format (video/image/carousel/catalogue), duration, published
+reach, advertiser targeting, placements and dates come from stored source/media
+metadata. Existing model-generated tags/transcription stay Estimated in this
+schema. Retain their original taxonomy/provenance outside the profile unchanged.
+Creator credit does not prove an on-screen identity. Published targeting does not
+prove the audience reached. Do not infer a person's age, gender or sensitive
+identity from appearance; use an explicit statement or leave the factor null.
+Audience hypotheses describe the creative's message, not a real person's traits.
+
+### PF-03 Extend the existing analysis on eligible content
+
+Extend the current native video/image prompt only for eligible profiling jobs.
+Request remaining factors alongside the original validated fields; map canonical
+fields/facts on the server. Keep the existing model, processing mode, retained
+media, accounting and AI budget guard. The extension has its own version included
+in cache/config identity, so historical paid analyses remain readable and never
+silently recoded or mistaken for the new profile.
+
+Eligible ads: existing Proven winner or Rising Working labels, plus the top 50
+public ads per brand/platform, ranked by Working Score when available, then UK
+reach, running duration and stable ID. Missing scores never imply poor performance.
+Top organic posts use OR-04's top 20 brand and 20 creator posts by views per account.
+Queue in bounded SQL batches after indexing/media/analysis and at the existing
+daily slot. Only retained, complete media can start profiling; missing media stays
+pending with its real fix. Check the AI budget before every dispatch. Persist the
+start checkpoint, native attempt and original inputs before work. Ambiguous starts
+keep their hold and never automatically start another paid request.
+
+### PF-04 Storage and replay hooks
+
+Store append-only profile versions and corrections, plus a bounded current view.
+Inputs include safe public copy, source facts, category/brand context, native field
+references and retained media hashes/references, never temporary download URLs or
+provider credentials. Organic posts use their saved `analysis_inputs` and
+`profile_version`. Repeated equal inputs/version reuse a profile; changed media,
+copy or profile prompt creates a new version and preserves the old one. A restart
+recovers a recorded attempt; it cannot erase or replay unknown paid work.
+
+### PF-05 Correction and field accuracy
+
+Creative detail exposes **Correct a tag** for each factor. Store the original
+machine value, human correction, evidence, exact input/media identity and version;
+never rewrite the source or history. A correction is not a validated prediction.
+Keep a correction's judgement Estimated even when a human supplied it.
+
+Add persona, pain point, emotional driver, awareness stage and story structure to
+ACCURACY-SPEC's tag measurements. Every Estimated profile factor has its own
+version/format-specific gate: at least 200 independent blind human labels and
+90% exact agreement. Unsupported machine values count as mistakes; disputed or
+uncertain labels are excluded transparently. In-product corrections may improve
+a profile but are not blind test labels and cannot release a gate. Fixtures never
+release client access. Missing measurements fail closed.
+
+### PF-06 Creative detail and client publication
+
+Show **Creative profile** on Creative detail, grouped A Audience through E
+Delivery, with values, basis, confidence and source/quote/timestamp evidence. A
+missing factor stays Not assessed with one section explanation. Video timestamps
+seek the retained player where possible. Keep the existing layout/components and
+move methodology behind About this data/How profiling works. Organic post details
+use the same schema/rendering. Creator display/aggregation waits for the next PR.
+
+Internal users may inspect Estimated factors with their unvalidated status.
+Client views, links and reports exclude each Estimated factor until its exact
+field/version/format gate passes. Observed facts remain source-labelled. Apply the
+same server-side publication function everywhere; query parameters or a client
+flag cannot promote a failed gate. Existing likelihood/ROAS gates and all Working
+Score/Creative score formulas remain unchanged.
+
+### PF-07 Privacy and boundaries
+
+Use retained public media and approved account facts only; do not identify faces,
+infer protected traits, claim sales from public ads or scrape extra personal data.
+Deletion/suppression removes matching organic profiles and prevents late writes.
+Keep unrelated ads, media, paid analyses, source facts and cost records. No new
+model or creator discovery source, outcome prediction, matching, narrative or
+client gate release is authorised by this profiling implementation.
+
 ## Platform screens
 
 Fourteen screens, one per job. The rule across all of them: every number and every finding opens the ads behind it.

@@ -1867,3 +1867,47 @@ After deployment, confirm one domain-backed account, approve its displayed cost
 within the existing budget, then verify real posts, previews, counters, source
 labels, final charge and the following daily run. No live scrape or model call
 was made while developing this change.
+
+### Shared creative profiling (PF-01..07)
+
+Deploy after the Organic tracking change. Run `npm run db:migrate` once against
+Render Postgres, then deploy `exter-ai`, `exter-worker` and `exter-scheduler` from
+`exter-test-drive`. The migration adds profile versions, jobs, corrections and
+independent review records; it does not rewrite native analyses or source facts.
+No dependencies, model selection, Render plans or budget limits change.
+
+Profiling reuses `GEMINI_API_KEY` on the web service and the existing
+`EXTER_AD_MEDIA_BROKER_ORIGIN` / `EXTER_AD_MEDIA_BROKER_TOKEN` connection between
+worker and web. The web disk retains `profile-analysis.db` beside `EXTER_DB_PATH`;
+workers never open that disk. The same retained media objects are registered by
+reference rather than downloaded again. Keep that SQLite file with web backups
+alongside `organic-analysis.db` and the main database. No new provider token is
+needed, and no model runs on startup or inside a page request.
+
+A completed background index refresh enqueues Proven winner/Rising ads and each
+brand/platform's top 50 public ads. The existing daily indexing slot also finds
+new eligible rows. Organic tracking profiles its top 20 brand posts and 20 creator
+posts per account alongside native analysis. Previously analysed posts can use
+the profiling queue. Paused tracking does not start paid profiling. These are
+analysis selections, not a claim that every ad or post has been profiled.
+
+Existing AI reservations/accounting apply to the extended native generation.
+No key, missing media or paused budget means no dispatch. Input/media/schema/
+prompt/settings identities prevent daily reach updates from buying the same
+profile again. Known attempts resume their saved result; an uncertain start is
+paused and never automatically charged again. An earlier paused native analysis
+also blocks a new paid profile until it is reviewed. Profile job failures use the
+existing three-failure worker policy and Data sources worker diagnostics.
+
+Check Creative detail's **Creative profile**, and **Creative profile checks** on
+Accuracy. Internal research can inspect Estimated fields. Client consumers must
+use `/api/profiles/client`; the endpoint strips Estimated fields until the exact
+field/model/settings/format has 90% agreement on 200 independent media examples.
+Existing client reports do not include raw profile records. Human corrections
+annotate the profile while preserving original native tags/history. Viewed or
+corrected answers cannot count as blind validation. Fixtures release no gate.
+Creator aggregation, matching and narratives are a subsequent feature.
+
+No live analysis or provider verification was performed for this change. After
+deploy, check the job status and existing AI cost ledger before reviewing a real
+profile. The own-account Phase 0/Phase 1 live gates remain open.
