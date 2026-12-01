@@ -387,3 +387,21 @@ similar-ad count, model version and validation AUC/sample. Client reports exclud
 unpassed estimates. Creative detail and Scores show the same model; Creatives
 and Winners can sort its estimates. Drafts need an analysed feature file before
 scoring; the existing creative checklist and Working Score remain unchanged.
+
+## Organic public posts (29 November 2026)
+
+Owner-authorised OR-01..07 adds Research > Organic (`?view=organic`). It uses
+Exter's shared header, source pills, tiles, Creatives card proportions, Creators
+tables and rule 2. No approved Organic reference exists; compare these reused
+components with Creatives and Creators, rather than inventing reference values.
+Brand, dates, disclosure, author, format, hook, sound, theme and week filters live
+in the URL, with browser history. Cards retain local previews or one copy tile;
+full captions and native analysis stay behind post details. Counts open matching
+posts; workspace trends deduplicate a post mentioning several tracked brands.
+
+Data sources adds Organic TikTok accounts, domain-backed suggestions, manual
+handles, editable brand hashtags, reviewed provider/AI costs, daily tracking,
+source progress, partial-result Stop and deletion. Creators adds a separate
+public-mentions section. A public author is not automatically a qualified creator
+and never bypasses the existing suitability rules. Samples remain read-only and
+never dispatch discovery, collection or analysis. Instagram remains unavailable.

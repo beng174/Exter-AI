@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "width": 1280,
+      "noOverflow": true,
+      "cards": 6
+    },
+    {
+      "width": 1440,
+      "noOverflow": true,
+      "cards": 6
+    },
+    {
+      "width": 1920,
+      "noOverflow": true,
+      "cards": 6
+    },
+    {
+      "width": 390,
+      "noOverflow": true,
+      "cards": 6
+    }
+  ],
+  "actions": [
+    "/api/organic/quote",
+    "/api/organic/collect",
+    "/api/organic/stop"
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "providerCalls": 0,
+  "note": "Fixtures, not live verification. Organic has no approved reference; shared Creatives/Creators components are reused."
+}

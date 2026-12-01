@@ -42,7 +42,7 @@ EXTER_TIKTOK_ACCESS_TOKEN, EXTER_OWNED_SYNC_ENABLED, APIFY_TOKEN,
 EXTER_AD_MEDIA_ENABLED, EXTER_AD_MEDIA_BROKER_TOKEN, EXTER_AD_MEDIA_BROKER_ORIGIN,
 EXTER_AD_MEDIA_GBP_PER_USD, EXTER_INSTAGRAM_ACCESS_TOKEN,
 EXTER_INSTAGRAM_ACCOUNT_ID, APIFY_INSTAGRAM_ACTOR_ID,
-APIFY_REQUEST_RESERVE_GBP. Never log, print, commit
+APIFY_REQUEST_RESERVE_GBP, APIFY_TIKTOK_ACTOR_ID. Never log, print, commit
 or put keys in fixtures.
 Test with recorded fixtures; never call live or paid APIs in tests.
 Route every paid call through the existing budget guard and write a cost record.

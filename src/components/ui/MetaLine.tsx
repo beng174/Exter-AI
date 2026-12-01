@@ -1,6 +1,6 @@
 import { adCount, ukDate } from "../../../shared/creative-presentation";
 import "./MetaLine.css";
-export interface MetaLineProps {sampleSize?:number|null;from?:string|null;to?:string|null;lastChecked?:string|null;href?:string;sampleUnit?:"ads"|"reviews"|"creators"|"brands"}
+export interface MetaLineProps {sampleSize?:number|null;from?:string|null;to?:string|null;lastChecked?:string|null;href?:string;sampleUnit?:"ads"|"reviews"|"creators"|"brands"|"posts"}
 export function evidenceDate(value:string|null|undefined,withTime=false) {return ukDate(value,withTime)||"Unavailable";}
 export function hasCompleteMeta(meta:MetaLineProps|undefined):meta is MetaLineProps&{sampleSize:number;from:string;to:string;lastChecked:string} {
   return Boolean(meta&&typeof meta.sampleSize==="number"&&Number.isFinite(meta.sampleSize)&&meta.sampleSize>=0&&ukDate(meta.from)&&ukDate(meta.to)&&ukDate(meta.lastChecked));

@@ -1,3 +1,4 @@
+import {refreshOrganicSignals} from '../organic/store.js';
 import {randomUUID,createHash,timingSafeEqual} from 'node:crypto';
 import type pg from 'pg';
 import type {DatabaseSync} from 'node:sqlite';
@@ -48,7 +49,7 @@ export function attachCreativeIndexStep(app:Express,db:DatabaseSync,getPool:()=>
    const brand=readBrand(db,run.workspace_id);
    if(!brand||brand.mode==='demo'){res.status(404).json({error:'Real workspace not found.'});return;}
    const gallery=app.locals.creativeGallery??(app.locals.creativeGallery=new CreativeGalleryService(db));
-   await indexCreativeChunk(pool,db,brand,configuredCreativeCompetitors(db,brand,app.locals.demoCollection),gallery,{checkpoint:run.checkpoint??undefined,commit:async(client,result)=>{
+   const result=await indexCreativeChunk(pool,db,brand,configuredCreativeCompetitors(db,brand,app.locals.demoCollection),gallery,{checkpoint:run.checkpoint??undefined,commit:async(client,result)=>{
     // The lease and checkpoint are checked again inside the chunk transaction.
     const saved=await client.query(`UPDATE creative_index_jobs SET checkpoint=CASE WHEN $4 AND requested_at>started_at THEN NULL ELSE $3::jsonb END,
      status=CASE WHEN $4 AND requested_at<=started_at THEN 'complete' ELSE 'queued' END,
@@ -56,6 +57,7 @@ export function attachCreativeIndexStep(app:Express,db:DatabaseSync,getPool:()=>
      WHERE id=$1 AND lease_owner=$2 AND lease_until>now() AND checkpoint IS NOT DISTINCT FROM $6::jsonb RETURNING id`,[id,owner,JSON.stringify(result.checkpoint),result.complete,result.processed,run.checkpoint?JSON.stringify(run.checkpoint):null]);
     if(!saved.rowCount)throw new Error('The indexing lease changed. This batch will retry.');
    }});
+   if(result.complete)await refreshOrganicSignals(pool,brand.id);
    res.json({worked:true});
   }catch(error){res.status(503).json({error:workerDiagnostic(error).message,diagnostic:workerDiagnostic(error)});}
  });

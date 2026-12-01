@@ -34,7 +34,8 @@ export type Page =
   | "winners"
   | "briefs"
   | "scores"
-  | "ask";
+  | "ask"
+  | "organic";
 export interface Brand {
   primaryCategories?:string[];
   primaryCategoriesSource?:"manual"|"onboarding";
