@@ -5,12 +5,20 @@ Restore competitor research for existing empty workspaces, including ION8. New
 brands and old brands without competitors must receive website research and
 independent UK discovery. Manual brand/domain entry must work without a previous
 suggestion. Keep every screen scoped to the selected brand and its configured set.
+The owner's follow-up also requires WR-01..05: bounded broker acknowledgements,
+automatic recovery, small profiling schemas, adaptive index chunks, retirement of
+obsolete demo queues, and safe actionable AI rejection messages. Fix these before
+depending on the background pipeline for competitor research.
 
 ## Progress
 - [x] 2026-12-01 UTC: inspect base, onboarding, brand UI and existing source queues.
 - [x] Confirm missing empty-workspace recovery and suggestion-only mutation.
 - [x] Confirm Brand research renders the global brand list in its context strip.
-- [ ] Document CR-01..07 before implementation.
+- [x] Document CR-01..07 before implementation.
+- [ ] Fix broker bounds/diagnostics and resume only known acknowledgement failures.
+- [ ] Simplify profile transport schemas; preserve strict local vocabularies/costs.
+- [ ] Add adaptive committed index chunks and supporting metadata indexes.
+- [ ] Retire obsolete demo jobs/routes; show safe real AI rejection diagnostics.
 - [ ] Build resilient sources, top-five ranking and monthly suggestions.
 - [ ] Build manual add/edit/confirm/remove and automatic pipeline handoff.
 - [ ] Add competitor management/status UI and workspace isolation guards.

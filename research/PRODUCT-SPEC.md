@@ -7,6 +7,27 @@ top five verified same-product UK competitors can be added automatically; manual
 name/website entry is always available. Explicit identities and removals win.
 Only the selected brand and its configured competitors appear in its workspace.
 
+Worker repair (owner follow-up, 1 December 2026):
+
+- WR-01: broker replies carry a fixed worked boolean and bounded diagnostics,
+  never profiles or raw results. Accept up to 256 KiB for compatibility, record
+  actual received bytes on overflow, and distinguish invalid JSON/content from
+  a source failure. Resume known acknowledgement-paused jobs automatically;
+  preserve paid identifiers, holds and uncertain starts.
+- WR-02: avoid exploding constrained-schema states for 47-factor profiling.
+  Transport the extension with a compact schema and validate all controlled
+  values/evidence locally. Keep models, request count, output caps, quotes and
+  budget guards. Test schema complexity/size regressions for every media path.
+- WR-03: on a statement timeout, keep the saved checkpoint and reduce the next
+  index chunk adaptively. Metadata selection precedes payload access. Add indexes
+  for that query, keep prior commits and never rebuild inside a page request.
+- WR-04: retire fixed-demo collection routes/UI and obsolete demo-competitor
+  workspace index jobs. Keep historical ads, media, paid analyses and source rows.
+- WR-05: rejected AI calls show their actual sanitised status/message, bounded
+  to 300 characters with credentials and URLs removed. Keep unknown paid holds.
+  A pain-point rejection is diagnosed separately from broker acknowledgement
+  failures. Record actual post-deploy outcomes only after they are observed.
+
 Source of truth for what Exter AI does. Exported from the live spec doc on 3 Nov 2026. If this file and any older spec (BUILD-SPEC.md, COMPLETION-PLAN.md) disagree, this file wins.
 
 ## What Exter AI is
