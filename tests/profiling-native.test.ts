@@ -86,10 +86,7 @@ test("PF-03 native image generation uses one reserve, parses the extension and p
           request.generationConfig.responseJsonSchema.properties
             .profile_factors,
         );
-        assert(
-          !request.generationConfig.responseJsonSchema.properties
-            .profile_factors.properties.angle,
-        );
+        assert.equal(request.generationConfig.responseJsonSchema.properties.profile_factors.type,"string");
         return Response.json({
           modelVersion: "gemini-fixture-flash-001",
           candidates: [

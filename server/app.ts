@@ -1,3 +1,5 @@
+import {enqueueOnboarding} from './onboarding/queue.js';
+import {attachCompetitors} from './onboarding/competitor-api.js';
 import {attachShop,attachShopCallback} from './shop/api.js';
 import {attachDecision,attachDecisionStep} from './decision/api.js';
 import {attachReadTransport,attachReadSettings} from './mcp/read-api.js';
@@ -292,6 +294,7 @@ export function createApp(db: DatabaseSync = openDatabase()) {
   attachSampleWorkspace(app);
   attachAdMedia(app,db);
   attachOnboarding(app,db);
+  attachCompetitors(app,db);
   attachPrimaryCategories(app,db);
   app.use(["/api/public/meta", "/api/budgets", "/api/gemini-smoke", "/api/labelling", "/api/creator-research", "/api/brands", "/api/brand-research", "/api/brand-logos"], protectSettingsMutation);
   attachBrandLogos(app,db);
@@ -337,7 +340,7 @@ export function createApp(db: DatabaseSync = openDatabase()) {
       canonicalWorkspaceBrands(db),
     ),
   );
-  app.post("/api/brands", (req, res) => {
+  app.post("/api/brands", async (req, res) => {
     const name = text(req.body?.name, "name", 80);
     const existing = readJson<Brand>(
       db.prepare("SELECT data FROM brands").all(),
@@ -384,6 +387,7 @@ export function createApp(db: DatabaseSync = openDatabase()) {
       JSON.stringify(brand),
     );
     if(process.env.DATABASE_URL&&tiktokCommercialStatus().configured)void ensureWorkspaceTikTok(infrastructureDatabase(),db,brand.id,app.locals.demoCollection).catch(()=>{});
+    if(brand.domain&&process.env.DATABASE_URL)await enqueueOnboarding(infrastructureDatabase(),brand);
     res.status(201).json(brand);
   });
   app.get("/api/dashboard", (req, res) => {

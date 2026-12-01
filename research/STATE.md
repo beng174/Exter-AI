@@ -1454,3 +1454,28 @@ is fixture verification, not production coverage or live validation. No Shop
 app/scopes are approved; official Shop stays off and commission ingestion waits
 for the approved seller-order contract. Both owned live gates remain OPEN and
 the low-cost kernel remains paused.
+
+### 1 December 2026: competitor and worker recovery (CR-01..07, WR-01..05)
+- Empty real workspaces queue website research and independent UK discovery on deploy.
+  Free sources continue when one provider or the AI budget is unavailable. The top
+  five qualified brands are added; up to ten more remain suggestions. Manual
+  name/website setup no longer requires a saved suggestion. Exact identities and
+  optional manual overrides flow into existing guarded collection queues.
+- Brand research's global brand strip caused the foreign-brand card. Its set is
+  now the selected brand and configured competitors; stored research also checks
+  its brand and domain. Retired demo collection routes return 410. Only obsolete
+  demo index queue rows are removed; source history and paid results stay intact.
+- Broker ACKs are bounded at 256 KiB, with numeric size diagnostics. Known old ACK
+  pauses resume once. Profiling uses a compact string transport with strict local
+  factor validation. Only confirmed unbilled schema rejections restart. Unknown
+  paid starts and their holds remain for reconciliation.
+- Index timeouts halve committed chunks down to 25; progress survives rollback of
+  the current chunk. Added advertiser/keyset and run/observation metadata indexes.
+  Pain-point rejection shows sanitised Google HTTP/status/message.
+- Targeted fixtures: 15 onboarding and 12 worker/index SQL checks passed, including
+  20,000 ads and a forced timeout. Full suites and final-head CI are recorded in
+  the PR. Fixtures are not production or owned-account live verification.
+- No Render session or production database is available here. Actual ION8
+  competitors, profile completion and pain-point proposals remain unobserved until
+  deployment; no real competitor names/results are claimed. Both owned live gates
+  remain open; kernel work stays paused.

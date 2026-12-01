@@ -1,3 +1,5 @@
+import {recoverEmptyWorkspaces} from './onboarding/recovery.js';
+import {recoverProfileSchemaRejections} from "./profiling/recovery.js";
 import {enqueueAllCreativeIndexes} from "./infrastructure/creative-index-jobs.js";
 import {canonicalWorkspaceBrands} from "./demo/reconcile.js";
 import {workerDiagnostic} from "./infrastructure/worker-diagnostics.js";
@@ -38,10 +40,14 @@ recoverHostedValentteResearch(db);
 // memory during deploy or restarting automatically after a process is killed.
 // Queue only identities at deployment; projection is never part of startup.
 if(process.env.DATABASE_URL)void enqueueAllCreativeIndexes(infrastructureDatabase(),canonicalWorkspaceBrands(db).filter(b=>b.mode!=="demo").map(b=>b.id)).catch(error=>console.error(JSON.stringify({event:"index_enqueue_failed",error:workerDiagnostic(error)})));
+if(process.env.DATABASE_URL)void recoverProfileSchemaRejections(infrastructureDatabase(),db).then(count=>console.log(JSON.stringify({event:'profile_schema_recovery',count}))).catch(error=>console.error(JSON.stringify({event:'profile_schema_recovery_failed',error:workerDiagnostic(error)})));
+const recoverSetup=async()=>{try{if(process.env.DATABASE_URL){const pool=infrastructureDatabase();await recoverEmptyWorkspaces(pool,db);await recoverProfileSchemaRejections(pool,db);}}catch(error){console.error(JSON.stringify({event:'setup_recovery_failed',error:workerDiagnostic(error)}));}};
+void recoverSetup();let recovering=false;const setupRecovery=setInterval(()=>{if(!recovering){recovering=true;void recoverSetup().finally(()=>{recovering=false;});}},60000);setupRecovery.unref();
 const stopPolling = startConnectionPolling(db);
 const stopBackups = startDailyBackups(db);
 const stopHeapLogging=startHeapLogging();
 process.once("SIGTERM", () => {
+  clearInterval(setupRecovery);
   stopPolling();
   stopBackups();
   stopHeapLogging();

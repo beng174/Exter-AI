@@ -59,7 +59,7 @@ test("UI-05 website asset fetch blocks unrelated hosts, private DNS, bad redirec
 
 test("UI-05 logo identities use the same configured competitor set before collection",()=>{
  const db=new DatabaseSync(":memory:");db.exec("CREATE TABLE brands(id TEXT PRIMARY KEY,data TEXT NOT NULL)");
- const workspace={...brand,competitors:[],voice:[],category:"Home fragrance & gifting",createdAt:"2026-11-04"};
+ const workspace={...brand,competitors:['Fictional Rival'],competitorProfiles:[{key:'fictional-rival.example',name:'Fictional Rival',domain:'fictional-rival.example',pageIds:[],confidence:100,reasons:['Configured by owner'],ukAds:0,reach:null,categories:[],priceRange:null,state:'confirmed' as const,source:'manual' as const}],voice:[],category:"Home fragrance & gifting",createdAt:"2026-11-04"};
  db.prepare("INSERT INTO brands VALUES (?,?)").run(workspace.id,JSON.stringify(workspace));
  const collection={snapshot:()=>({competitors:[{name:"Fictional Rival",domain:"fictional-rival.example",brandId:null,status:"not-started"}]})} as unknown as Pick<DemoCollectionService,"snapshot">;
  try{const identities=brandIdentities(db,workspace.id,collection);assert.equal(identities.length,2);assert.equal(identities[1].name,"Fictional Rival");assert.equal(identities[1].domain,"fictional-rival.example");assert.match(identities[1].id,/^competitor-/);assert.ok(!identities.some(b=>b.mode==="demo"));}finally{db.close();}
@@ -107,7 +107,7 @@ test("UI-05 Page picture transport rejects unrelated redirects, private CDN DNS 
 
 test("UI-05 brand logo identity uses advertiser evidence and never substitutes a creator Page",()=>{
  const db=new DatabaseSync(":memory:");db.exec("CREATE TABLE brands(id TEXT PRIMARY KEY,data TEXT NOT NULL);CREATE TABLE ads(id TEXT PRIMARY KEY,brand_id TEXT,source TEXT,platform TEXT,data TEXT)");
- const workspace={...brand,competitors:[],voice:[],category:"Home fragrance & gifting" as const,createdAt:"2026-11-05"};db.prepare("INSERT INTO brands VALUES (?,?)").run(workspace.id,JSON.stringify(workspace));
+ const workspace={...brand,competitors:['Fictional Rival'],competitorProfiles:[{key:'fictional-rival.example',name:'Fictional Rival',domain:'fictional-rival.example',pageIds:[],confidence:100,reasons:['Configured by owner'],ukAds:0,reach:null,categories:[],priceRange:null,state:'confirmed' as const,source:'manual' as const}],voice:[],category:"Home fragrance & gifting" as const,createdAt:"2026-11-05"};db.prepare("INSERT INTO brands VALUES (?,?)").run(workspace.id,JSON.stringify(workspace));
  const add=(id:string,page:string|undefined,source="public")=>db.prepare("INSERT INTO ads VALUES (?,?,?,?,?)").run(id,brand.id,source,"Meta",JSON.stringify({id,brandId:brand.id,source,advertiserPageId:page,brandedContentPartner:{pageId:"999999"}}));
  try{
   add("creator-only",undefined);assert.equal(savedMetaPageId(db,workspace),undefined);

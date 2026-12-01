@@ -41,11 +41,12 @@ export function databaseConnectionError(error:unknown){
 export class BrokerStepError extends Error{
  constructor(public diagnostic:WorkerDiagnostic){super(diagnostic.message);this.name="BrokerStepError";}
 }
+export const BROKER_ACK_MAX_BYTES=256*1024;
 /** Read only our bounded acknowledgement, including safe diagnostics from a failed web step. */
 export async function brokerAcknowledgement(response:Response):Promise<boolean>{
  let body:any;
  if(response.body){const reader=response.body.getReader(),chunks:Uint8Array[]=[];let bytes=0;
-  try{for(;;){const item=await reader.read();if(item.done)break;bytes+=item.value.byteLength;if(bytes>2048)throw new Error("The web step acknowledgement exceeded its size limit.");chunks.push(item.value);}try{body=JSON.parse(Buffer.concat(chunks).toString("utf8"));}catch{throw new Error("The web step acknowledgement was invalid.");}}
+  try{for(;;){const item=await reader.read();if(item.done)break;bytes+=item.value.byteLength;if(bytes>BROKER_ACK_MAX_BYTES){console.warn(JSON.stringify({event:'broker_ack_too_large',receivedBytes:bytes,limitBytes:BROKER_ACK_MAX_BYTES,httpStatus:response.status,contentType:response.headers.get('content-type')?.split(';')[0]||null}));throw Object.assign(new Error(`The web step acknowledgement exceeded its size limit (${bytes} bytes received; limit ${BROKER_ACK_MAX_BYTES}).`),{code:'EBROKER_ACK_SIZE'});}chunks.push(item.value);}try{body=JSON.parse(Buffer.concat(chunks).toString("utf8"));}catch{throw Object.assign(new Error(`The web step acknowledgement was invalid (HTTP ${response.status}; expected JSON with a worked boolean).`),{code:'EBROKER_ACK_INVALID'});}}
   finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
  }
  if(!response.ok||body?.diagnostic){
@@ -53,6 +54,6 @@ export async function brokerAcknowledgement(response:Response):Promise<boolean>{
   const diagnostic=raw&&typeof raw.message==="string"?workerDiagnostic(Object.assign(new Error(raw.message),{name:raw.name,code:raw.code,status:raw.httpStatus??(!response.ok?response.status:null),stack:typeof raw.location==="string"?raw.location:undefined})):workerDiagnostic(Object.assign(new Error("The web step returned an unsuccessful response."),{status:response.status}));
   throw new BrokerStepError(diagnostic);
  }
- if(!body||typeof body.worked!=="boolean")throw new Error("The web step acknowledgement was invalid.");
+ if(!body||typeof body.worked!=="boolean")throw Object.assign(new Error(`The web step acknowledgement was invalid (HTTP ${response.status}; expected JSON with a worked boolean).`),{code:'EBROKER_ACK_INVALID'});
  return body.worked;
 }

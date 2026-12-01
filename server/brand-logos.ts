@@ -95,7 +95,7 @@ export function savedMetaPageId(db:DatabaseSync,brand:Brand):string|undefined {
   return pages.size===1?[...pages][0]:undefined;
 }
 export function brandIdentities(db:DatabaseSync,workspaceId?:string,collection?:Pick<DemoCollectionService,"snapshot">):BrandIdentity[]{
-  const brands=canonicalWorkspaceBrands(db).filter(b=>b.mode!=="demo"),workspace=brands.find(b=>b.id===workspaceId),result:BrandIdentity[]=brands.map(brand=>({...brand,metaPageId:savedMetaPageId(db,brand)}));
+  const brands=canonicalWorkspaceBrands(db).filter(b=>b.mode!=="demo"),workspace=brands.find(b=>b.id===workspaceId),result:BrandIdentity[]=brands.filter(b=>!workspace||b.id===workspace.id||configuredCreativeCompetitors(db,workspace).some(c=>c.brandId===b.id)).map(brand=>({...brand,metaPageId:savedMetaPageId(db,brand)}));
   const owners=workspace?[workspace]:brands;
   for(const owner of owners){
     const domains=new Map<string,string>();

@@ -44,7 +44,7 @@ function providers(pool:pg.Pool,noOwnAds=false,ambiguous=false){
  return {ai,meta,website,connector,counts:()=>({starts,metaCalls})};
 }
 async function tick(pool:pg.Pool,db:ReturnType<typeof openDatabase>,options:any){await pool.query("UPDATE brand_onboarding_runs SET available_at=now(),lease_owner=NULL,lease_until=NULL WHERE status IN ('queued','running','paused')");const owner=randomUUID(),run=await claimOnboarding(pool,owner);assert(run);await stepOnboarding(pool,db,run.id,owner,options);return (await pool.query('SELECT * FROM brand_onboarding_runs WHERE id=$1',[run.id])).rows[0];}
-async function prepare(pool:pg.Pool,db:ReturnType<typeof openDatabase>,supplied:ReturnType<typeof providers>){const brand=onboardingBrand(db,'Fictional Bottle Works','https://bottle-workshop.example/'),id=await enqueueOnboarding(pool,brand);let run:any;for(let i=0;i<200;i++){run=await tick(pool,db,{...supplied,env});if(run.phase==='enrichment')return {brand:readBrand(db,brand.id)!,id,run};assert.equal(run.error_kind,null,JSON.stringify({phase:run.phase,error:run.error_kind}));}assert.fail('Setup did not reach collection.');}
+async function prepare(pool:pg.Pool,db:ReturnType<typeof openDatabase>,supplied:ReturnType<typeof providers>){const brand=onboardingBrand(db,'Fictional Bottle Works','https://bottle-workshop.example/'),id=await enqueueOnboarding(pool,brand,'initial',{version:1});let run:any;for(let i=0;i<200;i++){run=await tick(pool,db,{...supplied,env});if(run.phase==='enrichment')return {brand:readBrand(db,brand.id)!,id,run};assert.equal(run.error_kind,null,JSON.stringify({phase:run.phase,error:run.error_kind}));}assert.fail('Setup did not reach collection.');}
 
 test('bottle onboarding verifies six same-category competitors, includes three Pages, rejects retailers/self and queues each Page separately',async()=>fixture(async({pool,db,root})=>{
  const provider=providers(pool),{brand,id}=await prepare(pool,db,provider);assert.deepEqual(brand.primaryCategories,categories);assert.equal(provider.counts().starts,2,'one brand batch and one shared competitor batch');assert.equal(brand.competitors.length,6);assert.equal(brand.competitorProfiles?.length,6);assert(!brand.competitors.some(name=>/Store|Clothing|Unverified|Bottle Works/.test(name)));
@@ -71,7 +71,7 @@ test('a no-ad brand still gets UK competitors and a clear no-ads status',async()
 }));
 
 test('budget refusal and ambiguous paid starts never dispatch twice, and manual Page choices are never overwritten',async()=>fixture(async({pool,db})=>{
- const brand=onboardingBrand(db,'Fictional Bottle Works','bottle-workshop.example'),id=await enqueueOnboarding(pool,brand),provider=providers(pool);await pool.query("UPDATE budget_settings SET monthly_budget_gbp=0 WHERE cost_type='inference'");
+ const brand=onboardingBrand(db,'Fictional Bottle Works','bottle-workshop.example'),id=await enqueueOnboarding(pool,brand,'initial',{version:1}),provider=providers(pool);await pool.query("UPDATE budget_settings SET monthly_budget_gbp=0 WHERE cost_type='inference'");
  for(let i=0;i<10;i++){const run=await tick(pool,db,{...provider,env});if(run.error_kind==='budget')break;}assert.equal(provider.counts().starts,0);assert.equal((await pool.query('SELECT status FROM brand_onboarding_runs WHERE id=$1',[id])).rows[0].status,'paused');assert.equal((await readOnboarding(pool,db,brand.id))?.steps.find(step=>step.key==='understanding')?.status,'paused');
  await pool.query("UPDATE budget_settings SET monthly_budget_gbp=20 WHERE cost_type='inference'");const ambiguous=new OnboardingAI({env,fetch:async()=>{throw new Error('private-provider-text https://private.example/ fixture-only');}});await tick(pool,db,{...provider,ai:ambiguous,env});assert.equal((await pool.query('SELECT status FROM brand_onboarding_runs WHERE id=$1',[id])).rows[0].status,'uncertain');assert.equal((await pool.query('SELECT count(*)::integer AS n FROM cost_ledger WHERE status=\'reserved\'')).rows[0].n,1);
  const owner=randomUUID();assert.equal(await claimOnboarding(pool,owner),null);
@@ -88,7 +88,7 @@ test('monthly checks only suggest and preserve manually selected categories and 
 
 test('onboarding endpoints require same-origin JSON, keep samples read-only and never call providers on progress reads',async()=>fixture(async({pool,db})=>{
  const {default:express}=await import('express'),{createServer}=await import('node:http'),{attachOnboarding,attachOnboardingStep}=await import('../server/onboarding/api.js');
- const brand=onboardingBrand(db,'Fictional Bottle Works','bottle-workshop.example'),sample={...brand,id:'sample-onboarding',mode:'demo' as const};db.prepare('INSERT INTO brands VALUES(?,?)').run(sample.id,JSON.stringify(sample));await enqueueOnboarding(pool,brand);
+ const brand=onboardingBrand(db,'Fictional Bottle Works','bottle-workshop.example'),sample={...brand,id:'sample-onboarding',mode:'demo' as const};db.prepare('INSERT INTO brands VALUES(?,?)').run(sample.id,JSON.stringify(sample));await enqueueOnboarding(pool,brand,'initial',{version:1});
  const provider=providers(pool),app=express();attachOnboardingStep(app,db,()=>pool,{...provider,env:{...env,EXTER_AD_MEDIA_BROKER_TOKEN:'fixture-service-only-'.repeat(3)}});app.use(express.json());attachOnboarding(app,db,()=>pool);const server=createServer(app);await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const address=server.address() as import('node:net').AddressInfo,origin=`http://127.0.0.1:${address.port}`;
  const post=(path:string,body:unknown,extra:Record<string,string>={})=>fetch(origin+path,{method:'POST',headers:{'content-type':'application/json',origin,...extra},body:JSON.stringify(body)});
  try{
@@ -134,7 +134,7 @@ test('manual overrides can clear several Pages and explicitly restore a removed 
 }));
 
 test('large discovery pages resume the same cursor with a smaller page after a worker restart',async()=>fixture(async({pool,db})=>{
- const brand=onboardingBrand(db,'Fictional Bottle Works','bottle-workshop.example'),id=await enqueueOnboarding(pool,brand);await pool.query("UPDATE brand_onboarding_runs SET phase='pages',data=data||'{\"pagesSearched\":true,\"ownAfter\":\"fixture-cursor\"}'::jsonb WHERE id=$1",[id]);const sizes:number[]=[];
+ const brand=onboardingBrand(db,'Fictional Bottle Works','bottle-workshop.example'),id=await enqueueOnboarding(pool,brand,'initial',{version:1});await pool.query("UPDATE brand_onboarding_runs SET phase='pages',data=data||'{\"pagesSearched\":true,\"ownAfter\":\"fixture-cursor\"}'::jsonb WHERE id=$1",[id]);const sizes:number[]=[];
  const meta=()=>new OnboardingMeta(pool,{env,paceMs:0,connector:new MetaLibraryConnector({token:'fixture-only',fetch:async target=>{const url=new URL(String(target)),size=Number(url.searchParams.get('limit'));sizes.push(size);assert.equal(url.searchParams.get('after'),'fixture-cursor');return size===100?Response.json({error:{code:1,message:'private provider text'}},{status:500}):Response.json({data:[{id:'9001',page_id:'1001',page_name:brand.name,ad_creative_bodies:['Reusable water bottles'],ad_creative_link_captions:[brand.domain]}]});}})});
  const first=await tick(pool,db,{env,meta:meta()});assert.equal(first.status,'running');assert.equal(first.data.ownPageSize,50);assert.equal(first.data.ownAfter,'fixture-cursor');await pool.query('UPDATE meta_request_gate SET next_request_at=now()');const second=await tick(pool,db,{env,meta:meta()});assert.deepEqual(sizes,[100,50]);assert.equal(second.phase,'discovery');
 }));
@@ -165,4 +165,37 @@ test('tagging cannot appear complete when its key is removed after collection',a
  for(let n=0;n<9;n++){await pool.query('UPDATE meta_request_gate SET next_request_at=now()');assert(await workOnce(pool,provider.connector,{env,paceMs:0}));}
  const run=await tick(pool,db,{...provider,env:{...env,GEMINI_API_KEY:undefined}});assert.equal(run.status,'paused');assert.equal(run.error_kind,'configuration');
  const view=await readOnboarding(pool,db,brand.id);assert.equal(view?.steps.find(step=>step.key==='tagging')?.status,'paused');assert.equal(view?.totals.taggedPercent,0);
+}));
+
+test('CR-01..04 independent discovery adds the best five verified bottle brands, leaves suggestions and queues identities',async()=>fixture(async({pool,db})=>{
+ const provider=providers(pool),brand=onboardingBrand(db,'Fictional Bottle Works','bottle-workshop.example');
+ const options={...provider,env:{...env,GEMINI_API_KEY:''},website:{...provider.website,fetch:async(target:RequestInfo|URL)=>{const domain=new URL(String(target)).hostname;const content=domain==='retailer.example'?'<main>Brands we stock. Multi-brand reseller. Reusable water bottles. UK delivery.</main>':domain==='fashion.example'?'<main>We design our own fashion. UK delivery.</main>':html(domain);return new Response(content,{headers:{'content-type':'text/html'}});}}};
+ const id=await enqueueOnboarding(pool,brand);let run:any;
+ for(let n=0;n<250;n++){run=await tick(pool,db,options);if(run.id===id&&run.phase==='refine')break;assert(n<249,'Discovery should reach its first completed ranking.');}
+ const saved=readBrand(db,brand.id)!;assert.equal(saved.competitors.length,5);assert(!saved.competitors.some(n=>/Store|Clothing|Bottle Works/.test(n)));assert.equal(run.data.choices.filter((c:any)=>c.state==='suggested').length,1);assert.equal(provider.counts().starts,0,'Free paths work without AI.');
+ const view=await readOnboarding(pool,db,brand.id);assert.equal(view?.id,id,'Manual identity jobs must not replace the main checklist.');assert.equal((await pool.query("SELECT count(*)::int n FROM brand_onboarding_runs WHERE data ? 'manualDomain'")).rows[0].n,5);
+}));
+
+test('CR-02 manual competitor needs no suggestion/run, strict identity matching preserves manual overrides and removal retains history',async()=>fixture(async({pool,db})=>{
+ const {saveManualCompetitor,readCompetitors,removeCompetitor}=await import('../server/onboarding/competitor-store.js'),{strictPageMatches}=await import('../shared/onboarding/competitors.js');
+ const brand=onboardingBrand(db,'Fictional Bottle Works','bottle-workshop.example');assert.equal((await readCompetitors(pool,db,brand.id,{})).competitors.length,0);
+ const result=await saveManualCompetitor(pool,db,brand.id,{name:'Fictional Rival',website:'rival.example',metaPageId:'9999',tiktokAdvertiserId:'8888',tiktokHandle:'rivaluk'},{});
+ assert(result.runId);assert.deepEqual(readBrand(db,brand.id)?.competitors,['Fictional Rival']);assert.deepEqual((await readCompetitors(pool,db,brand.id,{})).competitors[0].pageIds,['9999']);
+ const matches=strictPageMatches([{pageId:'123',name:'A different page',website:'rival.example',domain:'rival.example',domainAds:12,ukAds:12,username:null,reach:null,examples:[],confidence:99,highConfidence:true,reasons:[]}], 'Fictional Rival','rival.example');assert.equal(matches[0].highConfidence,false);
+ await saveManualCompetitor(pool,db,brand.id,{name:'Fictional Rival UK',website:'rival.example',metaPageId:'7777'},{});assert.deepEqual(readBrand(db,brand.id)?.competitors,['Fictional Rival UK']);assert.deepEqual((await pool.query("SELECT page_ids FROM watchlists WHERE workspace_id=$1 AND enabled",[brand.id])).rows.map(r=>r.page_ids),[['7777']]);
+ await removeCompetitor(pool,db,brand.id,'rival.example');assert.deepEqual(readBrand(db,brand.id)?.competitors,[]);assert.equal((await pool.query("SELECT count(*)::int n FROM watchlists WHERE workspace_id=$1",[brand.id])).rows[0].n,2,'Disabled source identities are retained.');
+ assert.equal((await pool.query("SELECT count(*)::int n FROM watchlists WHERE workspace_id=$1 AND enabled",[brand.id])).rows[0].n,0);
+}));
+
+test('CR-01 deployment recovery queues once without provider calls; a failed website still reaches independent discovery',async()=>fixture(async({pool,db})=>{
+ const {recoverEmptyWorkspaces}=await import('../server/onboarding/recovery.js');const brand=onboardingBrand(db,'Fictional Bottle Works','bottle-workshop.example'),provider=providers(pool);
+ assert.equal(await recoverEmptyWorkspaces(pool,db),1);assert.equal(await recoverEmptyWorkspaces(pool,db),0);assert.equal(provider.counts().metaCalls,0);
+ const options={...provider,env:{...env,GEMINI_API_KEY:''},website:{...provider.website,fetch:async()=>{throw new Error('fixture website unavailable');}}};
+ let found=false;for(let n=0;n<15;n++){const run=await tick(pool,db,options);if(run.phase==='discovery'){found=true;assert.match(run.data.sourceErrors.website,/website could not be read/);break;}}assert(found);assert.match((await readOnboarding(pool,db,brand.id))?.steps.find(s=>s.key==='understanding')?.detail||'',/readable page/);
+}));
+
+test('CR manual API accepts name/domain without onboarding, scopes reads and blocks cross-site/sample writes',async()=>fixture(async({pool,db})=>{
+ const {default:express}=await import('express'),{createServer}=await import('node:http'),{attachCompetitors}=await import('../server/onboarding/competitor-api.js');const brand=onboardingBrand(db,'Fictional Bottle Works','bottle-workshop.example'),other=onboardingBrand(db,'Fictional Other','other.example'),sample={...brand,id:'sample-competitor',mode:'demo'};db.prepare('INSERT INTO brands VALUES(?,?)').run(sample.id,JSON.stringify(sample));
+ const app=express();app.use(express.json());attachCompetitors(app,db,()=>pool);const server=createServer(app);await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${(server.address() as any).port}`,base=origin+`/api/brands/${brand.id}/competitors`,post=(url:string,body:unknown,site=origin)=>fetch(url,{method:'POST',headers:{origin:site,'content-type':'application/json'},body:JSON.stringify(body)});
+ try{assert.equal((await fetch(base)).status,200);assert.equal((await post(base,{name:'Fictional Rival',website:'rival.example'},'https://foreign.example')).status,403);assert.equal((await post(base.replace(brand.id,sample.id),{name:'Fictional Rival',website:'rival.example'})).status,403);assert.equal((await post(base,{name:'Fictional Rival',website:'rival.example',metaPageId:'9999'})).status,202);const view=await(await fetch(base)).json();assert.equal(view.competitors.length,1);assert.equal(view.competitors[0].platforms.length,4);assert.equal((await(await fetch(base.replace(brand.id,other.id))).json()).competitors.length,0);assert.equal((await post(base+'/remove',{domain:'rival.example'})).status,200);}finally{server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}
 }));

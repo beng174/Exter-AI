@@ -643,3 +643,18 @@ CREATE TABLE IF NOT EXISTS creator_commerce_links (
 );
 ALTER TABLE creator_commerce_observations ADD COLUMN IF NOT EXISTS scope_type text NOT NULL DEFAULT 'all_brands';
 ALTER TABLE creator_commerce_observations ADD COLUMN IF NOT EXISTS scope_id text;
+
+-- CR/WR recovery: additive queue tuning and bounded provider diagnostics.
+ALTER TABLE creative_index_jobs ADD COLUMN IF NOT EXISTS chunk_size integer NOT NULL DEFAULT 500 CHECK(chunk_size BETWEEN 25 AND 1000);
+ALTER TABLE creative_index_jobs ADD COLUMN IF NOT EXISTS timeout_count integer NOT NULL DEFAULT 0;
+ALTER TABLE creative_index_jobs ADD COLUMN IF NOT EXISTS last_timeout_at timestamptz;
+ALTER TABLE creative_index_jobs ADD COLUMN IF NOT EXISTS last_error text;
+ALTER TABLE decision_batches ADD COLUMN IF NOT EXISTS provider_error jsonb;
+CREATE INDEX IF NOT EXISTS public_ads_advertiser_keyset ON public_ads(platform,advertiser_id,native_id);
+CREATE INDEX IF NOT EXISTS collection_runs_watch_revision ON collection_runs(watchlist_id,(config->>'revision'),id);
+CREATE INDEX IF NOT EXISTS ad_observations_run_ad ON ad_observations(workspace_id,run_id,platform,native_id,observed_at DESC);
+
+ALTER TABLE creative_profile_jobs ADD COLUMN IF NOT EXISTS transport_version text NOT NULL DEFAULT 'legacy';
+
+CREATE TABLE IF NOT EXISTS brand_onboarding_recoveries(workspace_id text PRIMARY KEY,version integer NOT NULL,run_id text NOT NULL,queued_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS onboarding_identity_domain ON brand_onboarding_runs(workspace_id,(data->>'manualDomain'),created_at DESC) WHERE data ? 'manualDomain';

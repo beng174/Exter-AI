@@ -389,7 +389,10 @@ export function readBrandResearch(
   const row = db
     .prepare("SELECT data FROM brand_research WHERE brand_id=?")
     .get(brandId) as { data: string } | undefined;
-  return row ? JSON.parse(row.data) : null;
+  if(!row)return null;
+  const research=JSON.parse(row.data) as BrandResearch,brand=readBrand(db,brandId);
+  const normal=(value:string)=>value.toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'');
+  return brand&&research.brandId===brandId&&normal(research.domain)===normal(brand.domain)?research:null;
 }
 export async function researchBrand(
   db: DatabaseSync,
