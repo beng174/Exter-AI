@@ -45,3 +45,42 @@ The low-cost kernel remains paused. No prediction or accuracy gate changes.
   identity ambiguity, retailers, budget/configuration/rate pauses, lease/restart
   safety, manual overrides, monthly suggestions and sample isolation. Run all four
   project checks and record browser screenshots. Fixtures are not live validation.
+
+## Competitor recovery revision, 1 December 2026
+
+This owner-authorised revision supersedes the older eight-auto-add limit and the
+requirement that every competitor must have Meta ads before it can qualify.
+
+- CR-01: queue website research for every new brand and existing real workspaces
+  with no configured competitors. Recover at deploy without a page request doing
+  collection. Save public website research before optional paid interpretation.
+  Failed/skipped sources show their reason and Retry; other sources continue.
+- CR-02: independently discover UK same-product advertisers through Meta active
+  category searches, TikTok commercial searches, saved organic/creator mentions
+  and co-mentions in posts/reviews, plus website-analysis suggestions. Suggested
+  names require real domain/identity and UK activity verification. Keep source
+  examples. Do not attribute category-wide activity to a specific brand.
+- CR-03: rank category match, UK ad/organic activity, comparable prices and
+  audience overlap. Exclude self, retailers, marketplaces and resellers unless a
+  relevant own-brand range is proved. Auto-add at most five high-confidence
+  competitors; show the next ten as suggestions. Never pad a weak list. Review
+  monthly; later candidates are suggestions and removals remain authoritative.
+- CR-04: manual Add competitor accepts name and public website without a saved
+  suggestion or onboarding run. Optional Meta Page ID, TikTok advertiser ID,
+  TikTok handle and Instagram handle take precedence. Edit/remove/swap persist.
+  Automatic identity confirmation requires exact name plus matching website
+  domain; other candidates show Needs one click with linked examples.
+- CR-05: each addition hands off to existing Meta/TikTok ads, configured organic
+  and creator-post plans, media, category/profile/index queues. Keep switches,
+  pacing, budgets, paid-start holds and required reviewed quotes. A quote-needed
+  step is visible, not silently paid or falsely labelled collecting.
+- CR-06: Competitors and onboarding share management, logos, discovery source,
+  reasons/confidence, per-platform status and bounded SQL ad/post counts. Empty
+  sets say No competitors yet and retain the Add form. Hide fixed-demo collection
+  controls and links for real workspaces. Reads show only the current brand and
+  its explicitly configured competitors, never all saved brands.
+- CR-07: fixture tests cover empty-workspace/deploy recovery, independent source
+  failure, rankings/exclusions, manual matching/overrides, complete handoff,
+  monthly suggestions and cross-workspace isolation. All four checks and CI must
+  pass. After deployment, recovery starts ION8 immediately. Report actual names
+  and reasons only from its real completed run; fixtures are not live evidence.

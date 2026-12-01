@@ -1,5 +1,12 @@
 # Exter AI: Product Spec
 
+Competitor setup and empty-workspace recovery follow CR-01..07 in
+`research/AUTOMATIC-ONBOARDING-SPEC.md` (owner revision, 1 December 2026).
+Website, Meta, TikTok and saved creator/review sources work independently. The
+top five verified same-product UK competitors can be added automatically; manual
+name/website entry is always available. Explicit identities and removals win.
+Only the selected brand and its configured competitors appear in its workspace.
+
 Source of truth for what Exter AI does. Exported from the live spec doc on 3 Nov 2026. If this file and any older spec (BUILD-SPEC.md, COMPLETION-PLAN.md) disagree, this file wins.
 
 ## What Exter AI is
