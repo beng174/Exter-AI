@@ -420,3 +420,15 @@ Keep at most four metrics per row. Audit all fifteen requested pages at 1440,
 1280 and 390px, with before/after images. New Territories reuses Patterns; its
 before image is the actual old fallback, not an invented old screen. Instagram
 public posts now follow the Organic interface and its cost/privacy controls.
+
+### Visual-first contents (1 December 2026)
+Each section uses a finding, one visual, up to three key numbers and View ads.
+Detail opens in a shared side panel; explanations use ? tooltips; why has at most
+three bullets. Home uses opportunity cards, a winners row and change timeline.
+Winners uses label tiles, grid/table and ad panels. Creative detail uses player,
+scenes, score ring/signals, checklist/profile chips, transcript and market rows.
+Territories uses volume/win-rate bubbles and evidence panels; Patterns paired
+bars; Competitors a brand-column grid; Customer voice theme bars/hover quotes.
+Portfolio uses Pareto/cards/heatmap. Briefs uses a list and visual blocks. Sources
+uses status dots and coverage bars. Use one shared chart library and existing UI.
+Existing factual/calculation/prediction gates remain. Omit unknown chart values.

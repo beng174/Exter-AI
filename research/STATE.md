@@ -1479,3 +1479,19 @@ the low-cost kernel remains paused.
   competitors, profile completion and pain-point proposals remain unobserved until
   deployment; no real competitor names/results are claimed. Both owned live gates
   remain open; kernel work stays paused.
+
+### 1 December 2026: visual-first content pass
+- Shared chart, thumbnail, ring and accessible side-panel components now serve
+  Home, Winners, Creative detail, Territories, Patterns, Competitors, Customer
+  voice, Creator portfolio, Briefs and Data sources. Recharts is the one chart
+  dependency. Long explanations and setup controls move to detail panels.
+- Counts, owned/private scopes, Working Score rules, model gates and collection
+  stay unchanged. Winners preserves the SQL page, preview toggle and the
+  longest-running fallback when like-for-like groups are not ready. Unassessed
+  labels do not become zero winners. Unknown chart values are omitted.
+- Before/after captures at 1440/390 and interaction audits are in
+  docs/review/visual-first/. Data is fictional sample API data, not live ION8
+  verification. Current incomplete creator previews/score inputs stay explicit.
+- Preceding worker/competitor repair #49 passed 711 unit tests, 189 local
+  infrastructure tests and green final-head CI at 5e88ab2. Both owned live gates
+  remain open. Production ION8 outcomes still require observation after deploy.

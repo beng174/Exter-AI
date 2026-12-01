@@ -95,3 +95,10 @@ These rules sit on top of `research/UI-SPEC.md` and decide every layout question
    hover/detail, structured data gets readable tables rather than JSON. Audit the
    fifteen requested pages at 1440, 1280 and 390px; attach before/after images.
    Territories has no approved image and follows Patterns' existing structure.
+10. **Visual-first revision, 1 December 2026.** Each section leads with one finding,
+    one visual, up to three key numbers and a View ads link. Use shared charts and
+    a side panel for detail. No paragraphs on main pages; explanations use ?
+    tooltips; why panels have at most three bullets. The owner's listed charts,
+    grids and timelines supersede old section contents. Reference colours, card
+    shapes, headers, spacing and data rules remain. Unknown values never become
+    chart zeroes. Attach before/after at 1440 and 390px for every requested page.

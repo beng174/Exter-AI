@@ -23,8 +23,8 @@ depending on the background pipeline for competitor research.
 - [x] Build manual add/edit/confirm/remove and automatic pipeline handoff.
 - [x] Add competitor management/status UI and workspace isolation guards.
 - [x] Hide legacy fixed-demo collection controls for real workspaces.
-- [ ] Run fixture/unit/infrastructure/browser checks and verify final-head CI.
-- [ ] Open PR against exter-test-drive; record post-deploy recovery/report limits.
+- [x] Run fixture/unit/infrastructure/browser checks and verify final-head CI.
+- [x] Open PR #49 against exter-test-drive; record post-deploy recovery/report limits.
 
 ## Surprises and discoveries
 Origin exter-test-drive is still 11b3121. The requested organic/profiling/territory
@@ -42,7 +42,7 @@ Exact-name plus saved-domain proof is required for automatic identity confirmati
 explicit manual identifiers win. Do not pad five competitors with weak candidates.
 
 ## Outcomes and retrospective
-Implementation and targeted fixtures complete; full verification is in progress. No production access, provider token or deployment is
+Implementation and all four checks complete: 711 unit and 189 infrastructure tests pass. PR #49 final-head CI is green at 5e88ab2. No production access, provider token or deployment is
 available in this task. The deployment recovery must enqueue ION8 automatically;
 actual competitors cannot be reported as found until that run is observed.
 

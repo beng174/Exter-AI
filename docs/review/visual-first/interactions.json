@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "Winners grid/table, score panel, Escape and restored focus",
+    "Pattern details and dimension switch",
+    "Keyboard territory selection, sources and bounded why",
+    "Customer quote panel",
+    "Creator portfolio panel",
+    "Brief selection",
+    "Source diagnostics and setup preserved",
+    "Creative details and scene selection"
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "source": "Fictional sample API fixtures"
+}
