@@ -16,7 +16,7 @@ import type { CreativePerformance } from "../../../shared/creative-browser";
 export function HomeScreen({data,selection,refresh}:ScreenProps) {
   const {brands,hasReach}=reachScorecard(data.library,data.window,selection.platform),you=brands[0],top=longestByFormat(data,selection,5);
   const cards=scorecardCohorts(data,selection);
-  const collection={href:`/?view=settings&brandId=${encodeURIComponent(data.library.brand.id)}#demo-collection`,linkLabel:"Collect competitor ads"};
+  const collection={href:`/?view=competitors&brandId=${encodeURIComponent(data.library.brand.id)}#competitor-setup`,linkLabel:"Collect competitor ads"};
   const source={href:`/?view=data&brandId=${encodeURIComponent(data.library.brand.id)}`,linkLabel:"Data sources"};
   const rows=cards.flatMap(card=>([['Active ads','active'],['New ads this week','launched'],['Stopped this week','stopped'],['Median days running','medianDays'],['Share of voice','shareActive']] as const).map(([label,key])=>{
     const own=card.brands[0],average=competitorAverage(card.brands,key);average.selection={...average.selection,...card.selection,asOf:data.window.asOf||undefined,platform:selection.platform,...(key==="launched"||key==="stopped"?{activityFrom:data.window.from||undefined,activityTo:data.window.to||undefined}:{})};
@@ -53,7 +53,7 @@ export function HomeScreen({data,selection,refresh}:ScreenProps) {
     <SectionCard title="Needs attention">
       <div className="research-attention-list">
         {!data.infrastructure?<Unavailable reason="Source health could not be read." action={{label:"Retry",onClick:refresh}}/>:data.library.metaSource?.status!=="connected"?<p>Public collection is waiting for connection. <a href={source.href}>Review source health</a></p>:null}
-        {staleCapture(data.library.lastChecked)&&<p>Saved captures need a fresh check. Last saved evidence: {ukDate(data.library.lastChecked)}. <a href={`/?view=settings&brandId=${encodeURIComponent(data.library.brand.id)}#demo-collection`}>Review collection</a></p>}
+        {staleCapture(data.library.lastChecked)&&<p>Saved captures need a fresh check. Last saved evidence: {ukDate(data.library.lastChecked)}. <a href={`/?view=competitors&brandId=${encodeURIComponent(data.library.brand.id)}#competitor-setup`}>Review collection</a></p>}
         {data.budgets===null?<Unavailable reason="Budget status could not be read." href={`/?view=settings&brandId=${encodeURIComponent(data.library.brand.id)}#monthly-budgets`} linkLabel="Review budgets"/>:data.budgets.filter(item=>item.paused).map(item=><p key={item.cost_type}>{plainEnum(item.cost_type)} is paused by the existing budget guard. <a href={`/?view=settings&brandId=${encodeURIComponent(data.library.brand.id)}#monthly-budgets`}>Review budget</a></p>)}
         {data.connections?.some(item=>!["connected","not_connected"].includes(item.status))&&<p>A source is waiting or needs attention. <a href={source.href}>Review connections</a></p>}
         {data.library.metaSource?.status==="connected"&&staleCapture(data.library.lastChecked)===false&&data.budgets&&!data.budgets.some(item=>item.paused)&&data.connections?.every(item=>item.status==="connected")&&<p>No saved source or budget alert is active.</p>}

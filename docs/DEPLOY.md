@@ -2060,3 +2060,18 @@ plus ordinary row charges. The configured reserve/actor cap remains the ceiling;
 low reserves can return partial or no results. Verify current terms/pricing before
 using it. Sample payloads test the mapping; no live run has been made. Arbitrary
 actors must implement the neutral contract or receive another explicit mapping.
+
+#### Competitor and worker recovery, 1 December 2026
+Deploy the same revision to exter-ai, exter-worker and exter-scheduler. Run
+`npm run db:migrate` in the web service shell if migration is not already applied.
+The schema additions are additive. Web startup queues research for real empty
+workspaces (including ION8); a minute sweep catches an old lease expiring. Workers
+resume the known old acknowledgement pauses and adapt index chunks after 57014.
+Only a confirmed unbilled profiling schema rejection gets a fresh attempt.
+
+On Competitors, check the automatic suggestions, manual Add form and source
+statuses. On Data sources, check index progress and the safe error shown beside
+any pain-point proposal. Existing provider switches, secrets, quotes and budgets
+still apply. Organic paid backfills require their existing displayed cost approval.
+Confirm ION8's actual competitor names and reasons, indexing, profiling and one
+pain-point proposal after deploy. This task's fixtures cannot verify those live runs.

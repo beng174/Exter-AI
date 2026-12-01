@@ -28,7 +28,7 @@ export function CompetitorsScreen({data,selection,dimension,onDimension}:ScreenP
   const values=brands.map(brand=>mixGroups(chart.data.library,dimension,{...chartSelection,brand:brand.id,kind:"active"}));
   const labels=[...new Set(values.flatMap(value=>value.groups.map(group=>group.value)))];
   const analysis={href:analysisUrl(data.library.brand.id),linkLabel:"Run analysis"};
-  const collect={href:`/?view=settings&brandId=${encodeURIComponent(data.library.brand.id)}#demo-collection`,linkLabel:"Collect competitor ads"};
+  const collect={href:`/?view=competitors&brandId=${encodeURIComponent(data.library.brand.id)}#competitor-setup`,linkLabel:"Collect competitor ads"};
   return <>
     <SectionCard title="Scorecard" help="Select a number to see its ads" empty={!metrics.some(row=>brands.some(brand=>hasValue(brand[row.id].value)))&&{reason:"No comparable activity is saved.",...collect}} actions={<button className="button secondary" disabled title="Scorecard export is not available yet.">Export</button>} meta={metadata(data,selection)}>
       <Caveat>{hasReach?REACH_SHARE_NOTE:"Winner share, estimated spend and measures without saved evidence are omitted."}</Caveat>{brands.some(brand=>!brand.available)&&<p className="reference-muted">{brands.filter(brand=>!brand.available).length} configured competitors have no collected ads. <a href={collect.href}>Collect competitor ads</a></p>}

@@ -193,7 +193,7 @@ test("PF-03 optional native extension leaves ordinary prompts/schema alone and n
   const extended = profileResponseSchema(base, profileInput()) as any;
   assert(extended.required.includes("profile_factors"));
   assert(
-    !Object.hasOwn(extended.properties.profile_factors.properties, "angle"),
+    extended.properties.profile_factors.type === "string",
   );
   assert(
     !JSON.stringify(extended.properties.profile_factors).includes("$schema"),

@@ -1,3 +1,5 @@
+import {workerDiagnostic} from "../infrastructure/worker-diagnostics.js";
+import {PROFILE_TRANSPORT} from "./recovery.js";
 import { dirname, join, resolve } from "node:path";
 import { mkdir, writeFile } from "node:fs/promises";
 import type pg from "pg";
@@ -271,7 +273,7 @@ export class ProfileAnalysis {
         return state("running", null, 10);
       return state(
         "paused",
-        "The saved analysis stopped. Its paid attempt will not be repeated.",
+        video?.error?workerDiagnostic(new Error(video.error),env).message:"The saved analysis stopped. Its paid attempt will not be repeated.",
       );
     }
     if (job.status === "starting" || job.paid_dispatch_in_flight)
@@ -356,14 +358,14 @@ export class ProfileAnalysis {
         profiling: source.input,
       });
       await pool.query(
-        "UPDATE creative_profile_jobs SET status='running',native_attempt=$3,paid_dispatch_in_flight=false,available_at=now()+interval '10 seconds' WHERE id=$1 AND lease_owner=$2",
+        "UPDATE creative_profile_jobs SET status='running',native_attempt=$3,paid_dispatch_in_flight=false,transport_version='compact-json-v1',available_at=now()+interval '10 seconds' WHERE id=$1 AND lease_owner=$2",
         [job.id, job.lease_owner, native.id],
       );
       return true;
     }
-    const attempt = profileHash([job.id, source.input.inputHash, "image"]);
+    const attempt = profileHash([job.id, source.input.inputHash, "image",PROFILE_TRANSPORT]);
     await pool.query(
-      "UPDATE creative_profile_jobs SET native_attempt=$3,paid_dispatch_in_flight=false WHERE id=$1 AND lease_owner=$2",
+      "UPDATE creative_profile_jobs SET native_attempt=$3,paid_dispatch_in_flight=false,transport_version='compact-json-v1' WHERE id=$1 AND lease_owner=$2",
       [job.id, job.lease_owner, attempt],
     );
     const result = await this.images.analyse(w, adId, media.mediaId, attempt, {

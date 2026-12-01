@@ -1,4 +1,5 @@
 import {createHash} from "node:crypto";
+import {geminiRejection,geminiRejectionText,type GeminiRejection} from '../gemini/rejection.js';
 import {PRODUCT_CATEGORIES,type ProductCategory} from "../../shared/public-comparisons.js";
 import type {CategoryInput} from "../../shared/public-category-input.js";
 import {assertProxySupport} from "../connectors/http.js";
@@ -11,7 +12,7 @@ export function categoryBatchInput(items:CategoryRequest[],vocabulary:readonly s
  if(!items.length||items.length>CATEGORY_BATCH_SIZE)throw new CategoryError("output");
  return {batch:{display_name:"Public ad product categories",input_config:{requests:{requests:items.map(item=>({metadata:{key:item.key},request:{systemInstruction:{parts:[{text:vocabulary.length?CATEGORY_PROMPT.replace(PRODUCT_CATEGORIES.join(", "),vocabulary.join(", ")):CATEGORY_PROMPT}]},contents:[{role:"user",parts:[{text:JSON.stringify(item.input)}]}],generationConfig:{temperature:0,thinkingConfig:{thinkingBudget:0},maxOutputTokens:128,responseMimeType:"application/json",responseSchema:{type:"OBJECT",properties:{categories:{type:"ARRAY",items:{type:"STRING",enum:vocabulary.length?[...vocabulary]:[...PRODUCT_CATEGORIES]},maxItems:5}},required:["categories"]}}}}))}}}};
 }
-export class CategoryError extends Error{constructor(public kind:"configuration"|"provider"|"output"|"budget"|"uncertain",public httpStatus?:number,public rejected=false){super(kind);}}
+export class CategoryError extends Error{constructor(public kind:"configuration"|"provider"|"output"|"budget"|"uncertain",public httpStatus?:number,public rejected=false,public providerDiagnostic?:GeminiRejection){super(providerDiagnostic?geminiRejectionText(providerDiagnostic):kind);}}
 const object=(v:unknown):Record<string,any>=>v&&typeof v==="object"&&!Array.isArray(v)?v as Record<string,any>:{};
 export const batchName=(value:unknown):value is string=>typeof value==="string"&&/^batches\/[A-Za-z0-9_.-]{1,160}$/.test(value);
 export function categoryResult(value:unknown,vocabulary:readonly string[]=[]):{categories:string[];inputTokens:number|null;outputTokens:number|null;model:string|null}|null{
@@ -32,7 +33,7 @@ export class PublicCategoryProvider{
   let response:Response|undefined;
   try{
    response=await(this.options.fetch||fetch)(`https://generativelanguage.googleapis.com/v1beta/${path}`,{method:body?"POST":"GET",headers:{"x-goog-api-key":key,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,redirect:"error",signal:AbortSignal.timeout(90000)});
-   if(!response.ok)throw new CategoryError("provider",response.status,Boolean(body)&&[400,401,403,404,413,422,429].includes(response.status));
+   if(!response.ok)throw new CategoryError("provider",response.status,Boolean(body)&&[400,401,403,404,413,422,429].includes(response.status),await geminiRejection(response,env));
    if(!response.body||Number(response.headers.get("content-length"))>5_000_000)throw new CategoryError("provider");
    const reader=response.body.getReader(),chunks:Uint8Array[]=[];let bytes=0;
    try{while(true){const item=await reader.read();if(item.done)break;bytes+=item.value.length;if(bytes>5_000_000)throw new CategoryError("output");chunks.push(item.value);}return object(JSON.parse(Buffer.concat(chunks).toString()));}finally{await reader.cancel().catch(()=>{});reader.releaseLock();}

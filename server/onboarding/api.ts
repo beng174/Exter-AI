@@ -1,3 +1,5 @@
+import {recoverEmptyWorkspaces} from './recovery.js';
+import {recoverProfileSchemaRejections} from '../profiling/recovery.js';
 import {workerDiagnostic} from "../infrastructure/worker-diagnostics.js";
 import {clearWorkerFailures} from "../infrastructure/worker-recovery.js";
 import {BrandLogoStore} from "../brand-logos.js";
@@ -21,6 +23,7 @@ export function attachOnboardingStep(app:Express,db:DatabaseSync,getPool=infrast
  app.post('/api/onboarding/step/:runId/:owner',async(req,res)=>{
   res.setHeader('Cache-Control','private, no-store');const env=options.env||process.env,key=env.EXTER_AD_MEDIA_BROKER_TOKEN||'',given=req.get('X-Exter-Ad-Media-Token')||'';
   if(key.length<32||key.length>4096||/\s/.test(key)||!timingSafeEqual(digest(key),digest(given))){res.status(401).json({error:'Setup service authentication required.'});return;}
+  if(req.params.runId==='recover'&&req.params.owner==='workspaces'){try{const pool=getPool();await recoverEmptyWorkspaces(pool,db);await recoverProfileSchemaRejections(pool,db);res.json({worked:true});}catch(error){res.status(503).json({diagnostic:workerDiagnostic(error)});}return;}
   if(![req.params.runId,req.params.owner].every(v=>/^[a-f0-9-]{36}$/.test(String(v)))){res.status(400).json({error:'A leased setup job is required.'});return;}
   try{let diagnostic:ReturnType<typeof workerDiagnostic>|undefined;const worked=await stepOnboarding(getPool(),db,String(req.params.runId),String(req.params.owner),{...options,onFailure:error=>{diagnostic=workerDiagnostic(error);}});res.json({worked,...(diagnostic?{diagnostic}:{})});}catch(error){res.status(503).json({error:'Setup could not continue.',diagnostic:workerDiagnostic(error)});}
  });
@@ -38,7 +41,7 @@ export function attachOnboarding(app:Express,db:DatabaseSync,getPool=infrastruct
   res.setHeader('Cache-Control','private, no-store');const brand=readBrand(db,String(req.params.brandId));if(!brand||brand.mode==='demo'){res.status(404).json({error:'Real workspace not found.'});return;}
   try{res.json(await readOnboarding(getPool(),db,brand.id));}catch{res.status(503).json({error:'Setup progress could not be read.'});}
  });
- const load=async(workspace:string)=>{const brand=readBrand(db,workspace);if(!brand||brand.mode==='demo')return null;const run=(await getPool().query(`SELECT id,status,phase,jsonb_build_object('ownMatches',data->'ownMatches','choices',data->'choices') AS data FROM brand_onboarding_runs WHERE workspace_id=$1 ORDER BY created_at DESC LIMIT 1`,[workspace])).rows[0];return run?{brand,run,data:run.data as RunData}:null;};
+ const load=async(workspace:string)=>{const brand=readBrand(db,workspace);if(!brand||brand.mode==='demo')return null;const run=(await getPool().query(`SELECT id,status,phase,jsonb_build_object('ownMatches',data->'ownMatches','choices',data->'choices') AS data FROM brand_onboarding_runs WHERE workspace_id=$1 AND NOT(data ? 'manualDomain') ORDER BY created_at DESC LIMIT 1`,[workspace])).rows[0];return run?{brand,run,data:run.data as RunData}:null;};
  app.post('/api/brands/:brandId/onboarding/page-picture',protectSettingsMutation,async(req,res)=>{
   res.setHeader('Cache-Control','private, no-store');
   if(!process.env.META_ACCESS_TOKEN?.trim()){res.status(409).end();return;}

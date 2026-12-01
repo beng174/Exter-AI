@@ -28,7 +28,7 @@ export function BrandScreen({data,selection,refresh}:ScreenProps) {
         {data.watchlists===null?<Unavailable reason="Saved watchlist settings could not be read." href={dataSources} linkLabel="Review data sources"/>:data.watchlists.length?<ul className="research-plain-list">{data.watchlists.map(list=><li key={list.id}><strong>{list.page_ids.length?"Advertiser pages":"Category search"}</strong><p>{list.page_ids.join(", ")||list.search_terms.join(", ")} · {list.countries.join(", ")}</p></li>)}</ul>:<p className="research-note">No watchlist has been saved.</p>}
         <h3>Category keywords</h3><div className="research-tags">{(data.watchlists?.some(item=>item.search_terms.length)?data.watchlists.flatMap(item=>item.search_terms):data.brand?.discoveryKeywords||[]).map(term=><span key={term}>{term}</span>)}{!data.watchlists?.some(item=>item.search_terms.length)&&!data.brand?.discoveryKeywords?.length&&<Unavailable compact reason="No category keywords have been saved."/>}</div>
         <button className="button secondary" onClick={()=>setEditing(value=>!value)} disabled={data.watchlists===null}>{editing?"Cancel":"Edit watchlist and keywords"}</button>
-        <a className="research-inline-action" href={`/?view=settings&brandId=${encodeURIComponent(data.library.brand.id)}#demo-collection`}>Add or collect configured competitors</a>
+        <a className="research-inline-action" href={`/?view=competitors&brandId=${encodeURIComponent(data.library.brand.id)}#competitor-setup`}>Add or collect configured competitors</a>
         {editing&&<MetaWatchlistEditor data={data} onSaved={refresh}/>}
       </SectionCard>
       <div className="research-column">

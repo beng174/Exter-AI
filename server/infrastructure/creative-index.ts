@@ -40,6 +40,7 @@ export interface IndexCheckpoint {phase:"legacy"|"official"|"creators";target:nu
 export const firstIndexCheckpoint=():IndexCheckpoint=>({phase:"legacy",target:0,after:"",key:["","",""],generation:randomUUID()});
 export interface IndexChunkOptions {
  checkpoint?:IndexCheckpoint;
+ chunkSize?:number;
  /** Same transaction as index rows, so retries never skip rolled-back rows. */
  commit?:(client:pg.PoolClient,result:IndexChunkResult)=>Promise<void>;
  beforeWrite?:(client:pg.PoolClient)=>Promise<void>;
@@ -47,7 +48,7 @@ export interface IndexChunkOptions {
 export interface IndexChunkResult {checkpoint:IndexCheckpoint;complete:boolean;processed:number}
 /** Background only. Select at most 500 identities before touching any raw payload. */
 export async function indexCreativeChunk(pool:pg.Pool,db:DatabaseSync,brand:CreativeBrowserResponse["brand"],competitors:CreativeBrowserResponse["competitors"],gallery:CreativeGalleryService,options:IndexChunkOptions={}):Promise<IndexChunkResult>{
- const client=await pool.connect(),checkpoint={...(options.checkpoint??firstIndexCheckpoint())},workspace=brand.id;
+ const client=await pool.connect(),checkpoint={...(options.checkpoint??firstIndexCheckpoint())},workspace=brand.id,chunkSize=Math.max(25,Math.min(500,Math.floor(options.chunkSize||500)));
  try{
   await client.query("BEGIN");
   await client.query("SET LOCAL jit=off; SET LOCAL lock_timeout='1s'; SET LOCAL statement_timeout='5s'");
@@ -57,7 +58,7 @@ export async function indexCreativeChunk(pool:pg.Pool,db:DatabaseSync,brand:Crea
   if(checkpoint.phase==="legacy"){
    const targets=[brand.id,...competitors.flatMap(c=>c.brandId?[c.brandId]:[])],target=targets[checkpoint.target];
    if(target){
-    const ids=workspaceBrandIds(db,target),inputs=ids.length?db.prepare(`SELECT id FROM ads WHERE brand_id IN (${ids.map(()=>"?").join(",")}) AND source<>'sample' AND NOT(platform='TikTok' AND json_extract(data,'$.publicWatchlistBrandKey') IS NOT NULL) AND id>? ORDER BY id LIMIT 500`).all(...ids,checkpoint.after):[];
+    const ids=workspaceBrandIds(db,target),inputs=ids.length?db.prepare(`SELECT id FROM ads WHERE brand_id IN (${ids.map(()=>"?").join(",")}) AND source<>'sample' AND NOT(platform='TikTok' AND json_extract(data,'$.publicWatchlistBrandKey') IS NOT NULL) AND id>? ORDER BY id LIMIT ?`).all(...ids,checkpoint.after,chunkSize):[];
     if(inputs.length){
      const selected=await gallery.selected(target,inputs.map(r=>String(r.id)));
      const rows=selected.flatMap(creative=>{
@@ -73,16 +74,24 @@ export async function indexCreativeChunk(pool:pg.Pool,db:DatabaseSync,brand:Crea
    // Partial local imports are visible immediately, too.
    await client.query("INSERT INTO web_creative_index_state VALUES($1,$2) ON CONFLICT(workspace_id) DO UPDATE SET legacy_generation=excluded.legacy_generation",[workspace,checkpoint.generation]);
   }else if(checkpoint.phase==='creators'){
-   const handles=(await client.query('SELECT handle FROM creator_discovery_results WHERE workspace_id=$1 AND handle>$2 ORDER BY handle LIMIT 100',[workspace,checkpoint.after])).rows.map(r=>r.handle as string);
+   const handles=(await client.query('SELECT handle FROM creator_discovery_results WHERE workspace_id=$1 AND handle>$2 ORDER BY handle LIMIT $3',[workspace,checkpoint.after,Math.min(100,chunkSize)])).rows.map(r=>r.handle as string);
    await refreshCreatorSales(client,workspace,handles);
    if(handles.length)checkpoint.after=handles.at(-1)!;else complete=true;
   }else{
    const targets=[brand.id,...competitors.map(c=>c.brandId||c.key)];
-   const batch=(await client.query(`SELECT DISTINCT ON(w.brand_key,o.platform,o.native_id) o.native_id,o.platform,o.run_id,o.raw_payload_run_id,o.observed_at,o.last_confirmed_at,o.payload_hash,a.advertiser_id,a.first_seen_at,a.start_time,a.stop_time,w.id AS watchlist_id,w.revision,w.brand_key,w.page_ids
-    FROM watchlists w JOIN collection_runs r ON r.watchlist_id=w.id AND r.config->>'revision'=w.revision::text
-    JOIN ad_observations o ON o.run_id=r.id AND o.workspace_id=w.workspace_id JOIN public_ads a ON a.platform=o.platform AND a.native_id=o.native_id
-    WHERE o.platform=w.platform AND w.workspace_id=$1 AND w.purpose='brand' AND w.brand_key=ANY($2::text[]) AND w.page_ids @> to_jsonb(ARRAY[a.advertiser_id]) AND (w.brand_key,o.platform,o.native_id)>($3,$4,$5)
-    ORDER BY w.brand_key,o.platform,o.native_id,o.observed_at DESC,o.run_id DESC LIMIT 500`,[workspace,targets,...checkpoint.key])).rows;
+   const batch=(await client.query(`SELECT DISTINCT ON(w.brand_key,w.platform,a.native_id) a.native_id,w.platform,o.run_id,o.raw_payload_run_id,o.observed_at,o.last_confirmed_at,o.payload_hash,a.advertiser_id,a.first_seen_at,a.start_time,a.stop_time,w.id AS watchlist_id,w.revision,w.brand_key,w.page_ids
+    FROM watchlists w
+    JOIN LATERAL(SELECT a.native_id,a.advertiser_id,a.first_seen_at,a.start_time,a.stop_time FROM public_ads a
+      WHERE a.platform=w.platform AND a.advertiser_id IN(SELECT jsonb_array_elements_text(w.page_ids))
+      AND (w.brand_key,w.platform,a.native_id)>($3,$4,$5)
+      AND EXISTS(SELECT 1 FROM ad_observations z JOIN collection_runs r ON r.id=z.run_id
+        WHERE z.workspace_id=w.workspace_id AND z.platform=a.platform AND z.native_id=a.native_id AND r.watchlist_id=w.id AND r.config->>'revision'=w.revision::text)
+      ORDER BY a.native_id LIMIT $6) a ON true
+    JOIN LATERAL(SELECT o.run_id,o.raw_payload_run_id,o.observed_at,o.last_confirmed_at,o.payload_hash FROM ad_observations o JOIN collection_runs r ON r.id=o.run_id
+      WHERE o.workspace_id=w.workspace_id AND o.platform=w.platform AND o.native_id=a.native_id AND r.watchlist_id=w.id AND r.config->>'revision'=w.revision::text
+      ORDER BY o.observed_at DESC,o.run_id DESC LIMIT 1) o ON true
+    WHERE w.workspace_id=$1 AND w.purpose='brand' AND w.enabled AND w.brand_key=ANY($2::text[])
+    ORDER BY w.brand_key,w.platform,a.native_id,o.observed_at DESC,o.run_id DESC LIMIT $6`,[workspace,targets,...checkpoint.key,chunkSize])).rows;
    processed=batch.length;if(!batch.length){checkpoint.phase='creators';checkpoint.after='';}
    if(batch.length){
     // Identity selection above has no payload access. Only this bounded relation
@@ -112,7 +121,7 @@ export async function indexCreativeChunk(pool:pg.Pool,db:DatabaseSync,brand:Crea
    }
   }
   const result={checkpoint,processed,complete};await options.commit?.(client,result);await client.query("COMMIT");return result;
- }catch(error){await client.query("ROLLBACK").catch(()=>{});throw error;}finally{client.release();}
+ }catch(error){await client.query("ROLLBACK").catch(()=>{});if(error&&typeof error==='object')Object.assign(error,{indexStage:checkpoint.phase});throw error;}finally{client.release();}
 }
 /** Fixture/offline convenience. Production public routes never call this. */
 export async function refreshCreativeIndex(pool:pg.Pool,db:DatabaseSync,brand:CreativeBrowserResponse["brand"],competitors:CreativeBrowserResponse["competitors"],gallery:CreativeGalleryService){

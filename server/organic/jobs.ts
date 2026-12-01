@@ -306,15 +306,16 @@ export async function stepOrganic(
       return true;
     }
     if (j.kind === "discover" && !j.config.identityPaid) {
-      const candidates = (await options.discover?.(a)) || [],
+      const candidates = ((await options.discover?.(a)) || []).map(r=>({...r,domainMatch:r.domainMatch&&(a.brand_key===a.workspace_id||String(r.handle).replace(/[^a-z0-9]/gi,'').toLowerCase()===String(a.name).replace(/[^a-z0-9]/gi,'').toLowerCase())})),
         confirmed = candidates.find((r) => r.domainMatch === true);
       await c.query(
-        "UPDATE organic_accounts SET candidates=$2,handle=CASE WHEN confirmed_by='manual' AND handle IS NOT NULL THEN handle ELSE COALESCE($3,handle) END,confirmed_by=CASE WHEN confirmed_by='manual' AND handle IS NOT NULL THEN confirmed_by WHEN $3::text IS NOT NULL THEN 'domain' ELSE confirmed_by END,status=$4,error=NULL WHERE id=$1",
+        "UPDATE organic_accounts SET candidates=$2,handle=CASE WHEN confirmed_by='manual' AND handle IS NOT NULL THEN handle ELSE COALESCE($3,handle) END,confirmed_by=CASE WHEN confirmed_by='manual' AND handle IS NOT NULL THEN confirmed_by WHEN $3::text IS NOT NULL THEN 'domain' ELSE confirmed_by END,status=$4,error=NULL WHERE id=$1 AND revision=$5",
         [
           a.id,
           JSON.stringify(candidates.slice(0, 3)),
           confirmed?.handle || null,
           confirmed ? "confirmed" : "needs_review",
+          a.revision,
         ],
       );
       await save("complete");

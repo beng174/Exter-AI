@@ -1,3 +1,4 @@
+import {workerDiagnostic} from "../infrastructure/worker-diagnostics.js";
 import {buildCreativeProfile} from "../../shared/profiling/rules.js";
 import {PROFILE_PROMPT_VERSION,type ProfileInput} from "../../shared/profiling/schema.js";
 import { createHash, randomUUID } from "node:crypto";
@@ -28,6 +29,8 @@ interface StoredAttempt {
   createdAt: string;
   errorCode?: string;
   accounting?: VideoAnalysisAccounting;
+  errorMessage?:string;
+  diagnostic?:{httpStatus:number|null;message:string};
   inferenceSettings?: InferenceSettings;
 }
 export class ImageAnalysisService {
@@ -124,6 +127,8 @@ export class ImageAnalysisService {
       return result;
     } catch (error) {
       attempt.status = "failed";
+      attempt.errorMessage=workerDiagnostic(error).message;
+      attempt.diagnostic={httpStatus:error instanceof VideoProviderError?error.diagnostic?.httpStatus??null:null,message:attempt.errorMessage};
       attempt.errorCode = error instanceof VideoProviderError ? error.code : "unavailable";
       attempt.accounting = error instanceof VideoProviderError ? error.accounting || attempt.accounting : attempt.accounting;
       this.saveAttempt(attempt);

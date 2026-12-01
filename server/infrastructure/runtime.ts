@@ -1,3 +1,4 @@
+import {recoverWorkerProtocol} from './protocol-recovery.js';
 import {workDecisionOnce} from '../decision/jobs.js';
 import {workProfilesOnce} from '../profiling/jobs.js';
 import {workOrganicOnce,scheduleOrganic} from '../organic/jobs.js';
@@ -24,6 +25,7 @@ try {
   if (role === "scheduler") {await schedule(pool);await scheduleTikTok(pool);await scheduleOrganic(pool);await enqueueAllCreativeIndexes(pool);}
   else if (role === "migrate") { /* schema is ready */ }
   else if (role === "worker") {
+    try{console.log(JSON.stringify({event:"worker_protocol_recovery",...await recoverWorkerProtocol(pool)}));}catch(error){console.error(JSON.stringify({event:"worker_protocol_recovery_failed",error:workerDiagnostic(error)}));}
     const shutdown = new AbortController();
     process.once("SIGTERM", () => shutdown.abort());
     process.once("SIGINT", () => shutdown.abort());

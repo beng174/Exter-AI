@@ -15,14 +15,14 @@ depending on the background pipeline for competitor research.
 - [x] Confirm missing empty-workspace recovery and suggestion-only mutation.
 - [x] Confirm Brand research renders the global brand list in its context strip.
 - [x] Document CR-01..07 before implementation.
-- [ ] Fix broker bounds/diagnostics and resume only known acknowledgement failures.
-- [ ] Simplify profile transport schemas; preserve strict local vocabularies/costs.
-- [ ] Add adaptive committed index chunks and supporting metadata indexes.
-- [ ] Retire obsolete demo jobs/routes; show safe real AI rejection diagnostics.
-- [ ] Build resilient sources, top-five ranking and monthly suggestions.
-- [ ] Build manual add/edit/confirm/remove and automatic pipeline handoff.
-- [ ] Add competitor management/status UI and workspace isolation guards.
-- [ ] Hide legacy fixed-demo collection controls for real workspaces.
+- [x] Fix broker bounds/diagnostics and resume only known acknowledgement failures.
+- [x] Simplify profile transport schemas; preserve strict local vocabularies/costs.
+- [x] Add adaptive committed index chunks and supporting metadata indexes.
+- [x] Retire obsolete demo jobs/routes; show safe real AI rejection diagnostics.
+- [x] Build resilient sources, top-five ranking and monthly suggestions.
+- [x] Build manual add/edit/confirm/remove and automatic pipeline handoff.
+- [x] Add competitor management/status UI and workspace isolation guards.
+- [x] Hide legacy fixed-demo collection controls for real workspaces.
 - [ ] Run fixture/unit/infrastructure/browser checks and verify final-head CI.
 - [ ] Open PR against exter-test-drive; record post-deploy recovery/report limits.
 
@@ -42,7 +42,7 @@ Exact-name plus saved-domain proof is required for automatic identity confirmati
 explicit manual identifiers win. Do not pad five competitors with weak candidates.
 
 ## Outcomes and retrospective
-Pending implementation. No production access, provider token or deployment is
+Implementation and targeted fixtures complete; full verification is in progress. No production access, provider token or deployment is
 available in this task. The deployment recovery must enqueue ION8 automatically;
 actual competitors cannot be reported as found until that run is observed.
 

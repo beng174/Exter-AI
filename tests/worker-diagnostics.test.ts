@@ -27,7 +27,8 @@ test("broker diagnostics carry the safe underlying SQL cause and never echo the 
 test("broker acknowledgements are bounded and distinguish busy work from a failed response",async()=>{
  assert.equal(await brokerAcknowledgement(Response.json({worked:true})),true);
  assert.equal(await brokerAcknowledgement(Response.json({worked:false})),false);
- await assert.rejects(brokerAcknowledgement(Response.json({worked:true,extra:"x".repeat(2100)})),/size limit/);
+ assert.equal(await brokerAcknowledgement(Response.json({worked:true,extra:"x".repeat(2100)})),true);
+ await assert.rejects(brokerAcknowledgement(Response.json({worked:true,extra:"x".repeat(256*1024)})),/size limit.*bytes received/);
  await assert.rejects(brokerAcknowledgement(Response.json({})),/invalid/);
  await assert.rejects(brokerAcknowledgement(new Response("private malformed response",{status:502})),error=>{assert(!String(error).includes("private malformed response"));return true;});
  assert(databaseConnectionError(Object.assign(new Error("Database connection lost"),{code:"08006"})));
