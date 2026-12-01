@@ -1,3 +1,6 @@
+import {attachShop,attachShopCallback} from './shop/api.js';
+import {attachDecision,attachDecisionStep} from './decision/api.js';
+import {attachReadTransport,attachReadSettings} from './mcp/read-api.js';
 import {attachProfiles,attachProfileStep} from './profiling/api.js';
 import {attachOrganic,attachOrganicStep} from './organic/api.js';
 import {attachTikTok,attachTikTokStep,ensureWorkspaceTikTok} from "./tiktok/api.js";
@@ -260,9 +263,12 @@ export function createApp(db: DatabaseSync = openDatabase()) {
   const app = express();
   app.use(apiFailureLogging());
   const authenticate = basicAuth();
+  attachReadTransport(app,db,infrastructureDatabase);
+  attachShopCallback(app,db,infrastructureDatabase);
   const broker = new KernelMediaBroker(db, { video: () => app.locals.videoAnalysis, images: () => app.locals.geminiSmoke.images });
   attachKernelArtifactDownload(app, broker);
   attachCreativeIndexStep(app,db,infrastructureDatabase);
+  attachDecisionStep(app,db,infrastructureDatabase);
   attachMediaStep(app,db);
   const profileActions=attachProfileStep(app,db,infrastructureDatabase);
   const organicActions=attachOrganicStep(app,db,infrastructureDatabase);
@@ -298,6 +304,9 @@ export function createApp(db: DatabaseSync = openDatabase()) {
   attachLabelling(app, db, video);
   attachAccuracy(app, db);
   attachProfiles(app,db,infrastructureDatabase);
+  attachDecision(app,db,infrastructureDatabase);
+  attachReadSettings(app,db,infrastructureDatabase);
+  attachShop(app,db,infrastructureDatabase);
   attachGeminiSmoke(app, db, video);
   attachTikTok(app,db,infrastructureDatabase);
   attachOrganic(app,db,infrastructureDatabase,process.env,{...organicActions,forgetProfiles:profileActions.forget});

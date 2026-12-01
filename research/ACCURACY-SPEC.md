@@ -225,3 +225,28 @@ check. Missing comment audits leave the Authenticity fit component unassessed.
 When those observations exist, suspicious jumps or comments still reject.
 This permits a genuinely qualified public creator on the first search, without
 pretending their historical audience was audited. The 85% client gates remain.
+
+## Decision-ready profiles and creator commerce (30 November 2026)
+
+The shared 47-factor contract remains the only profiling schema. Text-first and
+full analysis have separate model/prompt/settings/vocabulary version keys. Intended
+persona, life stage, pain points, emotional driver, awareness stage, story
+structure, setting and narrative themes are judgements, not measured demographics.
+Each field needs at least 200 independent real blind labels and 90% agreement,
+for that exact version and format, before appearing in client projections.
+Corrections, fixtures, repeat media and exposed answers do not release a gate.
+Approval of a category vocabulary is consistency approval, not accuracy validation.
+New vocabulary versions require new field validation. Observed source facts remain
+visible; unassessed fields are excluded and coverage is shown.
+
+Creator commerce has three provenance layers: authorised shop outcomes, all-brand
+marketplace figures, and public estimates. Preserve range bounds, dates, currency,
+metric definition and source. An official marketplace range is not exact shop GMV.
+Public estimated GMV and commerce-informed rankings are Estimated research, not
+ROAS, conversions for a competitor, or validated sales forecasts. They never
+release the existing prediction gates or override strict creator qualification.
+Validate public estimates against subsequently authorised matching shop windows;
+record absolute/relative error and range coverage before client sales claims.
+Creator Sales Signal v2 is versioned separately; existing v1 training snapshots
+and forecast features remain unchanged. Predictive ROAS still needs real outcome
+labels and the existing time-holdout gate. Fixtures are not live verification.

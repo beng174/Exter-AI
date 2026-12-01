@@ -34,7 +34,7 @@ export async function saveProfile(
   // A forgotten post cannot be resurrected by a late paid completion.
   const saved = await pool.query(
     `INSERT INTO creative_profiles(id,workspace_id,entity_kind,entity_id,brand_key,input_hash,media_hash,schema_version,prompt_version,model_version_key,format,data,created_at)
- SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13 WHERE $3<>'organic_post' OR EXISTS(SELECT 1 FROM organic_posts WHERE workspace_id=$2 AND post_id=$4)
+ SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13 WHERE $3<>'organic_post' OR EXISTS(SELECT 1 FROM organic_posts WHERE workspace_id=$2 AND post_id=$4 AND platform=$12::jsonb#>>'{entity,platform}')
  ON CONFLICT(id) DO NOTHING`,
     [
       id,
@@ -92,7 +92,7 @@ export async function readProfile(
 ) {
   const row = (
     await pool.query(
-      "SELECT id,data FROM creative_profiles WHERE workspace_id=$1 AND entity_kind=$2 AND entity_id=$3 AND input_hash=$4 AND schema_version=$5 AND prompt_version=$6 ORDER BY created_at DESC LIMIT 1",
+      "SELECT id,data FROM creative_profiles WHERE workspace_id=$1 AND entity_kind=$2 AND entity_id=$3 AND input_hash=$4 AND schema_version=$5 AND prompt_version=$6 AND brand_key=$7 AND data#>>'{entity,platform}'=$8 ORDER BY CASE WHEN data->>'tier'='text' THEN 1 ELSE 0 END, created_at DESC LIMIT 1",
       [
         input.entity.workspaceId,
         input.entity.kind,
@@ -100,6 +100,7 @@ export async function readProfile(
         input.inputHash,
         PROFILE_VERSION,
         PROFILE_PROMPT_VERSION,
+        input.entity.brandKey,input.entity.platform,
       ],
     )
   ).rows[0];

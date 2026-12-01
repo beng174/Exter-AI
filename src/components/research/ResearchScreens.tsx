@@ -103,10 +103,10 @@ export function PatternsScreen({data,selection,dimension,onDimension}:ScreenProp
         {key:"value",label:dimension==="claim"?"Claim type":plainEnum(dimension),value:row=>dimensionLabel(dimension,row.value)},
         {key:"mix",label:"Category and you",value:row=>row.yourShare??row.competitorShare,render:row=><ComparisonBars yours={row.yourShare} competitors={row.competitorShare} onYours={()=>navigateHref(evidenceUrl(data.library.brand.id,{...row.selection,show:"yours"}))} onCompetitors={()=>navigateHref(evidenceUrl(data.library.brand.id,{...row.selection,show:"competitors"}))}/>},
         {key:"gap",label:"Usage gap (points)",value:row=>row.gap,render:row=><EvidenceNumber value={row.gap} data={data} basis="Modelled" selection={row.selection}/>},
-        {key:"win",label:"Category win rate",value:()=>null,unavailable:()=>({reason:"Working Score is not built."})},
+        {key:"win",label:"Category win rate",value:row=>row.outcome.winRate,render:row=><EvidenceNumber value={row.outcome.winRate} data={data} basis="Estimated" selection={row.selection}/>,unavailable:()=>({reason:"At least 10 scored ads are needed in this comparison."})},
         {key:"demand",label:"Customer demand",value:()=>null,unavailable:()=>({reason:"Review grouping is not available yet."})},
         {key:"roas",label:"Your ROAS",value:()=>null,unavailable:()=>({reason:"Your comparisons by creative label are not available yet."})},
-        {key:"action",label:"Action",value:()=>null,unavailable:()=>({reason:"Recommendations appear once creative results and customer needs can be compared."})}
+        {key:"action",label:"Action",value:row=>row.outcome.action,render:row=><span title={row.outcome.reason}><StatusChip status={row.outcome.action}/></span>}
       ]}/>
     </SectionCard>
     <SectionCard title="What each action means" >

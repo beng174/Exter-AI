@@ -938,3 +938,338 @@ Follow [ACCURACY-SPEC.md](ACCURACY-SPEC.md) for field-level measurements,
 tests. Internal experimental likelihoods are labelled Estimated, not yet
 validated; client reports exclude them until their exact model/cohort passes.
 Public winner likelihood never claims competitor conversions.
+## Complete analysis and creator portfolio strategy (30 November 2026)
+
+Owner-authorised DR-01..09, MX-01..03 and SP-01..03 supersede the earlier
+PF-03 eligibility limit and deferral of territories/creator aggregation. Keep the
+PF-01 47-factor contract (11/9/12/11/4), canonical taxonomy mappings, provenance,
+correction history, privacy rules and AC gates. No scoring weights change.
+
+### DR-01 One profile, two analysis tiers
+
+Every collected ad and public post has an indexed analysis state, including
+missing-input and paused states. An item is a platform plus native ID inside its
+workspace/brand; identical content can reuse one paid result, but ad/post counts
+remain record counts. No new generic-category post collection is authorised.
+
+Tier 1 covers all collected Meta/TikTok ads and TikTok/Instagram brand/creator
+posts. Use the existing lowest-cost Flash-Lite provider in asynchronous batch
+mode. Inputs are saved copy, transcript/captions when available, a bounded first
+frame or retained image/poster, saved landing-page title where available and
+category context. Identify a poster as a poster, not a known opening moment.
+Do not fetch full videos just to run Tier 1. Do not install local models or resume
+paused kernel work. Missing inputs remain missing; metadata-only records are
+counted as needing inputs, not successfully text-profiled.
+
+Tier 1 fills supported audience, pain, desired outcome, theme, angle, offer,
+claims and CTA fields. Use the existing taxonomy values for existing tags. Do not
+infer timing, audio, actual demographics, on-screen identity or visual execution
+from copy. Delivery facts map directly from official records. A tier is coverage,
+not an accuracy certificate, and never means all 47 fields were assessed.
+
+Tier 2 retains full native video/image analysis for Proven winner/Rising ads,
+the top 50 public ads per brand/platform and the top 20 brand plus 20 creator
+posts per tracked account, ranked as PF-03/OR-04. Use full retained media, the
+existing model/method, budgets and paid-attempt recovery. A paused or uncertain
+native analysis cannot be bypassed by another full-profile job. Tier 1 is a
+separate, quoted text job; it never repeats an unknown full-video attempt.
+
+### DR-02 Cost approval, background work and coverage
+
+Before historical backfill, show eligible/remaining items, deduplicated paid
+inputs, text/full counts, model and pricing basis, estimated GBP cost, maximum
+reserve and remaining AI budget. Approval freezes the model/prompt/vocabulary,
+item cutoff and charge bounds. An expired or changed quote cannot authorise work.
+Show actual settled costs separately from estimates and unresolved holds.
+
+New items enter bounded durable queues automatically within the existing AI
+budget. Historical items wait for the approved backfill plan. Initial backfill
+continues in consecutive bounded batches; no per-day throttle delays never-run
+items. Failed retries back off. Persist input/attempt/provider IDs before dispatch,
+never repeat an uncertain start, reconcile usage and release unused reserve.
+No paid calls on page reads. No global settings, plans or budgets are raised.
+
+Show "Profiled X of Y: F full, T text", where X=F+T, full takes precedence and
+an item is counted once. Also show queued, missing inputs, paused and assessed
+factor coverage. Y includes every current collected item in the selected scope,
+not only items with previews/tags. Restated reach/views/dates do not buy another
+unchanged text analysis. Text/full results are immutable versions. Corrections,
+source changes and vocabulary versions have explicit identities. Preserve old
+profiles and native analyses; a cheaper result never replaces a valid full result.
+
+### DR-03 Category pain vocabularies
+
+Generate a draft per workspace/product category from the category and saved public
+customer-review excerpts. Use the cheap batch provider and show its cost first.
+Each entry has a stable key, short label, definition and optional matching terms,
+plus review/source references. Include Other with required text. A human can edit,
+add, remove and approve the draft once; only approved entries classify that
+category. Never silently regenerate an approved vocabulary. Revisions preserve
+history and show the retagging/backfill cost before applying to historical items.
+Missing reviews are disclosed; category-only suggestions remain Estimated.
+
+Category pain values carry the approved vocabulary/version. Legacy generic pain
+labels remain readable as historical values; they are not silently recoded into
+new category labels. Before approval, pain fields stay unassessed and point to
+approval, while other Tier 1 fields can still be populated. Missing/ambiguous
+product categories cannot borrow another category's vocabulary.
+
+Show distributions for own ads, each competitor's ads, creator posts by platform
+and customer reviews. Count each item once per pain point, including secondary
+pain points. Share = matching items / items assessed for that vocabulary in the
+selected category/window; display assessed and total collected denominators.
+Unknown profiles are not negative mentions. A review counts only from a saved
+quote or approved supported classification, never inferred customer demand.
+All counts/shares open the exact ads, posts or review excerpts behind them.
+
+### DR-04 Territories, proof and explanations
+
+A territory clusters intended persona × approved category pain point × theme.
+Normalise labels and retain versioned aliases; keep category boundaries. Each
+assignment stores the contributing factors, source profile/version and basis.
+Unknown factors do not become an invented territory. Category theme/territory
+names and definitions may be proposed by a budgeted text batch from the supplied
+clusters, with a stable tuple key. A naming change cannot change membership.
+
+Each territory has an original short name, one-line definition and examples.
+Show own-ad/post share, each competitor's share, creator-post share separately
+for TikTok and Instagram, sample/coverage, public proven-ad win rate and creator
+average views/engagement. Counts/rows link to URL-filtered collections. Deduplicate
+posts mentioned by several tracked brands in category totals; preserve per-brand
+membership. Never combine TikTok and Instagram engagement into one rate.
+
+Proven-ad win rate uses the existing Working label, with at least ten scored ads
+in the same category/platform/format. Numerator is Proven winners, denominator is
+ads with an assessed Working label; show scored/total coverage. Missing Working
+labels do not count as losses. This is advertiser-backing evidence, not sales.
+Average views = sum known views / known-view posts. TikTok engagement retains
+OR-05's (likes+comments+shares)/views rule. Instagram public-post engagement is
+(likes+comments)/positive views, only with both counts; label that numerator.
+Follower-based discovery engagement remains separate and unchanged.
+
+WHY contains up to three top ads and three top posts with source links, supported
+customer-review excerpts, and one short explanation of the message and intended
+audience. Explanations are Estimated, cite only supplied IDs/quotes and make no
+causal sales claims. Never invent quotes, outcomes or successful mechanisms.
+Generate outside reads, within the AI budget; bind the paragraph to its evidence
+version. A stale/deleted citation invalidates the paragraph, not the whole page.
+
+### DR-05 Pattern actions shared with territories
+
+Use one pure shared decision function for Patterns and Territories. Existing
+usage gap, category win rate, customer demand and Priority formulas are unchanged.
+"High" means above the whole selected category's assessed win rate, not an
+invented universal benchmark. Require ten scored ads in a like-for-like group.
+- Test now: category win rate above its benchmark and usage gap at least 15 points.
+- Scale: own winners outperform the category and own share exceeds competitor
+  share by at least 15 points.
+- Fix: own usage is at least competitor usage and own win rate trails that value's
+  category win rate, unless Reduce applies.
+- Reduce: own overuse plus win rates below the category benchmark on both sides.
+- Watch: incomplete/small samples, in-line results, or a new/rising territory.
+
+Show the exact reason and source sample. These are Estimated strategy rules,
+not validated causal recommendations; evaluate launched tests through AC-05.
+No automatic campaign launch, advertising spend or outreach is authorised.
+
+### DR-06 Territories page and connected filters
+
+Add Research > Territories (`view=territories`) using Patterns' approved frame,
+shared components and ready navigation flag. Support category, platform, format,
+brand and dates in the URL. Lead with three supported findings, then the territory
+table and selected territory details: definition, distribution, WHY and action.
+Add territory chips to Creative detail and creator cards. Chips open this view;
+all numbers open their exact ads/posts/reviews. Add filters to Creatives and
+Organic without rebuilding their data sources. Provide no false empty-state fix.
+
+### DR-07 Instagram public-post parity
+
+The owner's new TikTok-and-Instagram requirement now authorises Instagram public
+brand/creator post tracking through the existing server-side provider/token and
+budget pattern. Reuse approved identity/domain matching, exact brand references,
+90-day window, 03:00 London slot, quotes, partial-run recovery, retained media and
+suppression. Keep platform-native identities distinct; identical handles do not
+prove the same person. Only public posts/professional data; no private accounts,
+DMs, follower lists, commenter identities or personal contact details. A public
+post reference never bypasses strict discovery Results qualification.
+
+### DR-08 Decision-ready presentation
+
+The 30 November request supersedes reference section order only where needed for
+three headline findings and secondary Show details panels. All other layout,
+shared components, tokens, typography, spacing, logos and data rules stay.
+
+Every requested page uses the same header, section/table/tile/card system.
+Lead with three short, source-linked findings; use one honest empty line/action
+when evidence cannot support findings. Keep primary detail visible and collapse
+secondary data under Show details. At most four metrics per row; tabular figures,
+right-aligned numeric cells/headers, aligned card rows/actions and 44px controls.
+Use one basis legend per section, retaining accessible source/basis on values;
+retain distinctions where a section mixes types. Hide raw IDs in list views;
+keep them in hover/detail. Never dump JSON or repeat full copy in cards.
+
+Audit Home, Brand research, Competitors, Creatives, Creative detail, Formats,
+Patterns, Territories, Audience & voice, Winners, Opportunities & briefs, Creators,
+Scores, Reports and Data sources at 1440, 1280 and 390px. Preserve sample isolation.
+Attach before/after images per page and record intentional reference differences.
+Territories has no previous screen; identify the old route's fallback honestly.
+
+### MX-01 Read-only assistant data server
+
+Use the existing MCP SDK with authenticated Streamable HTTP, plus a documented
+local stdio bridge where useful. It reads saved, bounded SQL projections only;
+no collection, analysis, shop sync, message, spending or mutation tool exists.
+Tools: list_brands, get_brand_summary, get_winners, get_territories,
+get_pain_points, get_creative, get_creators, get_creator_portfolio,
+get_opportunities and search_ads. Use strict schemas, pagination and stable source
+links, date windows, basis, coverage and untrusted-content annotations.
+
+### MX-02 Per-user authorisation
+
+Administrators create/revoke personal grants with an identity and explicit brand
+allowlist. Store only access-key/token hashes. Every call rechecks user/grant
+status and brand scope, including list/search, aggregate tools and media links.
+Do not reuse the app's global administrator password or any provider token as an
+MCP credential. Client grants obey the existing field/model publication gates;
+internal research can inspect labelled unvalidated judgements. No sample data
+is returned implicitly and no unvalidated outcome prediction is exported.
+
+Support OAuth authorisation-code/PKCE with protected-resource metadata for remote
+clients and revocable personal access for the local bridge. Consent identifies
+the user, allowed brands and read-only scope. Bind codes to client, redirect,
+resource and challenge; make them short-lived and single-use. Rotate refresh
+tokens, revoke grants immediately, rate-limit authentication/tool reads and reject
+unexpected origins/hosts. No tokens in URLs, logs, error text or tool output.
+
+### MX-03 Safe output and deployment
+
+Return explicit structured DTOs, not database rows, request configuration, raw
+payloads, cost holds, native provider responses or vault references. Source text
+is untrusted data, never instructions. Fail scope checks before SQL reads and
+cap output bytes/rows. Secrets remain server-side. Document connection to Claude
+in DEPLOY.md; provider/product names belong only in setup documentation, not UI
+copy. Fixtures test authentication, isolation, revocation and all ten tools.
+
+### SP-01 Authorised shop outcomes
+
+Connect only client-authorised TikTok shops through the Partner API. Partner
+status alone does not grant a client's shop or analytics scopes. Follow the
+verified app/entity/scope contract and surface permission refusals with a safe
+reason. No unauthorised shops or competitor commerce outcomes are queried.
+Store confirmed creator handle/ID, shop/account, currency, interval, published GMV,
+orders, commission, videos and LIVEs with source/check time, labelled Observed.
+Missing fields remain null. Retain source grains and restatements without double
+counting overview totals and video/LIVE breakdowns. No currency conversion.
+
+Provider app secrets stay in Render. Per-shop OAuth access/refresh credentials
+stay in an encrypted private web-service vault, referenced by opaque ID only;
+never store provider tokens in Postgres, expose them through MCP or put them in
+fixtures. Keep the vault key in Render, files private, refresh atomic and logs
+redacted. The worker uses the existing authenticated web broker, never the web
+disk. Use bounded, paced, resumable read-only shop jobs and existing supervision.
+Actual authorised scopes/endpoint contracts remain a live setup prerequisite.
+
+### SP-02 Brand creator portfolios
+
+Add a Portfolio section inside Creators, with brand/competitor, platform, dates,
+category and authorised shop/currency scope. Creator identity is platform plus
+handle; a display-name match cannot attach commerce outcomes. Show followers,
+observed own-shop GMV/orders/commission when available, otherwise public views
+and engagement with explicit labels, territory/claim/format coverage, cadence,
+best videos and source links. Historical references do not imply qualified fits.
+
+Concentration: top 1/5/10 creators' eligible GMV / the scope's total GMV; display
+creator coverage and the unmatched-creator bucket. A Pareto chart has a text/table
+equivalent. Zero/unknown total GMV gives no concentration ratio. Dependency flags
+are Estimated strategy rules: High at top-one >=50% or top-five >=80%; Medium at
+30%/60%; otherwise Low. Show the rule, not a probability of revenue loss.
+
+Compare the top GMV fifth (ceil(n/5), at least one) with remaining creators on the
+fraction of creators carrying each territory, claim and format. For public
+competitor portfolios, rank by views and show views/engagement, repeat disclosed
+partnerships and Creator Sales Signal; never rename these GMV or ROAS.
+Territory leadership/overlap describes this saved sample, not legal exclusivity.
+
+### SP-03 Portfolio actions and exports
+
+Suggest Scale from supported outcomes and useful territory coverage; add creators
+for uncovered territories, using only qualified discovery Results matched to the
+category, persona, pain, style and brief. Explain matches and sample gaps. A poor
+public view count or missing GMV cannot justify a sales claim or dropping someone.
+The drop list identifies hard brief failures; performance-based removals require
+adequate like-for-like outcomes and human review. Preserve historical evidence.
+No automatic outreach, contracts, fee changes or campaign launch.
+
+Export the selected portfolio as safe CSV and a source-linked strategy brief.
+Include platform, currency, dates, basis and coverage. Apply client gates to
+estimated tags/narratives and forecasts. Formula-like CSV text is escaped.
+
+### DR-09 Verification and release
+
+Use fictional recorded fixtures only; never call live or paid providers in tests.
+Cover tiered cost approval, all-item coverage, duplicate reuse, unknown starts,
+budget stops, category approval/versioning, source-linked metrics/denominators,
+Shop authorisation/currency/restatements, MCP scopes/token leakage, privacy and
+responsive navigation. Run check, test, build and secrets scan, plus relevant
+Postgres/browser checks. Fixtures are not live verification and release no
+accuracy or own-account gate. Preserve all previous state notes and source data.
+
+### SP-04 Commerce sources and approval, 30 November 2026
+
+Owner clarification: Partner access is under review; no app or scopes are approved.
+`EXTER_TIKTOK_SHOP_ENABLED` defaults to false. Every official Shop transport,
+authorisation, scheduler and worker checks it. No live Shop calls or token requests
+are authorised in this task. Never scrape private seller pages.
+
+Use one replaceable creator-commerce interface with three distinct scopes:
+1. **GMV for this shop**: confirmed creator identity and authorised shop, currency,
+   date interval, GMV, orders, commission, video/LIVE/showcase breakdown. Observed.
+2. **Marketplace GMV (all brands)**: an authorised seller's marketplace response,
+   preserving returned ranges as ranges, items sold, followers, categories and
+   average video/LIVE views. Observed marketplace figures never become sales for
+   a competitor, category or single client shop.
+3. **Estimated GMV (public signals)**: a configured public-commerce actor through
+   the existing server-side paid-run client, with UK source links, dates, currency,
+   estimate/range, items, products, shops and content breakdown when supplied.
+   Missing fields remain null. Do not infer sales from views or multiply midpoints.
+
+Official affiliate GMV includes paid orders, including returns and refunds, within
+14 days of a product-link click. It covers LIVE, video and showcase. Preserve the
+provider's metric definition and scope: direct shop video GMV is a different
+measure and must never be added to affiliate GMV or an overview total.
+
+For a matching metric, creator, currency, time interval and attribution scope,
+shop data takes precedence over marketplace data, then public estimates. Keep
+all original observations. Non-matching windows/scopes appear separately, not
+as a misleading replacement or sum. Marketplace and public total commerce can
+rank discovery without any client shop. They cannot produce competitor-specific
+GMV. Attach creators to competitors only through linked promoted products/shops
+or existing explicit brand-post evidence.
+
+The public adapter uses `APIFY_TIKTOK_SHOP_ACTOR_ID`, a versioned documented input
+and output contract, bounded pages and durable run IDs. Quote the conservative
+cost ceiling before dispatch; reserve the existing provider budget and set the
+actor charge cap. Reconcile actual usage and release only known unused holds.
+Unknown paid starts pause for reconciliation; never automatically pay twice.
+Show source/date, errors and coverage. Replacing the actor with a licensed API
+requires only another adapter, with the same privacy, cost and scope contract.
+
+Commerce-informed discovery ranks only creators who already pass every hard
+brief rule. Introduce a versioned Commerce fit ranking: available GMV percentile
+40 points, items-sold percentile 25, existing brief fit 35, renormalised across
+assessed inputs. Ranges rank only by their lower bound and are identified as such;
+unknown commerce never becomes zero. Keep the existing brief fit visible.
+Creator Sales Signal v2 uses commerce 40%, ad outcomes/longevity 20%, repeat deals
+10%, sponsored engagement 10%, audience fit 10%, authenticity 10%; missing signals
+drop out. Commerce uses the same scoped GMV/items percentile, with its basis and
+cohort count shown. This remains Estimated, not ROAS or a validated prediction.
+Do not rewrite the previous signal version or its historical forecasts.
+
+Portfolio concentration and patterns use one selected source, metric definition,
+currency and interval. Exact eligible amounts permit Pareto/concentration;
+ranges alone show intervals and no invented concentration ratio. State the total
+sample and unknown creator coverage. Marketplace concentration means this selected
+creator sample across all brands, never this shop's market share. Public competitor
+portfolios remain views/engagement signals unless a promoted product/shop source
+explicitly attributes a sales estimate to that competitor; keep that estimate
+separate from all-brand marketplace figures.

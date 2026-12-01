@@ -1,3 +1,4 @@
+import {patternAction,share} from './decision/metrics.js';
 import {sqlSnapshots,sqlMix} from "./creative-read-model.js";
 import {mediaFormat} from "./public-comparisons.js";
 import type { BrowserCreative, CreativeBrowserResponse } from "./creative-browser.js";
@@ -105,12 +106,17 @@ export function competitorAverage(brands:BrandSnapshot[],key:"active"|"launched"
   const competitors=brands.filter(brand=>!brand.workspaceBrand),known=competitors.filter(brand=>brand[key].value!==null);
   return {value:known.length?known.reduce((sum,brand)=>sum+brand[key].value!,0)/known.length:null,known:known.length,excluded:competitors.length-known.length,selection:{show:"competitors",kind:key==="active"||key==="shareActive"?"active":key==="medianDays"?"running":key==="launched"?"launches":"stopped"}};
 }
+export function patternOutcome(input:BrowserCreative[]|CreativeBrowserResponse,dimension:ResearchDimension,value:string,selection:EvidenceSelection,ownShare:number|null,competitorShare:number|null){
+ const stats=(bucket:string)=>{if(!Array.isArray(input)&&input.sql){const m=input.sql,r=m.dimensions?.find(r=>r.format===(m.scopeFormat||'all')&&r.brandId===bucket&&r.kind===(selection.kind||'all')&&r.dimension===dimension&&r.value===value);return {scored:r?.scored||0,winners:r?.winners||0,benchmarkScored:r?.benchmarkScored||0,benchmarkWinners:r?.benchmarkWinners||0};}const rows=Array.isArray(input)?input:input.creatives,all=selectResearchAds(rows,{...selection,show:bucket==='competitors'?'competitors':bucket==='*'?'all':'yours'}),known=all.filter(r=>typeof r.workingScore==='object'&&r.workingScore?.label),matching=known.filter(r=>dimensionValues(r,dimension).includes(value));return {scored:matching.length,winners:matching.filter(r=>typeof r.workingScore==='object'&&r.workingScore?.label==='Proven winner').length,benchmarkScored:known.length,benchmarkWinners:known.filter(r=>typeof r.workingScore==='object'&&r.workingScore?.label==='Proven winner').length};};
+ const own=stats(Array.isArray(input)?'own':input.brand.id),other=stats('competitors'),all=stats('*'),rate=(n:{scored:number;winners:number})=>n.scored>=10?share(n.winners,n.scored):null;
+ return {...patternAction({ownShare,competitorShare,ownWin:rate(own),competitorWin:rate(other),benchmark:all.benchmarkScored>=10?share(all.benchmarkWinners,all.benchmarkScored):null,scored:all.scored}),winRate:rate(all),sample:all.scored};
+}
 export function comparisonGroups(rows:BrowserCreative[]|CreativeBrowserResponse,dimension:ResearchDimension,selection:EvidenceSelection={}) {
   const yours=mixGroups(rows,dimension,{...selection,show:"yours"}),competitors=mixGroups(rows,dimension,{...selection,show:"competitors"});
   return [...new Set([...yours.groups,...competitors.groups].map(item=>item.value))].map(value=>{
     const own=yours.groups.find(item=>item.value===value),market=competitors.groups.find(item=>item.value===value);
     const ownShare=yours.classified?(own?.share??0):null,marketShare=competitors.classified?(market?.share??0):null;
-    return {value,yours:own?.count??(yours.classified?0:null),competitors:market?.count??(competitors.classified?0:null),yourShare:ownShare,competitorShare:marketShare,gap:ownShare===null||marketShare===null?null:marketShare-ownShare,medianDays:!Array.isArray(rows)&&rows.sql?mixGroups(rows,dimension,selection).groups.find(g=>g.value===value)?.medianDays??null:median(selectResearchAds(Array.isArray(rows)?rows:rows.creatives,{...selection,dimension,value}).map(row=>row.daysRunning)),selection:{...selection,dimension,value}};
+    return {outcome:patternOutcome(rows,dimension,value,selection,ownShare,marketShare),value,yours:own?.count??(yours.classified?0:null),competitors:market?.count??(competitors.classified?0:null),yourShare:ownShare,competitorShare:marketShare,gap:ownShare===null||marketShare===null?null:marketShare-ownShare,medianDays:!Array.isArray(rows)&&rows.sql?mixGroups(rows,dimension,selection).groups.find(g=>g.value===value)?.medianDays??null:median(selectResearchAds(Array.isArray(rows)?rows:rows.creatives,{...selection,dimension,value}).map(row=>row.daysRunning)),selection:{...selection,dimension,value}};
   });
 }
 export function launchShareTrend(rows:BrowserCreative[]|CreativeBrowserResponse,dimension:ResearchDimension,value:string,window:ResearchWindow,selection:EvidenceSelection={}) {

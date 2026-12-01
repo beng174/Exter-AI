@@ -147,7 +147,7 @@ export function attachProfiles(
   };
   for (const client of [false, true])
     route("get", client ? "/client" : "", async (p, w, b) => {
-      const source = await profileSource(p, db, w, entity(b), b.id, env);
+      const source = await profileSource(p, db, w, entity(b), b.id, env,undefined,typeof b.platform==="string"?b.platform:undefined);
       if (!source)
         return {
           profile: null,
@@ -157,8 +157,8 @@ export function attachProfiles(
       const saved = await readProfile(p, source.input, client),
         job = (
           await p.query(
-            "SELECT status,error FROM creative_profile_jobs WHERE workspace_id=$1 AND entity_kind=$2 AND entity_id=$3 AND schema_version=$4",
-            [w, b.kind, source.input.entity.id, PROFILE_VERSION],
+            "SELECT status,error FROM creative_profile_jobs WHERE workspace_id=$1 AND entity_kind=$2 AND entity_id=$3 AND schema_version=$4 AND platform=$5",
+            [w, b.kind, source.input.entity.id, PROFILE_VERSION,source.input.entity.platform],
           )
         ).rows[0];
       if (saved && !client)
@@ -190,7 +190,7 @@ export function attachProfiles(
       w,
       row.data.entity.kind,
       row.data.entity.id,
-      env,
+      env,undefined,row.data.entity.platform,
     );
     if (!s || s.input.inputHash !== row.data.inputHash)
       throw new Error("The creative changed. Reopen its current profile.");
@@ -233,7 +233,7 @@ export function attachProfiles(
       w,
       session.entity.kind as "ad" | "organic_post",
       session.entity.id,
-      env,
+      env,undefined,session.entity.platform,
     );
     if (!s || s.input.inputHash !== session.inputHash)
       return { session: null, reason: "The source is no longer available." };

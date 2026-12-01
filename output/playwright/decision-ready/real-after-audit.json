@@ -1,0 +1,277 @@
+{
+  "viewports": [
+    {
+      "screen": "Home",
+      "width": 1440,
+      "overflow": false,
+      "title": "This week"
+    },
+    {
+      "screen": "BrandResearch",
+      "width": 1440,
+      "overflow": false,
+      "title": "Brand research"
+    },
+    {
+      "screen": "Competitors",
+      "width": 1440,
+      "overflow": false,
+      "title": "Competitors"
+    },
+    {
+      "screen": "Creatives",
+      "width": 1440,
+      "overflow": false,
+      "title": "Creatives"
+    },
+    {
+      "screen": "CreativeDetail",
+      "width": 1440,
+      "overflow": false,
+      "title": "A quiet evening."
+    },
+    {
+      "screen": "Formats",
+      "width": 1440,
+      "overflow": false,
+      "title": "Formats"
+    },
+    {
+      "screen": "Patterns",
+      "width": 1440,
+      "overflow": false,
+      "title": "Patterns"
+    },
+    {
+      "screen": "Territories",
+      "width": 1440,
+      "overflow": false,
+      "title": "Territories"
+    },
+    {
+      "screen": "Audience",
+      "width": 1440,
+      "overflow": false,
+      "title": "Audience and voice"
+    },
+    {
+      "screen": "Winners",
+      "width": 1440,
+      "overflow": false,
+      "title": "Winners"
+    },
+    {
+      "screen": "Briefs",
+      "width": 1440,
+      "overflow": false,
+      "title": "Opportunities and briefs"
+    },
+    {
+      "screen": "Creators",
+      "width": 1440,
+      "overflow": false,
+      "title": "Creators"
+    },
+    {
+      "screen": "Scores",
+      "width": 1440,
+      "overflow": false,
+      "title": "Scores"
+    },
+    {
+      "screen": "Reports",
+      "width": 1440,
+      "overflow": false,
+      "title": "Reports"
+    },
+    {
+      "screen": "DataSources",
+      "width": 1440,
+      "overflow": false,
+      "title": "Data sources"
+    },
+    {
+      "screen": "Home",
+      "width": 1280,
+      "overflow": false,
+      "title": "This week"
+    },
+    {
+      "screen": "BrandResearch",
+      "width": 1280,
+      "overflow": false,
+      "title": "Brand research"
+    },
+    {
+      "screen": "Competitors",
+      "width": 1280,
+      "overflow": false,
+      "title": "Competitors"
+    },
+    {
+      "screen": "Creatives",
+      "width": 1280,
+      "overflow": false,
+      "title": "Creatives"
+    },
+    {
+      "screen": "CreativeDetail",
+      "width": 1280,
+      "overflow": false,
+      "title": "A quiet evening."
+    },
+    {
+      "screen": "Formats",
+      "width": 1280,
+      "overflow": false,
+      "title": "Formats"
+    },
+    {
+      "screen": "Patterns",
+      "width": 1280,
+      "overflow": false,
+      "title": "Patterns"
+    },
+    {
+      "screen": "Territories",
+      "width": 1280,
+      "overflow": false,
+      "title": "Territories"
+    },
+    {
+      "screen": "Audience",
+      "width": 1280,
+      "overflow": false,
+      "title": "Audience and voice"
+    },
+    {
+      "screen": "Winners",
+      "width": 1280,
+      "overflow": false,
+      "title": "Winners"
+    },
+    {
+      "screen": "Briefs",
+      "width": 1280,
+      "overflow": false,
+      "title": "Opportunities and briefs"
+    },
+    {
+      "screen": "Creators",
+      "width": 1280,
+      "overflow": false,
+      "title": "Creators"
+    },
+    {
+      "screen": "Scores",
+      "width": 1280,
+      "overflow": false,
+      "title": "Scores"
+    },
+    {
+      "screen": "Reports",
+      "width": 1280,
+      "overflow": false,
+      "title": "Reports"
+    },
+    {
+      "screen": "DataSources",
+      "width": 1280,
+      "overflow": false,
+      "title": "Data sources"
+    },
+    {
+      "screen": "Home",
+      "width": 390,
+      "overflow": false,
+      "title": "This week"
+    },
+    {
+      "screen": "BrandResearch",
+      "width": 390,
+      "overflow": false,
+      "title": "Brand research"
+    },
+    {
+      "screen": "Competitors",
+      "width": 390,
+      "overflow": false,
+      "title": "Competitors"
+    },
+    {
+      "screen": "Creatives",
+      "width": 390,
+      "overflow": false,
+      "title": "Creatives"
+    },
+    {
+      "screen": "CreativeDetail",
+      "width": 390,
+      "overflow": false,
+      "title": "A quiet evening."
+    },
+    {
+      "screen": "Formats",
+      "width": 390,
+      "overflow": false,
+      "title": "Formats"
+    },
+    {
+      "screen": "Patterns",
+      "width": 390,
+      "overflow": false,
+      "title": "Patterns"
+    },
+    {
+      "screen": "Territories",
+      "width": 390,
+      "overflow": false,
+      "title": "Territories"
+    },
+    {
+      "screen": "Audience",
+      "width": 390,
+      "overflow": false,
+      "title": "Audience and voice"
+    },
+    {
+      "screen": "Winners",
+      "width": 390,
+      "overflow": false,
+      "title": "Winners"
+    },
+    {
+      "screen": "Briefs",
+      "width": 390,
+      "overflow": false,
+      "title": "Opportunities and briefs"
+    },
+    {
+      "screen": "Creators",
+      "width": 390,
+      "overflow": false,
+      "title": "Creators"
+    },
+    {
+      "screen": "Scores",
+      "width": 390,
+      "overflow": false,
+      "title": "Scores"
+    },
+    {
+      "screen": "Reports",
+      "width": 390,
+      "overflow": false,
+      "title": "Reports"
+    },
+    {
+      "screen": "DataSources",
+      "width": 390,
+      "overflow": false,
+      "title": "Data sources"
+    }
+  ],
+  "pageErrors": [],
+  "externalCalls": [],
+  "note": "Fictional 20,000-ad real API-shape replay. No provider calls."
+}

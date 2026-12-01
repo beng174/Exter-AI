@@ -1911,3 +1911,152 @@ Creator aggregation, matching and narratives are a subsequent feature.
 No live analysis or provider verification was performed for this change. After
 deploy, check the job status and existing AI cost ledger before reviewing a real
 profile. The own-account Phase 0/Phase 1 live gates remain open.
+
+## Decision-ready analysis, portfolios and read-only access
+
+Deploy the additive schema with `npm run db:migrate`, then deploy web, worker and
+scheduler from the same commit. Keep the existing broker token/origin on all
+three; the new decision job uses that broker because the worker cannot read the
+web service's media disk. Index builds remain background, committed chunks. No
+request refreshes the creative index. Old source rows/media/paid runs are retained.
+
+Data sources > Creative analysis shows preparation and profile coverage. Wait for
+input preparation, approve each category pain vocabulary, review the historical
+text backfill quote, then approve it. New items queue automatically within the
+existing AI budget. Full analysis keeps its existing native cost/dispatch guards;
+Proven winner/Rising, top 50 per brand/platform and top organic posts are eligible.
+The text estimate assumes four characters per input token, 768 first-frame tokens and 2,048 output tokens per item, at the existing batch rates. It is an estimate, not billing evidence. Text and full-analysis reserve ceilings are shown separately. The full reserve allows two native requests per item and their configured retries; it is a conservative hold estimate, not a promise of total spend. Historical full work also requires the frozen input approval.
+Unknown paid starts keep their hold; use the original batch identifier to resume,
+never start another paid request to replace an uncertain one. Low budgets pause
+work. Per-field client validation gates stay closed until real blind reviews pass.
+
+Instagram organic accounts reuse the public-post pipeline, exact brand-reference
+checks and domain-confirmed identity. Configure the existing server-side public
+actor and cost reserve. Approve its plan before collection. Public profiles/posts
+only, no personal contact details. Monthly/deletion/suppression rules also apply
+to profiles, territory associations and commerce observations.
+
+### Public creator-commerce adapter
+
+No client shop is needed for **Estimated GMV (public signals)**. On exter-ai and
+exter-worker configure `APIFY_TIKTOK_SHOP_ACTOR_ID` to a vetted UK public-data actor,
+using the existing `APIFY_TOKEN`, `APIFY_REQUEST_RESERVE_GBP` and GBP conversion.
+No actor is enabled or paid call made by this change. Confirm its UK coverage,
+licence, pricing and output contract before enabling it. Never scrape private
+seller pages. Data sources and Creators show the quote before a paid lookup.
+The existing paid-run client stores the run/dataset ID, caps the charge, retains
+partial results and settles actual usage. Unknown starts cannot replay.
+
+The adapter sends `contractVersion: exter-creator-commerce-v1`, `country: GB`,
+`creatorHandles`, `categoryKeywords`, `dateFrom`, `dateTo`, `includeProducts`,
+`includeShops`, `maxResults: 500`. Use a configured adapter actor that implements
+that contract; arbitrary actors have different inputs and must be mapped first.
+Dataset rows follow `shared/decision/commerce.ts`: platform/handle/country,
+sourceType/sourceUrl/checkedAt, inclusive from/to, currency/metric/definition,
+GMV and items `{value,min,max}` (exact OR range), orders/commission, video/LIVE/
+showcase split, products and shops with stable public links. No temporary URL,
+secret, personal email/address/phone, or guessed missing number is accepted.
+Unattributed all-brand sales cannot be attached to a competitor. Another licensed
+provider implements `CreatorCommerceSource` in `server/commerce/adapter.ts`; the
+screens, source precedence, budgets and validation contract stay unchanged.
+
+### TikTok Shop: not approved, default off
+
+As confirmed by the owner on 30 November 2026, Partner access is still under
+review, no app exists and no scopes are approved. Leave
+`EXTER_TIKTOK_SHOP_ENABLED=false` on exter-ai, exter-worker and exter-scheduler.
+Every official request and sync checks it, even if credentials are present.
+No live smoke test or token entry is authorised by this PR.
+
+Once a Partner app is approved, its `TIKTOK_SHOP_APP_KEY` and
+`TIKTOK_SHOP_APP_SECRET` belong in Render secrets on exter-ai and exter-worker.
+Set the assigned `TIKTOK_SHOP_SERVICE_ID`, register
+`https://YOUR-EXTER-HOST/api/shop/callback`, and set `EXTER_SHOP_VAULT_KEY` to a
+random 32-byte base64 secret on the web service. Do not paste any secret into
+chat, source files or a command log. Each seller must explicitly authorise their
+own shop. Confirm the shop in Data sources before backfill. Tokens are encrypted
+in the private persistent web media directory; Postgres contains opaque references
+only. Back up the vault and encryption key separately. Worker calls go through
+the authenticated web broker. No provider credential is exposed through MCP.
+
+Request these read permissions; Partner status alone does not grant them:
+
+| Feature | Exact permission / scope | Token and contract |
+| --- | --- | --- |
+| Confirm authorised shops | `seller.authorization.info` | Seller token, user_type 0; GET `/authorization/202309/shops` |
+| Marketplace creators and performance | Read Creator Marketplace (`seller.creator_marketplace.read`) | Authorised GB seller/shop cipher; GET `/affiliate_seller/202406/marketplace_creators/{creator_user_id}`; all-brand last-30-day figures/ranges |
+| Direct shop video and LIVE performance | `data.shop_analytics.public.read` | Seller token; video list 202605 and LIVE list 202609; shop timezone, windows no longer than 30 days |
+| Shop affiliate orders and commissions | Read Seller Affiliate Collaborations, scope ID `733764` | Seller token; request Search Seller Affiliate Orders by its permission name in the Partner console. Confirm the assigned app's current endpoint/response contract before enabling commission ingestion |
+| Partner campaign creator/product content statistics | Read Affiliate Partner Campaigns (`partner.tap_campaign.read`, scope ID `733508`) | Partner token user_type 3, authorised category asset, campaign/product IDs and temporary creator ID; not a seller token |
+
+The direct-video/LIVE adapter is implemented and disabled; unavailable commission
+stays null. The seller-order permission is documented, but commission ingestion
+must not be enabled by guessing an endpoint. Campaign statistics are a different
+scope/attribution grain and cannot be substituted for whole-shop or marketplace
+GMV. Marketplace values remain ranges; no midpoint is presented as observed GMV.
+Affiliate GMV includes paid orders with returns/refunds attributed within 14 days
+of a product-link click, across LIVE/video/showcase. Direct content GMV, attributed
+GMV, affiliate GMV and shop overview GMV must not be summed together. Portfolios
+select one metric/source/window/currency and keep unmatched creators in totals.
+
+Official contracts consulted (sample payloads only, no live data):
+
+- [Affiliate Seller API overview](https://partner.tiktokshop.com/docv2/page/6697960798b0a502f89e3d00)
+- [New affiliate APIs](https://partner.tiktokshop.com/docv2/page/new-apis-and-webhook-for-affiliates-beta)
+- [Marketplace creator performance](https://partner.tiktokshop.com/docv2/page/get-marketplace-creator-performance-202406)
+- [Affiliate permission mapping](https://partner.tiktokshop.com/docv2/page/affiliate-integration)
+- [Campaign creator content statistics](https://partner.tiktokshop.com/docv2/page/get-affiliate-campaign-creator-product-content-statistics-202501)
+- [Shop performance](https://partner.tiktokshop.com/docv2/page/get-shop-performance-202405)
+- [Shop video list](https://partner.tiktokshop.com/docv2/page/kpkfccsa)
+- [Shop LIVE list](https://partner.tiktokshop.com/docv2/page/get-shop-live-performance-list-202609)
+- [November window limits](https://partner.tiktokshop.com/docv2/page/pcr7j9rd)
+
+### Read-only MCP connection
+
+On exter-ai set `EXTER_PUBLIC_ORIGIN=https://YOUR-EXTER-HOST` (origin only).
+Data sources > Read access creates a named user grant, explicit brand allowlist,
+client/internal audience and expiry. Copy the personal key once into the client's
+secret storage. Only its hash is stored. Revoke there to stop existing OAuth and
+personal tokens immediately. Never use the app administrator password or any
+provider token. Grant client access by default; internal grants can read labelled,
+unvalidated research. Client factor gates apply server-side.
+
+For Claude's remote connector, add `https://YOUR-EXTER-HOST/mcp/v1` as the remote
+MCP URL. It supports OAuth discovery, public client registration, PKCE and rotating
+refresh tokens. Enter the personal read key on Exter's consent page, then review
+the named user, brands and audience before confirming. Redirect/resource binding,
+short-lived single-use codes, origin checks and per-key limits are enforced.
+No write tools, collection, sync, analysis, spending or messaging are available.
+
+For Claude Desktop or Claude Code using a local stdio bridge, run Node 24+ from
+this checkout with `npm run mcp:read`; supply `EXTER_MCP_URL` (the same HTTPS URL)
+and `EXTER_MCP_READ_KEY` through the client's secret environment. In a desktop
+MCP config use command `node`, args `--import`, `tsx`,
+`/ABSOLUTE/CHECKOUT/scripts/exter-read-bridge.ts`, and those environment variables.
+The remote connector uses OAuth; the local bridge uses the revocable personal key.
+Do not put the actual key into a committed config. The legacy local monitor is
+unchanged. Tool output contains bounded structured records, source links, basis,
+coverage and validation metadata, never raw provider rows, paging URLs or tokens.
+
+Verification is fixture-only. These checks do not confirm Partner approval,
+actor coverage or any live measurement gate.
+
+Discovery still requires every hard creator rule. Commerce is an additional
+ranking, not a bypass. Instagram and TikTok handles are different identities:
+use “Link confirmed commerce profile” only after checking they belong to the same
+person. An identical handle or display name never links accounts automatically.
+The linked public commerce record keeps its original platform, source and dates.
+
+A built-in mapping is also supplied for
+[`lergassy/tiktok-shop-creators-scraper`](https://apify.com/lergassy/tiktok-shop-creators-scraper),
+whose public documentation lists UK support, recent maintenance, estimated revenue,
+units and video/LIVE split. Set `APIFY_TIKTOK_SHOP_ACTOR_ID` to that actor to use
+its documented input instead of the neutral adapter contract. It uses UK category
+keywords, the last 30 days, revenue ranking, at most five inputs/500 rows, and
+`addAnalytics=false` so contact enrichment is never requested. Revenue is USD
+in every market: it is not silently converted to GBP. At the documented November
+pricing, allow for the $0.025 start fee and minimum 25 billable rows per input,
+plus ordinary row charges. The configured reserve/actor cap remains the ceiling;
+low reserves can return partial or no results. Verify current terms/pricing before
+using it. Sample payloads test the mapping; no live run has been made. Arbitrary
+actors must implement the neutral contract or receive another explicit mapping.

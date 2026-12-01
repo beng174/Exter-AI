@@ -42,8 +42,9 @@ EXTER_TIKTOK_ACCESS_TOKEN, EXTER_OWNED_SYNC_ENABLED, APIFY_TOKEN,
 EXTER_AD_MEDIA_ENABLED, EXTER_AD_MEDIA_BROKER_TOKEN, EXTER_AD_MEDIA_BROKER_ORIGIN,
 EXTER_AD_MEDIA_GBP_PER_USD, EXTER_INSTAGRAM_ACCESS_TOKEN,
 EXTER_INSTAGRAM_ACCOUNT_ID, APIFY_INSTAGRAM_ACTOR_ID,
-APIFY_REQUEST_RESERVE_GBP, APIFY_TIKTOK_ACTOR_ID. Never log, print, commit
-or put keys in fixtures.
+APIFY_REQUEST_RESERVE_GBP, APIFY_TIKTOK_ACTOR_ID, APIFY_TIKTOK_SHOP_ACTOR_ID, EXTER_PUBLIC_ORIGIN,
+EXTER_MCP_URL, EXTER_MCP_READ_KEY, TIKTOK_SHOP_APP_KEY, TIKTOK_SHOP_APP_SECRET,
+TIKTOK_SHOP_SERVICE_ID, EXTER_SHOP_VAULT_KEY, EXTER_TIKTOK_SHOP_ENABLED. Never log, print, commit or put keys in fixtures.
 Test with recorded fixtures; never call live or paid APIs in tests.
 Route every paid call through the existing budget guard and write a cost record.
 Keep Meta and TikTok not connected until their keys exist. Show source failures
@@ -79,7 +80,6 @@ archived skill.
   the user confirms them on Exter Media's own account. Fixtures are not live verification.
 
 ## Owned sync (CA-01, CA-02)
-
 - Keep EXTER_OWNED_SYNC_ENABLED absent or false by default. Do not enable live
   dispatch without separate user authorisation. Both live gates remain open.
 - Keep the shared Meta and TikTok reporting tokens in Render secrets only. Never

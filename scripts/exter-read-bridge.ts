@@ -1,0 +1,11 @@
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import {Server} from '@modelcontextprotocol/sdk/server/index.js';
+import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
+import {ListToolsRequestSchema,CallToolRequestSchema} from '@modelcontextprotocol/sdk/types.js';
+const raw=process.env.EXTER_MCP_URL,key=process.env.EXTER_MCP_READ_KEY;
+if(!raw||!key)throw new Error('Configure the Exter read URL and personal key.');
+const url=new URL(raw);if(url.protocol!=='https:'||url.pathname!=='/mcp/v1'||url.username||url.password||url.search||url.hash)throw new Error('Use the secure Exter read address.');
+const client=new Client({name:'Exter read bridge',version:'1.0.0'});await client.connect(new StreamableHTTPClientTransport(url,{requestInit:{headers:{Authorization:`Bearer ${key}`}}}));
+const bridge=new Server({name:'Exter saved data',version:'1.0.0'},{capabilities:{tools:{}}});bridge.setRequestHandler(ListToolsRequestSchema,()=>client.listTools());bridge.setRequestHandler(CallToolRequestSchema,req=>client.callTool(req.params));await bridge.connect(new StdioServerTransport());
+process.once('SIGTERM',()=>{void client.close();void bridge.close();});

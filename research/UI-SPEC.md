@@ -405,3 +405,18 @@ source progress, partial-result Stop and deletion. Creators adds a separate
 public-mentions section. A public author is not automatically a qualified creator
 and never bypasses the existing suitability rules. Samples remain read-only and
 never dispatch discovery, collection or analysis. Instagram remains unavailable.
+
+## Decision-ready presentation and territories (30 November 2026)
+
+DR-01..09, MX-01..03 and SP-01..03 in PRODUCT-SPEC authorise analysis coverage,
+Research > Territories, the Creators portfolio and Settings external-assistant
+access. These are product features, not an extension of the UI-only build phases.
+The latest owner request adds three supported headline findings after each page
+header and collapses secondary data under Show details. Preserve the reference
+frame/components; record these intentional changes in the PR. Use one basis
+legend per section, accessible labels for individual values and explicit mixed
+basis distinctions. No raw IDs in lists, no raw JSON, no grey empty boxes.
+Keep at most four metrics per row. Audit all fifteen requested pages at 1440,
+1280 and 390px, with before/after images. New Territories reuses Patterns; its
+before image is the actual old fallback, not an invented old screen. Instagram
+public posts now follow the Organic interface and its cost/privacy controls.

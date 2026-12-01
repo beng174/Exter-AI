@@ -1,3 +1,4 @@
+import {enrichCommerce} from '../commerce/store.js';
 import {refreshCreatorSales,deleteCreatorPerformance} from "./performance-store.js";
 import {creatorRunViews,legacyCreatorHolds} from "./run-store.js";
 import { createHash, randomUUID } from "node:crypto";
@@ -34,7 +35,7 @@ export async function readDiscoveryCreators(pool: pg.Pool, workspace: string): P
       FROM jsonb_array_elements(profile->'posts') WITH ORDINALITY AS t(p,n) WHERE n<=3)) AS profile,
     evaluation,saved,brief_version,next_refresh_at FROM creator_discovery_results WHERE workspace_id=$1 AND (NOT EXISTS(SELECT 1 FROM creator_discovery_settings WHERE workspace_id=$1) OR brief_version=(SELECT brief_version FROM creator_discovery_settings WHERE workspace_id=$1)) ORDER BY handle LIMIT 5001`, [workspace])).rows;
   if (rows.length > 5000) throw new Error("Creator list exceeds the read limit.");
-  return rows.map(r => ({ salesSignal:r.sales_signal??undefined,profile: r.profile, evaluation: r.evaluation, saved: r.saved, briefVersion: r.brief_version, nextRefreshAt: new Date(r.next_refresh_at).toISOString() }));
+  return enrichCommerce(pool,workspace,rows.map(r => ({ salesSignal:r.sales_signal??undefined,profile: r.profile, evaluation: r.evaluation, saved: r.saved, briefVersion: r.brief_version, nextRefreshAt: new Date(r.next_refresh_at).toISOString() })));
 }
 export async function recordCreatorRejection(client: Pick<pg.PoolClient,"query">, workspace:string, profile:DiscoveryProfile, evaluation:CreatorEvaluation, version:string, at:Date) {
   if(evaluation.screen.disposition==="Rejected") await client.query(`INSERT INTO creator_discovery_rejected(workspace_id,handle,name,evaluation,brief_version,checked_at,official_followers,official_checked_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(workspace_id,handle) DO UPDATE SET name=excluded.name,evaluation=excluded.evaluation,brief_version=excluded.brief_version,checked_at=excluded.checked_at,official_followers=COALESCE(excluded.official_followers,creator_discovery_rejected.official_followers),official_checked_at=COALESCE(excluded.official_checked_at,creator_discovery_rejected.official_checked_at)`,[workspace,profile.handle,profile.name,JSON.stringify(evaluation),version,at,profile.verification==="Verified"?profile.followers:null,profile.verification==="Verified"?profile.checkedAt:null]);
@@ -141,6 +142,8 @@ export async function deleteDiscoveryCreator(pool: pg.Pool, workspace: string, h
     await client.query("BEGIN");
     await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",[`creator:${workspace}`]);
     await client.query("INSERT INTO creator_discovery_suppression(workspace_id,handle_hash) VALUES($1,$2) ON CONFLICT DO NOTHING", [workspace, suppressionHash(workspace, handle)]);
+    const linked=(await client.query('DELETE FROM creator_commerce_links WHERE workspace_id=$1 AND instagram_handle=$2 RETURNING tiktok_handle',[workspace,handle])).rows;
+    for(const row of linked){await client.query("INSERT INTO organic_suppression(workspace_id,platform,kind,value) VALUES($1,'TikTok','author',$2) ON CONFLICT DO NOTHING",[workspace,row.tiktok_handle]);await client.query('DELETE FROM creator_commerce_observations WHERE workspace_id=$1 AND handle=$2',[workspace,row.tiktok_handle]);}
     await deleteCreatorPerformance(client,workspace,handle);
     // Cancel active jobs before removing the profile; a leased worker checks suppression again.
     await client.query("UPDATE creator_discovery_runs SET status=CASE WHEN status IN ('queued','running') THEN 'cancelled' ELSE status END,steps='[]',handles='[]',brief=jsonb_set(brief,'{seeds}','[]'),lease_until=NULL,lease_owner=NULL WHERE workspace_id=$1", [workspace]);

@@ -106,7 +106,7 @@ test('temporary media status failures keep the paid run and do not count as fail
 test('completing an official collection automatically hands its new ads to the media queue without a paid media start',async()=>fixture(async pool=>{
  const {enqueueCollection,workOnce}=await import('../server/infrastructure/jobs.js'),{MetaLibraryConnector}=await import('../server/connectors/meta-library.js');
  const run=await enqueueCollection(pool,'own');let calls=0;
- const connector=new MetaLibraryConnector({token:'fixture-only',fetch:async()=>{calls++;return Response.json({data:[{id:'9999',page_id:'12',ad_creative_bodies:['A new fictional candle.'],ad_delivery_start_time:'2026-11-09'}]});}});
+ const connector=new MetaLibraryConnector({token:'fixture-only',fetch:async()=>{calls++;return Response.json({data:[{id:'9999',page_id:'12',ad_creative_bodies:['A new fictional candle.'],ad_delivery_start_time:new Date().toISOString().slice(0,10)}]});}});
  assert(await workOnce(pool,connector,{env:{...env,EXTER_META_LIBRARY_ENABLED:'true'},paceMs:0}));assert.equal(calls,1);assert.equal((await pool.query('SELECT status FROM collection_runs WHERE id=$1',[run])).rows[0].status,'complete');
  const queued=(await pool.query('SELECT status,target_ids FROM ad_media_runs')).rows;assert.equal(queued.length,1);assert.equal(queued[0].status,'queued');assert(queued[0].target_ids.includes('9999'));assert.equal(queued[0].target_ids[0],'1001','older winners precede the newest collected ad');assert.equal((await pool.query("SELECT count(*)::integer AS n FROM cost_ledger WHERE provider='apify_ad_media'")).rows[0].n,0);
 }));

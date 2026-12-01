@@ -33,7 +33,7 @@ export async function discoverOrganicAccount(
         } catch {}
     });
     candidates.push(
-      ...handleCandidates(links, account.domain, "website", page.url, true),
+      ...handleCandidates(links, account.domain, "website", page.url, true,account.platform),
     );
   } catch {
     failed = true;
@@ -89,7 +89,7 @@ export async function discoverOrganicAccount(
           account.domain,
           "page",
           `https://www.facebook.com/${id}`,
-          false,
+          false,account.platform,
         ).map((c) => ({
           ...c,
           domainMatch: matched,

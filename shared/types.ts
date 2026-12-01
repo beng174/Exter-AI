@@ -35,7 +35,7 @@ export type Page =
   | "briefs"
   | "scores"
   | "ask"
-  | "organic";
+  | "organic" | "territories";
 export interface Brand {
   primaryCategories?:string[];
   primaryCategoriesSource?:"manual"|"onboarding";
@@ -65,7 +65,7 @@ export interface Ad {
   audience: string;
   format: string;
   creativeFormats?: string[];
-  contentSource?: "paid" | "organic";
+  contentSource?: "paid" | "organic" | "territories";
   metricsAvailable?: boolean;
   engagementRateBasis?: "impressions" | "views" | "followers" | "unavailable";
   views?: number;

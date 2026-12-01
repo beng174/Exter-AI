@@ -70,17 +70,18 @@ export function handleCandidates(
   source: OrganicCandidate["source"],
   sourceUrl: string,
   websiteTrusted = false,
+  platform = "TikTok",
 ): OrganicCandidate[] {
   const found = new Map<string, OrganicCandidate>();
   for (const link of links) {
     try {
       const u = new URL(link);
       if (
-        !["www.tiktok.com", "tiktok.com"].includes(u.hostname) ||
+        !(platform==="Instagram"?["www.instagram.com","instagram.com"]:["www.tiktok.com", "tiktok.com"]).includes(u.hostname) ||
         u.protocol !== "https:"
       )
         continue;
-      const handle = organicHandle(u.pathname.match(/^\/@([^/]+)\/?$/)?.[1]);
+      const handle = organicHandle(u.pathname.match(platform==="Instagram"?/^\/([^/]+)\/?$/:/^\/@([^/]+)\/?$/)?.[1]);
       if (!handle) continue;
       const domainMatch = websiteTrusted && domainMatches(sourceUrl, domain);
       found.set(handle, {
@@ -102,6 +103,7 @@ export function profileCandidate(
   name: unknown,
   brandName: string,
   domain: string,
+  platform="TikTok",
 ): OrganicCandidate | null {
   const h = organicHandle(handle);
   if (!h) return null;
@@ -112,7 +114,7 @@ export function profileCandidate(
   return {
     handle: h,
     source: "profile",
-    sourceUrl: `https://www.tiktok.com/@${h}`,
+    sourceUrl: platform==="Instagram"?`https://www.instagram.com/${h}/`:`https://www.tiktok.com/@${h}`,
     domainMatch: exact && domainMatches(bioLink, domain),
     reason:
       exact && domainMatches(bioLink, domain)
@@ -359,14 +361,14 @@ export function normaliseOrganicPost(
   };
 }
 export function interactions(
-  p: Pick<OrganicPost, "likes" | "comments" | "shares">,
+  p: Pick<OrganicPost, "likes" | "comments" | "shares"> & {platform?:string},
 ) {
-  return p.likes === null || p.comments === null || p.shares === null
+  return p.likes === null || p.comments === null || p.platform!=="Instagram"&&p.shares === null
     ? null
-    : p.likes + p.comments + p.shares;
+    : p.likes + p.comments + (p.platform==="Instagram"?0:p.shares!);
 }
 export function organicRate(
-  p: Pick<OrganicPost, "likes" | "comments" | "shares" | "views">,
+  p: Pick<OrganicPost, "likes" | "comments" | "shares" | "views"> & {platform?:string},
 ) {
   const n = interactions(p);
   return n === null || p.views === null || p.views <= 0 ? null : n / p.views;
@@ -420,7 +422,7 @@ export function organicSummary(input: OrganicPost[], from: string, to: string) {
     views: posts.some((p) => p.views !== null)
       ? posts.reduce((n, p) => n + (p.views ?? 0), 0)
       : null,
-    engagement: eligible.length
+    engagement: eligible.length && new Set(eligible.map(p=>p.platform)).size===1
       ? (eligible.reduce((n, p) => n + interactions(p)!, 0) /
           eligible.reduce((n, p) => n + p.views!, 0)) *
         100
@@ -437,8 +439,9 @@ export function organicPlan(
   queryCount: number,
   maxPosts = 100,
   maxSteps = 10,
+  platform = "TikTok",
 ): OrganicPlan | null {
-  const actor = env.APIFY_TIKTOK_ACTOR_ID?.replace("/", "~"),
+  const actor = (platform==="Instagram"?env.APIFY_INSTAGRAM_ACTOR_ID:env.APIFY_TIKTOK_ACTOR_ID)?.replace("/", "~"),
     reserveGbp = Number(env.APIFY_REQUEST_RESERVE_GBP),
     conversion = Number(env.EXTER_AD_MEDIA_GBP_PER_USD);
   return actor &&
@@ -466,3 +469,14 @@ export function organicPlan(
       }
     : null;
 }
+
+/** Instagram public post inputs. Counts stay null when the public source omits them. */
+export function normaliseInstagramPost(value:unknown,observedAt:string,secrets:string[]=[]):ReturnType<typeof normaliseOrganicPost>{
+ const r=record(value),owner=record(r.owner),author=organicHandle(r.ownerUsername||owner.username||r.username);if(!author||r.isPrivate===true||owner.isPrivate===true)return null;
+ let u:URL;try{u=new URL(r.url||`https://www.instagram.com/p/${r.shortCode}/`);}catch{return null;}if(u.protocol!=='https:'||!['www.instagram.com','instagram.com'].includes(u.hostname)||u.username||u.password||u.port)return null;
+ const code=u.pathname.match(/^\/(p|reel|tv)\/([A-Za-z0-9_-]{1,50})\/?$/);if(!code)return null;
+ const date=new Date(r.timestamp||r.publishedAt||'');if(!Number.isFinite(date.getTime()))return null;
+ const caption=clean(r.caption,secrets),urls=(v:unknown[])=>[...new Set(v.filter((s):s is string=>typeof s==='string'&&s.startsWith('https://')&&s.length<20000))].slice(0,10),children=Array.isArray(r.childPosts)?r.childPosts:[],videos=urls([r.videoUrl,...children.map((c:any)=>c.videoUrl)]),images=urls(children.length?children.filter((c:any)=>!c.videoUrl).map((c:any)=>c.displayUrl):videos.length?[]:[r.displayUrl]),posters=urls(videos.length?[r.displayUrl,...children.filter((c:any)=>c.videoUrl).map((c:any)=>c.displayUrl)]:[]),label=r.isSponsored===true?'Paid partnership':null,d=disclosure(caption,label);
+ return {post:{id:code[2],author,url:`https://www.instagram.com/${code[1]}/${code[2]}/`,platform:'Instagram',publishedAt:date.toISOString(),caption,hashtags:[...new Set((caption?.match(/#[\p{L}\p{N}_]+/gu)||[]).map(t=>t.slice(1).toLowerCase()))].slice(0,50),mentions:[...new Set((caption?.match(/@[a-zA-Z0-9._]+/g)||[]).map(organicHandle).filter((s):s is string=>Boolean(s)))],sound:null,views:observedCount(r.videoViewCount??r.videoPlayCount??r.viewsCount),likes:observedCount(r.likesCount),comments:observedCount(r.commentsCount),shares:null,saves:null,duration:typeof r.videoDuration==='number'&&r.videoDuration>0?r.videoDuration:null,format:children.length>1||r.type==='Sidecar'?'carousel':videos.length||r.type==='Video'?'video':images.length?'static_image':null,observedAt,disclosure:d.type,disclosureFlags:d.flags,promotional:false,publishedLabel:label,brandNames:[]},media:{images,posters,videos}};
+}
+export function normalisePlatformPost(value:unknown,observedAt:string,secrets:string[]=[],platform='TikTok'){return platform==='Instagram'?normaliseInstagramPost(value,observedAt,secrets):normaliseOrganicPost(value,observedAt,secrets);}

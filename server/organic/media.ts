@@ -13,8 +13,8 @@ export async function retainOrganicMedia(
   try {
     const post = (
       await c.query(
-        "SELECT p.media,p.media_status,p.media_attempts FROM organic_posts p JOIN organic_post_brands b ON b.workspace_id=p.workspace_id AND b.platform=p.platform AND b.post_id=p.post_id WHERE b.account_id=$1 AND b.account_revision=$3 AND p.post_id=$2 AND p.platform='TikTok'",
-        [a.id, normal.post.id, a.revision],
+        "SELECT p.media,p.media_status,p.media_attempts FROM organic_posts p JOIN organic_post_brands b ON b.workspace_id=p.workspace_id AND b.platform=p.platform AND b.post_id=p.post_id WHERE b.account_id=$1 AND b.account_revision=$3 AND p.post_id=$2 AND p.platform=$4",
+        [a.id, normal.post.id, a.revision,a.platform],
       )
     ).rows[0];
     if (!post || post.media_status === "ready" || post.media_attempts >= 3)
@@ -61,7 +61,7 @@ export async function retainOrganicMedia(
       "UPDATE organic_posts SET media=$4,media_status=$5,media_hash=$6,media_attempts=media_attempts+1 WHERE workspace_id=$1 AND platform=$2 AND post_id=$3",
       [
         a.workspace_id,
-        "TikTok",
+        a.platform,
         normal.post.id,
         JSON.stringify(retained),
         ready ? "ready" : media.error || "no_media",

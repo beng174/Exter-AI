@@ -1,3 +1,4 @@
+import {workDecisionOnce} from '../decision/jobs.js';
 import {workProfilesOnce} from '../profiling/jobs.js';
 import {workOrganicOnce,scheduleOrganic} from '../organic/jobs.js';
 import {workTikTokOnce,scheduleTikTok} from "../tiktok/jobs.js";
@@ -35,6 +36,7 @@ try {
       {type:"owned",run:observer=>workOwnedOnce(pool,observer)},
       {type:"media",run:observer=>workAdMediaOnce(pool,observer)},
       {type:"organic",run:observer=>workOrganicOnce(pool,observer)},
+      {type:"decision",run:observer=>workDecisionOnce(pool,observer)},
       {type:"profiling",run:observer=>workProfilesOnce(pool,observer)},
       {type:"creators",run:observer=>workCreatorDiscoveryOnce(pool,{...observer,thumbnail:(workspace,profile)=>retainCreatorPreviews(pool,workspace,profile)})},
       {type:"categories",run:observer=>workPublicCategoriesOnce(pool,observer)},

@@ -1,0 +1,30 @@
+import express,{type Express,type RequestHandler} from 'express';
+import type pg from 'pg';
+import type {DatabaseSync} from 'node:sqlite';
+import {mcpAuthRouter} from '@modelcontextprotocol/sdk/server/auth/router.js';
+import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import {authenticateReadGrant,createReadGrant,personalDigest,type ReadGrant} from './read-access.js';
+import {ReadOAuth,readOrigin} from './read-oauth.js';
+import {createReadServer} from './read-tools.js';
+import {protectSettingsMutation} from '../request-guard.js';
+import {readBrand} from '../db.js';
+export function attachReadTransport(app:Express,db:DatabaseSync,getPool:()=>pg.Pool,env:Record<string,string|undefined>=process.env){
+ const origin=readOrigin(env.EXTER_PUBLIC_ORIGIN);if(!origin)return;
+ const oauth=new ReadOAuth(getPool,origin),requests=new Map<string,{at:number;n:number}>();
+ const guard:RequestHandler=(req,res,next)=>{res.setHeader('Cache-Control','no-store');if(req.get('host')!==origin.host||req.get('origin')&&req.get('origin')!==origin.origin){res.status(403).json({error:'Use the configured Exter address.'});return;}const now=Date.now(),ip=req.socket.remoteAddress||'unknown',prior=requests.get(ip);if(!prior||now-prior.at>60000){if(requests.size>=10000)requests.clear();requests.set(ip,{at:now,n:1});}else if(++prior.n>90){res.setHeader('Retry-After','60');res.status(429).end();return;}next();};
+ app.use(['/mcp','/authorize','/token','/register','/revoke','/.well-known'],guard);
+ app.use(mcpAuthRouter({provider:oauth,issuerUrl:origin,resourceServerUrl:oauth.resource,scopesSupported:['exter:read'],resourceName:'Exter saved data'}));
+ app.post('/mcp/consent',express.urlencoded({extended:false,limit:'4kb'}),async(req,res)=>{try{if(req.get('origin')!==origin.origin||req.get('sec-fetch-site')==='cross-site')throw new Error();const nonce=String(req.body?.nonce||'');res.setHeader('Referrer-Policy','no-referrer');if(req.body?.confirm==='yes'){res.redirect(303,await oauth.confirmConsent(nonce));return;}const consent=await oauth.reviewConsent(nonce,String(req.body?.key||'')),escape=(v:string)=>v.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]!)),brands=consent.brands.map((id:string)=>escape(readBrand(db,id)?.name||id));res.set({'Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}).type('html').send(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Confirm Exter read access</title><h1>Confirm read access</h1><p>User: ${escape(consent.user)}</p><p>Brands: ${brands.join(', ')}</p><p>${consent.audience==='client'?'Validated client data':'Internal research, including unvalidated Estimated judgements'}.</p><p>Read only. No collection, spending or changes.</p><form action="/mcp/consent" method="post"><input type="hidden" name="nonce" value="${nonce}"><input type="hidden" name="confirm" value="yes"><button>Confirm read access</button></form></html>`);}catch{res.status(403).send('This access request expired or the personal key is invalid.');}});
+ app.post('/mcp/v1',express.json({limit:'32kb'}),async(req,res)=>{let server:ReturnType<typeof createReadServer>|undefined,transport:StreamableHTTPServerTransport|undefined;try{const key=/^Bearer ([A-Za-z0-9_-]{1,100})$/.exec(req.get('authorization')||'')?.[1];if(!key){res.setHeader('WWW-Authenticate',`Bearer resource_metadata="${origin.origin}/.well-known/oauth-protected-resource/mcp/v1"`);res.status(401).end();return;}
+ let grant:ReadGrant|null=null;if(key.startsWith('exter_read_'))grant=await authenticateReadGrant(getPool(),key);else{try{const info=await oauth.verifyAccessToken(key);grant=info.extra.grant;const n=(await getPool().query("INSERT INTO mcp_read_limits(token_hash,minute,requests) VALUES($1,date_trunc('minute',now()),1) ON CONFLICT(token_hash,minute) DO UPDATE SET requests=mcp_read_limits.requests+1 RETURNING requests",[personalDigest(key)])).rows[0].requests;if(n>60)throw Object.assign(new Error('Read limit reached.'),{status:429});}catch(e){if((e as any).status===429)throw e;}}
+ if(!grant){res.status(401).json({error:'Personal read access is required.'});return;}
+ server=createReadServer(getPool(),db,grant);transport=new StreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});await server.connect(transport);await transport.handleRequest(req,res,req.body);
+ }catch(e){if(!res.headersSent)res.status((e as any)?.status===429?429:503).json({error:'Read access is unavailable. Check access and database status.'});}finally{await transport?.close().catch(()=>{});await server?.close().catch(()=>{});}});
+ app.all('/mcp/v1',(_req,res)=>res.status(405).set('Allow','POST').end());
+}
+export function attachReadSettings(app:Express,db:DatabaseSync,getPool:()=>pg.Pool){
+ app.use('/api/read-access',protectSettingsMutation);
+ app.get('/api/read-access',async(_req,res)=>{try{const rows=(await getPool().query('SELECT id,user_name,brand_ids,audience,created_at,expires_at,revoked_at,last_used_at FROM mcp_read_grants ORDER BY created_at DESC LIMIT 100')).rows;res.setHeader('Cache-Control','no-store');res.json({grants:rows,configured:Boolean(readOrigin(process.env.EXTER_PUBLIC_ORIGIN))});}catch{res.status(503).json({error:'Read access settings could not be read.'});}});
+ app.post('/api/read-access',async(req,res)=>{try{const b=req.body;if(!Array.isArray(b?.brands)||b.brands.some((id:unknown)=>typeof id!=='string'||!readBrand(db,id)||readBrand(db,id)?.mode==='demo'))throw new Error();const result=await createReadGrant(getPool(),b.user,b.brands,b.audience,b.days);res.setHeader('Cache-Control','no-store');res.json(result);}catch{res.status(400).json({error:'Choose a user, real brands, access type and expiry.'});}});
+ app.post('/api/read-access/:id/revoke',async(req,res)=>{try{await getPool().query('UPDATE mcp_read_grants SET revoked_at=now() WHERE id=$1',[String(req.params.id).slice(0,100)]);res.json({revoked:true});}catch{res.status(503).json({error:'Read access could not be revoked.'});}});
+}
