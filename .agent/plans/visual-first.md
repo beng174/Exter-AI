@@ -7,9 +7,9 @@ owner without changing collection, formulae, budgets or validation gates.
 
 ## Progress
 - [x] 2026-12-01 UTC: read references and existing UI/read models.
-- [ ] Capture before renders, build shared visuals and convert the ten page types.
+- [x] Capture before renders, build shared visuals and convert the ten page types.
 - [ ] Verify interactions, missing values, all four checks and final-head CI.
-- [ ] Attach before/after at 1440/390 for every requested page.
+- [x] Attach before/after at 1440/390 for every requested page.
 
 ## Surprises and discoveries
 Some territories have no released win rate. Keep them selectable, but do not
@@ -20,7 +20,7 @@ The latest request supersedes old exact section contents, while reference colour
 card shapes, headers and spacing stay. Recharts is the single chart library.
 
 ## Outcomes and retrospective
-Pending implementation. Screenshots use fictional fixtures, not live verification.
+Twenty viewport captures and eight interaction checks pass with no page errors or external requests. Screenshots use fictional fixtures, not live verification. Full final checks and CI are recorded in the PR.
 
 ## Context and orientation
 ResearchWorkspace owns Home/research/Winners. Creative detail has real and sample

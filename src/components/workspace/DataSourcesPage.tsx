@@ -1,3 +1,4 @@
+import {SourceVisual} from '../visual/SourceVisual';
 import {CreatorCommerce} from "../decision/Commerce";
 import {ProfileControls} from "../decision/ProfileControls";
 import {ReadAccess} from "../decision/ReadAccess";
@@ -23,7 +24,8 @@ import { evidenceUrl,selectResearchAds } from "../../../shared/creative-research
 import { api } from "../../lib/api";
 import { BudgetSettings } from "../BudgetSettings";
 import { Disabled,type ActionProps } from "./ActionWorkspace";
-export function DataSourcesPage({data,header,refresh}:ActionProps) {
+export function DataSourcesPage(props:ActionProps){return <SourceVisual data={props.data} header={props.header} details={<DataSourcesDetails {...props}/>}/>;}
+export function DataSourcesDetails({data,header,refresh}:ActionProps) {
   const organic=useOrganic(data.base.library.brand.id,"",!data.base.library.presentation);
   const [tiktok,setTikTok]=useState<TikTokWorkspace|null>(null);
   const [editingWatchlist,setEditingWatchlist]=useState(false),[adding,setAdding]=useState(false),[platform,setPlatform]=useState("Meta"),[accountId,setAccountId]=useState(""),[currency,setCurrency]=useState("GBP"),[event,setEvent]=useState("purchase"),[busy,setBusy]=useState(false),[error,setError]=useState("");

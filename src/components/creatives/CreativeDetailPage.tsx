@@ -1,3 +1,4 @@
+import {CreativeVisual} from '../visual/CreativeVisual';
 import {TerritoryChips} from "../decision/TerritoryChips";
 import {CreativeProfilePanel} from "../ui/CreativeProfile";
 import {IndexingNotice} from "../ui/IndexingNotice";
@@ -32,10 +33,9 @@ interface DetailProps {data:CreativeBrowserResponse;filtered:BrowserCreative[];o
 export function CreativeDetailPage({data,adId,filtered,onOpen,onRefresh}:DetailProps&{adId:string}) {
   const row=data.creatives.find(item=>item.adId===adId||item.nativeId===adId);
   if(!row)return <div className="creative-browser"><PageHeader title="Creative detail"/><SectionCard title="Saved creative" empty={{reason:"This creative is not in the workspace's saved evidence.",href:creativeUrl(window.location.href,data.brand.id),linkLabel:"Back to Creatives"}}/></div>;
-  if(data.presentation)return <CreativeDetailReadModel key={row.adId} row={row} data={data} filtered={filtered} onOpen={onOpen}/>;
-  return <Detail key={row.adId} row={row} data={data} filtered={filtered} onOpen={onOpen} onRefresh={onRefresh}/>;
+  return <CreativeVisual key={row.adId} row={row} data={data} onOpen={onOpen} details={data.presentation?<CreativeDetailReadModel row={row} data={data} filtered={filtered} onOpen={onOpen}/>:<CreativeDetailContents row={row} data={data} filtered={filtered} onOpen={onOpen} onRefresh={onRefresh}/>}/>;
 }
-function Detail({row,data,filtered,onOpen,onRefresh}:DetailProps&{row:BrowserCreative}) {
+export function CreativeDetailContents({row,data,filtered,onOpen,onRefresh}:DetailProps&{row:BrowserCreative}) {
   const video=useRef<HTMLVideoElement>(null);
   const [mediaError,setMediaError]=useState(false),[slide,setSlide]=useState(0),[scope,setScope]=useState(row.performance.length===1?row.performance[0].id:"");
   useEffect(()=>{window.scrollTo(0,0);},[row.adId]);

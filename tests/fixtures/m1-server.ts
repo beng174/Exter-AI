@@ -9,4 +9,4 @@ const app = createApp(db);
 app.locals.brandLogos = new BrandLogoStore({root:"work/alignment-fixture-media",fetch:async()=>{throw new Error("Fixture preview has no website transport.");},resolve:async()=>[{address:"93.184.215.14",family:4}]});
 app.use(express.static(resolve("dist")));
 app.get("/{*path}", (_req,res)=>res.sendFile(resolve("dist/index.html")));
-app.listen(3118,"127.0.0.1",()=>console.log("Retained capture preview ready; no provider calls"));
+app.listen(Number(process.env.PREVIEW_PORT||3118),"127.0.0.1",()=>console.log("Retained capture preview ready; no provider calls"));

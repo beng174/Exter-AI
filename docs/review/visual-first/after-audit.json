@@ -1,0 +1,107 @@
+{
+  "screens": [
+    {
+      "page": "Home",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "Winners",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "CreativeDetail",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "Territories",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "Patterns",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "Competitors",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "CustomerVoice",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "Portfolio",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "Briefs",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "DataSources",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "Home",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "Winners",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "CreativeDetail",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "Territories",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "Patterns",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "Competitors",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "CustomerVoice",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "Portfolio",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "Briefs",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "DataSources",
+      "width": 390,
+      "overflow": false
+    }
+  ],
+  "pageErrors": [],
+  "externalCalls": [],
+  "data": "Fictional sample fixtures; not live verification."
+}

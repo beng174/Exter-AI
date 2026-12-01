@@ -16,14 +16,14 @@ const dir = await mkdtemp(resolve("work/detail-render-"));
 const bundle = await build({ entryPoints: ["src/components/creatives/CreativeDetailPage.tsx"], bundle: true, format: "esm", platform: "node", write: false, external: ["react", "react-dom", "lucide-react"], loader: { ".css": "empty" } });
 const file = join(dir, "detail.mjs");
 await writeFile(file, bundle.outputFiles[0].contents);
-const { CreativeDetailPage } = await import(pathToFileURL(file).href);
+const { CreativeDetailPage,CreativeDetailContents } = await import(pathToFileURL(file).href);
 after(() => rm(dir, { recursive: true, force: true }));
-function render(row: BrowserCreative) {
+function render(row: BrowserCreative,main=false) {
     const original = Object.getOwnPropertyDescriptor(globalThis, "window");
     Object.defineProperty(globalThis, "window", { value: { location: { href: "http://exter.local/?view=creative&brandId=workspace-a&id=creative-a", origin: "http://exter.local" } }, configurable: true });
     const data: CreativeBrowserResponse = { brand: { id: "workspace-a", name: "Fixture advertiser", domain: "fixture.example" }, creatives: [row], competitors:[], sources: [], ownedStatus: "not_configured", dateRange: { from: null, to: null }, lastChecked: null, reportingRange: { from: "2026-11-01", to: "2026-11-04" } };
     try {
-        return renderToStaticMarkup(h(CreativeDetailPage, { data, adId: row.adId, filtered: [row], onOpen: () => { } }));
+        return renderToStaticMarkup(h(main?CreativeDetailPage:CreativeDetailContents, { row, data, adId: row.adId, filtered: [row], onOpen: () => { } }));
     }
     finally {
         if (original)
@@ -36,7 +36,7 @@ test("AC-06 every shown likelihood carries uncertainty, sample, model validation
   const estimate=estimateLikelihood(featuresFixture(),[],[]),html=render(browserCreative({likelihood:estimate}));
   assert.match(html,/Estimated, not yet validated/);assert.match(html,/95% uncertainty range/);assert.match(html,/0 similar ads/);assert.match(html,/validation AUC not checked/);assert.match(html,/likelihood-v1/);assert.match(html,/does not estimate sales/);assert.match(html,/Product appears late, 0:09/);
 });
-test("UI-03 missing evidence renders reasons/unlocks, never invented outcomes, scenes or scores", () => {
+test("UI-03 detail panel missing evidence renders reasons/unlocks, never invented outcomes, scenes or scores", () => {
     const html = render(browserCreative({ daysRunning: null, durationSeconds: null, angle: null, creativeFormat: null }));
     assert.match(html, /Preview not collected/);
     assert.ok(!html.includes("Never requested"),"Unknown media state is not proof that collection never ran.");
@@ -89,3 +89,5 @@ test("UI-03 source facts are formatted, active ads remain Still running, and gap
   assert.match(html,/view=settings&amp;brandId=workspace-a&amp;analysisAdId=12345678#gemini-smoke-test/);
   assert.match(html,/Open original ad/);assert.match(html,/Public signals only/);assert.ok(!html.includes("Connect account"));
 });
+
+test("visual-first detail main shows compact signals and defers detailed explanations to its panel",()=>{const html=render(browserCreative({workspaceBrand:false,owned:false}),true);assert.match(html,/Public signals only/);assert.match(html,/View details/);assert.match(html,/Working Score/);assert(!html.includes('aria-label="ROAS"'));assert(!html.includes('aria-label="Spend"'));assert(!html.includes('role="dialog"'));});
