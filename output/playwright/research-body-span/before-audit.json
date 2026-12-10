@@ -1,0 +1,98 @@
+{
+  "screens": [
+    {
+      "view": "brands",
+      "width": 1440,
+      "children": [
+        {
+          "class": "onboarding-progress",
+          "width": 74
+        },
+        {
+          "class": "research-brand-columns",
+          "width": 74
+        },
+        {
+          "class": "ui-section-card ",
+          "width": 1152
+        },
+        {
+          "class": "research-grid-two",
+          "width": 74
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "view": "competitors",
+      "width": 1440,
+      "children": [
+        {
+          "class": "onboarding-progress",
+          "width": 74
+        },
+        {
+          "class": "research-brand-columns",
+          "width": 74
+        },
+        {
+          "class": "ui-section-card ",
+          "width": 1152
+        },
+        {
+          "class": "research-grid-two",
+          "width": 74
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "view": "brands",
+      "width": 390,
+      "children": [
+        {
+          "class": "onboarding-progress",
+          "width": 7.828125
+        },
+        {
+          "class": "research-brand-columns",
+          "width": 7.828125
+        },
+        {
+          "class": "ui-section-card ",
+          "width": 358
+        },
+        {
+          "class": "research-grid-two",
+          "width": 7.828125
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "view": "competitors",
+      "width": 390,
+      "children": [
+        {
+          "class": "onboarding-progress",
+          "width": 7.828125
+        },
+        {
+          "class": "research-brand-columns",
+          "width": 7.828125
+        },
+        {
+          "class": "ui-section-card ",
+          "width": 358
+        },
+        {
+          "class": "research-grid-two",
+          "width": 7.828125
+        }
+      ],
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "fixture": "Actual React BrandScreen DOM replayed in brands and competitors grid hosts; fictional website research and setup in progress. Overview specificity checked in browser."
+}

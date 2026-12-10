@@ -37,3 +37,10 @@ test('seven destinations and canonical TikTok preserve old organic links, filter
  const route=resolveNavigation('/?view=organic&brandId=fixture&author=harper&demo=1&from=2026-10-01');
  assert.equal(route.id,'tiktok');assert.equal(route.redirect,true);assert.equal(route.brandId,'fixture');assert.equal(route.url.searchParams.get('author'),'harper');assert.equal(route.url.searchParams.get('demo'),'1');assert.equal(route.url.searchParams.get('from'),'2026-10-01');
 });
+
+test('research body gives every child full width while Overview keeps its more specific 7/5 spans',async()=>{
+ const {readFileSync}=await import('node:fs');const css=readFileSync('src/clean.css','utf8');
+ assert.ok(css.includes('.clean-ui .clean-research-body>*{grid-column:1/-1;min-width:0}'));
+ assert.ok(css.includes('.clean-ui [data-view=overview] .clean-research-body>.ui-section-card:nth-child(2){grid-column:span 7}'));
+ assert.ok(css.includes('.clean-ui [data-view=overview] .clean-research-body>.ui-section-card:nth-child(3){grid-column:span 5}'));
+});
