@@ -85,7 +85,7 @@ test('TK-01 TikTok identities never become Meta Page pictures or completed Meta 
  },0));
 
 test('TK-01/CP-01 merged background indexing keeps creator proof and TikTok analysis separate for identical ad IDs and copy',async()=>creativeFixture(async(pool,db,brand)=>{
- const {browserCreative}=await import('./fixtures/creative-browser.js'),{creatorBrief,creatorProfile}=await import('./fixtures/creator-discovery.js'),{briefDigest,upsertDiscoveryProfile}=await import('../server/creators/discovery-store.js'),{recordCreatorAdEvidence,refreshCreatorSales,creatorEvidencePage}=await import('../server/creators/performance-store.js'),{workingScore}=await import('../shared/working-score.js');
+ const {browserCreative}=await import('./fixtures/creative-browser.js'),{creatorBrief,currentCreatorProfile:creatorProfile}=await import('./fixtures/creator-discovery.js'),{briefDigest,upsertDiscoveryProfile}=await import('../server/creators/discovery-store.js'),{recordCreatorAdEvidence,refreshCreatorSales,creatorEvidencePage}=await import('../server/creators/performance-store.js'),{workingScore}=await import('../shared/working-score.js');
  await upsertDiscoveryProfile(pool,brand.id,creatorProfile(),creatorBrief,briefDigest(creatorBrief),true,'2026-12-20');
  const copy='Made with @fixture_creator.',meta=browserCreative({adId:'legacy-meta',nativeId:'1001',brandId:brand.id,brandName:brand.name,platform:'Meta',copy,publicEvidence:true,owned:false,workspaceBrand:true});
  await pool.query("INSERT INTO web_creative_index(workspace_id,brand_key,platform,native_id,source_type,source_version,data) VALUES($1,$1,'Meta','1001','legacy','fixture',$2)",[brand.id,JSON.stringify(meta)]);

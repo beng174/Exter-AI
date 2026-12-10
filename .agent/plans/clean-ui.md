@@ -10,6 +10,8 @@ Build the owner's 10 December 2026 presentation revision on feat/clean-ui from e
 - [x] 2026-12-10 UTC: Passed 42 browser cases, interactions and Settings navigation. Screenshots and audit are in output/playwright/clean-ui/.
 - [x] 2026-12-10 UTC: All four checks pass. Pushed feat/clean-ui and opened https://github.com/beng174/Exter-AI/pull/51 against exter-test-drive; CI status is tracked on that PR.
 
+- [x] 2026-12-10 UTC: Repaired integration fixture clock drift; all 27 affected tests pass against disposable Postgres. Final CI status is tracked on PR #51.
+
 ## Surprises and discoveries
 The base has two competing header systems, twenty visible navigation destinations and implicit secondary-section drawers. Existing data responses already support the required views. No server change is necessary. The uploaded TikTok brief belongs to another branch and is integration context only.
 
@@ -38,3 +40,5 @@ Only presentation files and documentation change. Existing stored data and migra
 
 ## Interfaces and dependencies
 CleanPage/PageTemplate consumes React nodes, metric values and existing URL filter controls; it must not fetch or mutate collection data. Settings hosts existing diagnostics and controls. The upcoming view=tiktok imports the same component and passes its own bounded data; server/organic, server/tiktok and server/tiktok-live remain untouched. No new dependencies or live gates.
+
+CI run 48637883526 passed unit/build/scene/visual jobs but found four expired-profile integration fixtures. Their relative post/growth cadence now stays recent with the disposable database clock. The monthly boundary is derived from the saved refresh deadline. All 27 affected tests pass locally; every assertion and all production rules are preserved.

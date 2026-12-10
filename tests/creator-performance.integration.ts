@@ -14,7 +14,7 @@ import {recordCreatorAdEvidence,refreshCreatorSales,recordOwnedCreatorIdentities
 import {attachCreatorPerformance,creatorOwnedOutcomes} from '../server/creators/performance-api.js';
 import {attachAccuracy} from '../server/accuracy/api.js';
 import {briefDigest,upsertDiscoveryProfile,discoverySnapshot,deleteDiscoveryCreator,saveCreatorSegment} from '../server/creators/discovery-store.js';
-import {creatorBrief,creatorProfile} from './fixtures/creator-discovery.js';
+import {creatorBrief,currentCreatorProfile as creatorProfile} from './fixtures/creator-discovery.js';
 import {forecastFixture} from './fixtures/creator-performance.js';
 import {CREATOR_HISTORY_HEADER,creatorCohort} from '../shared/creator-campaigns.js';
 import {fixtureAccount,fixtureEnv,fixtureFetch} from './fixtures/owned-fixtures.js';
@@ -22,7 +22,7 @@ import {pullOwnedDays} from '../server/owned/providers.js';
 import {ownedMetrics} from '../shared/owned-metrics.js';
 import type {BrowserCreative} from '../shared/creative-browser.js';
 import {browserCreative} from './fixtures/creative-browser.js';
-const at=new Date('2026-11-20T12:00:00.000Z');
+const at=new Date();
 const brand={id:'workspace',name:'Fictional Candle House',domain:'candles.fixture.example',category:'candles',primaryCategories:['candles'],mode:'imported',competitors:[]};
 async function fixture(work:(p:pg.Pool,db:ReturnType<typeof openDatabase>,call:(path:string,body?:unknown,headers?:Record<string,string>)=>Promise<{status:number;body:any}>)=>Promise<void>){
  assert(process.env.TEST_DATABASE_URL);const admin=new pg.Pool({connectionString:process.env.TEST_DATABASE_URL}),schema='creator_sales_'+randomUUID().replaceAll('-','');await admin.query('CREATE SCHEMA '+schema);

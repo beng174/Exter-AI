@@ -6,3 +6,17 @@ export function creatorProfile(overrides: Partial<DiscoveryProfile> = {}): Disco
     followers: 10000, mediaCount: 230, verification: "Verified", verificationReason: "Numbers checked through the official API.", checkedAt: "2026-11-10T00:00:00.000Z", discoveredAt: "2026-11-10T00:00:00.000Z", audit: { observedAt:"2026-11-10T00:00:00.000Z",postIds:["1000","1001","1002"],sampledPosts: 3, comments: 20, repeatedFraction: .1, genericFraction:.1,emojiFraction:.1 }, ...overrides };
 }
 export function creatorRow(overrides: Partial<DiscoveryProfile> = {}, brief = creatorBrief, version = "fixture-brief"): DiscoveryCreator { const profile = creatorProfile(overrides); return { profile, evaluation: evaluateCreator(profile, brief, [creatorProfile({ handle: "fixture_seed" })]), saved: false, briefVersion: version, nextRefreshAt: nextCreatorRefresh(profile.checkedAt!) }; }
+
+/** Integration suites use a real database clock; keep their recorded cadence recent. */
+export function currentCreatorProfile(overrides: Partial<DiscoveryProfile> = {}): DiscoveryProfile {
+  const profile=creatorProfile(),at=new Date();at.setUTCHours(0,0,0,0);at.setUTCDate(at.getUTCDate()-1);
+  const delta=at.getTime()-Date.parse(profile.checkedAt!);
+  const shift=(value:string)=>new Date(Date.parse(value)+delta).toISOString();
+  return {...profile,
+    checkedAt:shift(profile.checkedAt!),discoveredAt:shift(profile.discoveredAt),
+    posts:profile.posts.map(post=>({...post,at:post.at?shift(post.at):post.at})),
+    screening:profile.screening?{...profile.screening,observedAt:shift(profile.screening.observedAt)}:profile.screening,
+    growth:profile.growth?{...profile.growth,from:shift(profile.growth.from),to:shift(profile.growth.to)}:profile.growth,
+    audit:profile.audit?{...profile.audit,observedAt:profile.audit.observedAt?shift(profile.audit.observedAt):undefined}:profile.audit,
+    ...overrides};
+}
