@@ -1,0 +1,38 @@
+{
+  "screens": [
+    {
+      "page": "Overview",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "TikTok",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "Competitors",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "Overview",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "TikTok",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "Competitors",
+      "width": 390,
+      "overflow": false
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "deadlines": "Baseline before the follow-up.",
+  "data": "Fictional no-data workspace; no live verification."
+}
