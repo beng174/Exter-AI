@@ -432,3 +432,9 @@ bars; Competitors a brand-column grid; Customer voice theme bars/hover quotes.
 Portfolio uses Pareto/cards/heatmap. Briefs uses a list and visual blocks. Sources
 uses status dots and coverage bars. Use one shared chart library and existing UI.
 Existing factual/calculation/prediction gates remain. Omit unknown chart values.
+
+## Clean presentation revision, 10 December 2026
+
+The owner's latest presentation instruction takes precedence over older screen layouts. Use one shared page template: one-line heading and subtitle, brand/date/platform controls, three or four honest KPI tiles, a full-width primary visual and white section cards on a twelve-column grid. All text belongs in a card or header; longer explanations belong in tooltips or drawers. Unknown period changes are unavailable, never invented. Empty states have an icon, one sentence and one action.
+
+The main sidebar contains Overview, TikTok, Competitors, Creatives, Creators, Territories and Reports. Settings at the bottom contains data status, budgets, tests/preparation, accuracy and labelling. Main screens link to it using Up to date, Collecting or Needs attention. Keep existing data, route filters, comparisons and validation gates unchanged. Use navy #0C1F97, white, geometric sans typography, restrained teal/cyan accents, #E6E8F0 borders, twelve-pixel radii, twenty-pixel card padding and twenty-four-pixel gaps. Check 1440, 1280, 768 and 390 pixels.

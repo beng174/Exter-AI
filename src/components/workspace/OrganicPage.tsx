@@ -1,3 +1,4 @@
+import {CleanEmpty} from "../ui/PageTemplate";
 import {CreativeProfilePanel} from "../ui/CreativeProfile";
 import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
@@ -377,20 +378,19 @@ export function OrganicPage({
     return (
       <div className="reference-page organic-page">
         <PageHeader
-          title="Organic"
+          title="TikTok"
           subtitle="Public posts and creator mentions."
         />
         <SectionCard title="Public posts">
-          <p className="reference-muted">
-            Sample organic tracking is unavailable. Collection is disabled.
-          </p>
+          <CleanEmpty sentence="Sample public posts are not available yet." action={`/?view=creatives&brandId=${workspaceId}&demo=1`} label="Explore ads"/>
         </SectionCard>
       </div>
     );
   return (
     <div className="reference-page organic-page">
       <PageHeader
-        title="Organic"
+        title="TikTok"
+        metrics={[{label:'Public posts',value:data?.summary.posts,basis:'Observed'},{label:'Views',value:data?.summary.views,basis:'Observed'},{label:'Engagement rate',value:data?.summary.engagement==null?null:number(data.summary.engagement)+'%',basis:'Observed'},{label:'Posts per week',value:data?.summary.posts||data?.summary.lastCheck?data.summary.frequency:null,basis:'Observed'}]}
         subtitle={
           data
             ? `${ukDate(data.from)} to ${ukDate(data.to)} · public posts`
@@ -402,25 +402,11 @@ export function OrganicPage({
           </button>
         }
       />
-      <div className="organic-source-pills">
-        <span>
-          Public posts <DataLabel basis="Observed" />
-        </span>
-        <span>Partnership register · EEA only</span>
-      </div>
-      {error && (
-        <p role="status" className="reference-muted">
-          {error}{" "}
-          <button className="text-button" onClick={refresh}>
-            Retry
-          </button>
-        </p>
-      )}
       {!data ? (
-        <p className="reference-muted">Reading saved public posts.</p>
+        <SectionCard title="Public posts">{error?<CleanEmpty sentence="Public posts are temporarily unavailable." action={refresh} label="Try again"/>:<p role="status">Loading public posts…</p>}</SectionCard>
       ) : (
         <>
-          <div className="organic-filters" aria-label="Organic post filters">
+          <SectionCard title="Post filters"><div className="organic-filters" aria-label="Organic post filters">
             <label>
               Brand
               <select
@@ -507,44 +493,8 @@ export function OrganicPage({
               Clear filters
             </button>
           </div>
-          <div className="organic-metrics">
-            {[
-              { name: "Saved posts", value: data.summary.posts, query: {} },
-              { name: "Views", value: data.summary.views, query: {} },
-              {
-                name: "Engagement rate",
-                value: data.summary.engagement,
-                unit: "%",
-                query: {},
-              },
-              {
-                name: "Posts per week",
-                value:
-                  data.summary.posts || data.summary.lastCheck
-                    ? data.summary.frequency
-                    : null,
-                query: {},
-              },
-            ].map((tile) => (
-              <button
-                className="organic-metric"
-                key={tile.name}
-                onClick={() =>
-                  document
-                    .getElementById("organic-posts")
-                    ?.scrollIntoView({ behavior: "smooth" })
-                }
-              >
-                <span>{tile.name}</span>
-                <strong>
-                  {number(tile.value)}
-                  {tile.value !== null ? tile.unit || "" : ""}
-                </strong>
-                <DataLabel basis="Observed" />
-              </button>
-            ))}
-          </div>
-          <details className="workspace-data-note">
+</SectionCard>
+          <details className="workspace-data-note clean-collapse">
             <summary>About this data</summary>
             <p>{data.coverage}</p>
             <p>
@@ -937,11 +887,7 @@ export function OrganicPage({
             )}
             <MetaLine {...meta} />
           </SectionCard>
-          <OrganicAccounts
-            workspaceId={workspaceId}
-            data={data}
-            refresh={refresh}
-          />
+
         </>
       )}
     </div>

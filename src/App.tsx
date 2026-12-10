@@ -1,3 +1,7 @@
+import {WorkspaceStatus} from "./components/ui/WorkspaceStatus";
+import {SettingsWorkspace} from "./components/workspace/SettingsWorkspace";
+import {DateControl} from "./components/ui/DateControl";
+import {navigateHref} from "./navigation";
 import {TerritoriesPage} from "./components/decision/TerritoriesPage";
 import {DecisionPresentation} from "./components/decision/Presentation";
 import {OrganicPage} from './components/workspace/OrganicPage';
@@ -12,20 +16,15 @@ import { Sidebar } from "./components/Sidebar";
 import { PageHeader, PageHeaderContext } from "./components/ui/PageHeader";
 import { ResearchWorkspace, REBUILT_RESEARCH_VIEWS } from "./components/research/ResearchWorkspace";
 import { CreativeBrowserPage } from "./components/creatives/CreativeBrowserPage";
-import { AccuracyPage } from "./components/workspace/AccuracyPage";
 import { ActionWorkspace, ACTION_VIEWS } from "./components/workspace/ActionWorkspace";
-import { DemoPreparation } from "./components/DemoPreparation";
-import { PatternLabelControls } from "./components/PatternLabelControls";
 
-import { GeminiSmokeTest } from "./components/GeminiSmokeTest";
-import { LabellingTool } from "./components/LabellingTool";
-import { InfrastructureStatus } from "./components/InfrastructureStatus";
 import { BrandDemoReport } from "./components/BrandDemoReport";
 import { BrandLogo } from "./components/BrandLogo";
 import { BrandIdentityProvider, BrandMark, BrandName } from "./components/ui/BrandIdentity";
 import "./shell.css";
 import "./reference.css";
 import "./alignment.css";
+import "./clean.css";
 
 function BrandModal({
   brands,
@@ -171,17 +170,19 @@ function WorkspaceApp() {
     scopeLinks();const observer=new MutationObserver(scopeLinks);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["href"]});
     document.addEventListener("click",keepSample,true);return()=>{observer.disconnect();document.removeEventListener("click",keepSample,true);};
   },[demoEnabled]);
-  function select(b:Brand){navigateTo("brands",b.id);setBrandOpen(false);}
-  const context=route.id==="data"?"Settings":route.id==="brands"?"Research":<><BrandName name={brand?.name||"Workspace"} size={32}/> · {current.group}</>;
-  const utility=route.id!=="ask"?<button className="reference-ask icon-button" aria-label="Ask Exter" title="Ask Exter" onClick={()=>navigate("ask")}><MessageSquareText size={18}/></button>:null;
+  function select(b:Brand){navigateTo("overview",b.id);setBrandOpen(false);}
+  const isSettings=['settings','data','accuracy','labelling','brands'].includes(route.id);
+  const filterChange=(patch:Record<string,string>)=>{const url=new URL(window.location.href);url.searchParams.delete('offset');for(const [key,value]of Object.entries(patch)){if(value&&value!=='all')url.searchParams.set(key,value);else url.searchParams.delete(key);}navigateHref(url);};
+  const controls=<><button className="clean-brand-switch" onClick={()=>setBrandOpen(true)} aria-label="Switch brand"><BrandMark name={brand?.name||'Workspace'} size={32} nameBeside/><span>{brand?.name||'Choose brand'}{brand?.mode==='demo'&&<small>Sample</small>}</span><ChevronRight size={14}/></button><DateControl from={route.url.searchParams.get('from')} to={route.url.searchParams.get('to')} label="Date range" onChange={filterChange}/><label className="clean-platform">Platform<select aria-label="Platform" value={route.url.searchParams.get('platform')||'all'} onChange={e=>filterChange({platform:e.target.value})}><option value="all">{["overview","competitors","formats","patterns","winners","briefs","audience"].includes(route.id)?"Auto platform":"All platforms"}</option><option value="Meta">Meta</option><option value="TikTok">TikTok</option></select></label></>;
+  const status=<WorkspaceStatus key={brandId} workspace={brandId} sample={demoEnabled}/>;
   return <BrandIdentityProvider brands={brands} brandId={brandId}><div className="app-shell reference-shell">
     <Sidebar brand={brand} brandId={brandId} current={route.id} demo={demoEnabled} open={menuOpen} onNavigate={navigate} onSwitchBrand={()=>setBrandOpen(true)} onHelp={()=>setHelpOpen(true)} onClose={()=>setMenuOpen(false)}/>
     {menuOpen&&<button className="ui-mobile-scrim" aria-label="Close navigation" onClick={()=>setMenuOpen(false)}/>}
-    <div className="main-shell"><header className="topbar"><div className="breadcrumb"><button className="icon-button mobile-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} aria-controls="main-sidebar" onClick={()=>setMenuOpen(!menuOpen)}><Menu size={21}/></button><span>{current.group}</span><ChevronRight size={14}/><strong>{current.label}</strong></div>{utility}</header>
-      <DecisionPresentation view={route.id} workspace={brandId} sample={demoEnabled}><PageHeaderContext.Provider value={{eyebrow:context,demo:demoEnabled,utility}}><main className="reference-ui" data-screen={route.id}>
+    <div className="main-shell"><button className="icon-button mobile-menu clean-mobile-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} aria-controls="main-sidebar" onClick={()=>setMenuOpen(!menuOpen)}><Menu size={21}/></button>
+      <DecisionPresentation view={route.id} workspace={brandId} sample={demoEnabled}><PageHeaderContext.Provider value={{demo:demoEnabled,controls,status,title:isSettings?'Settings':route.id==='overview'?'Overview':route.id==='tiktok'?'TikTok':undefined}}><main className="reference-ui clean-ui" data-screen={route.id}>
       {error&&<div className="workspace-status-banner" role="alert"><span>{error}</span><button className="button secondary" aria-label="Retry brand list" disabled={brandBusy} onClick={()=>setBrandRevision(value=>value+1)}>{brandBusy?"Retrying…":"Retry"}</button></div>}
-      {route.id==="territories"?<TerritoriesPage key={brandId} workspaceId={brandId} sample={demoEnabled}/>:route.id==="organic"?<OrganicPage key={brandId} workspaceId={brandId} sample={demoEnabled}/>:route.id==="accuracy"?<AccuracyPage key={brandId} workspaceId={brandId}/>: (REBUILT_RESEARCH_VIEWS as readonly string[]).includes(route.id)?<ResearchWorkspace key={brandId} brandId={brandId} brands={brands} route={route} onManageBrands={()=>setBrandOpen(true)}/>:route.id==="creatives"||route.id==="creative"?<CreativeBrowserPage key={brandId} brandId={brandId} route={route} refresh={0}/>:ACTION_VIEWS.includes(route.id)?<ActionWorkspace key={brandId} brandId={brandId} brand={brand} route={route}/>:page==="settings"&&demoEnabled?<div className="reference-page"><PageHeader title="Tests and preparation" subtitle="Sample workspace is read-only."/><p>Collection and analysis are disabled for sample data.</p></div>:page==="settings"?<div className="reference-page"><PageHeader title="Tests and preparation" subtitle="Existing collection, website evidence and analysis controls."/><nav className="settings-shortcuts" aria-label="Settings sections"><a href="#brand-demo-preparation">Website evidence & client demo</a><a href="#pattern-labels">Pattern labels</a><a href={`/?view=competitors&brandId=${encodeURIComponent(brandId)}`}>Competitors</a><a href={`/?view=data&brandId=${encodeURIComponent(brandId)}#monthly-budgets`}>Budgets and schedule</a><a href="#gemini-smoke-test">Gemini smoke test</a></nav><DemoPreparation key={brandId} brandId={brandId} onBrandChange={id=>navigateTo("settings",id)}/><PatternLabelControls brandId={brandId}/><GeminiSmokeTest/></div>:page==="labelling"&&demoEnabled?<div className="reference-page"><PageHeader title="Labelling" subtitle="Sample workspace is read-only."/><p>Sample labels are fixed fixture values.</p></div>:page==="labelling"?<div className="reference-page"><PageHeader title="Labelling" subtitle="Review saved source ads."/><LabellingTool brandId={brandId}/></div>:page==="demo"&&demoEnabled?<ActionWorkspace key={brandId} brandId={brandId} brand={brand} route={{...route,id:"reports",screen:"reports"}}/>:page==="demo"?<BrandDemoReport brandId={brandId}/>:null}
-      {(page!=="demo"||demoEnabled)&&<footer className="main-footer"><span className="footer-logo">Exter AI</span><details className="workspace-data-note" id="about-data"><summary><CircleHelp size={14}/> About this data</summary><p>{demoEnabled?"Fictional sample data from Exter’s approved designs. These illustrative scores, metrics and answers are fixed fixtures, not live verification. Actions cannot run providers, analysis, sync, collection or budget spending.":"Saved source observations only. Unknown values remain unavailable. Public ad activity does not establish sales or performance. Both live checks are still awaiting account-owner confirmation; owned sync remains off unless separately enabled."}</p><div id="screen-caveats"/><InfrastructureStatus/></details></footer>}
+      {isSettings?<SettingsWorkspace key={brandId} brandId={brandId} brand={brand} brands={brands} route={route} sample={demoEnabled} onManageBrands={()=>setBrandOpen(true)}/>:route.id==="territories"?<TerritoriesPage key={brandId} workspaceId={brandId} sample={demoEnabled}/>:route.id==="tiktok"?<OrganicPage key={brandId} workspaceId={brandId} sample={demoEnabled}/>: (REBUILT_RESEARCH_VIEWS as readonly string[]).includes(route.id)?<ResearchWorkspace key={brandId} brandId={brandId} brands={brands} route={route} onManageBrands={()=>setBrandOpen(true)}/>:route.id==="creatives"||route.id==="creative"?<CreativeBrowserPage key={brandId} brandId={brandId} route={route} refresh={0}/>:ACTION_VIEWS.includes(route.id)?<ActionWorkspace key={brandId} brandId={brandId} brand={brand} route={route}/>:page==="demo"&&demoEnabled?<ActionWorkspace key={brandId} brandId={brandId} brand={brand} route={{...route,id:"reports",screen:"reports"}}/>:page==="demo"?<BrandDemoReport brandId={brandId}/>:null}
+      <footer className="main-footer"><span className="footer-logo">Exter AI</span><details className="workspace-data-note" id="about-data"><summary><CircleHelp size={14}/> About this data</summary><p>{demoEnabled?'Fictional sample data. Actions are read-only.':'Public ad activity does not establish sales.'}</p><div id="screen-caveats"/><a href={`/?view=settings&section=data&brandId=${brandId}`}>Data status</a></details></footer>
       </main></PageHeaderContext.Provider></DecisionPresentation>
     </div>
     {brandOpen&&<BrandModal brands={brands} current={brandId} onClose={()=>setBrandOpen(false)} onSelect={select} onCreated={b=>{setBrands(list=>[...list.filter(item=>item.id!==b.id),b]);select(b);}}/>}

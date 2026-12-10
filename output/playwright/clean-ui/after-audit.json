@@ -1,0 +1,343 @@
+{
+  "screens": [
+    {
+      "page": "Overview",
+      "width": 1440,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 4
+    },
+    {
+      "page": "Competitors",
+      "width": 1440,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 4
+    },
+    {
+      "page": "Creatives",
+      "width": 1440,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "CreativeDetail",
+      "width": 1440,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Creators",
+      "width": 1440,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Territories",
+      "width": 1440,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Reports",
+      "width": 1440,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Overview",
+      "width": 1280,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 4
+    },
+    {
+      "page": "Competitors",
+      "width": 1280,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 4
+    },
+    {
+      "page": "Creatives",
+      "width": 1280,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "CreativeDetail",
+      "width": 1280,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Creators",
+      "width": 1280,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Territories",
+      "width": 1280,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Reports",
+      "width": 1280,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Overview",
+      "width": 768,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 4
+    },
+    {
+      "page": "Competitors",
+      "width": 768,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 4
+    },
+    {
+      "page": "Creatives",
+      "width": 768,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "CreativeDetail",
+      "width": 768,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Creators",
+      "width": 768,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Territories",
+      "width": 768,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Reports",
+      "width": 768,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Overview",
+      "width": 390,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 4
+    },
+    {
+      "page": "Competitors",
+      "width": 390,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 4
+    },
+    {
+      "page": "Creatives",
+      "width": 390,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "CreativeDetail",
+      "width": 390,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Creators",
+      "width": 390,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Territories",
+      "width": 390,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Reports",
+      "width": 390,
+      "empty": false,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Overview",
+      "width": 1440,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 4
+    },
+    {
+      "page": "Competitors",
+      "width": 1440,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 4
+    },
+    {
+      "page": "Creatives",
+      "width": 1440,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "CreativeDetail",
+      "width": 1440,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Creators",
+      "width": 1440,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Territories",
+      "width": 1440,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Reports",
+      "width": 1440,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Overview",
+      "width": 390,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 4
+    },
+    {
+      "page": "Competitors",
+      "width": 390,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 4
+    },
+    {
+      "page": "Creatives",
+      "width": 390,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "CreativeDetail",
+      "width": 390,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Creators",
+      "width": 390,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Territories",
+      "width": 390,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    },
+    {
+      "page": "Reports",
+      "width": 390,
+      "empty": true,
+      "horizontalOverflow": false,
+      "headers": 1,
+      "kpis": 3
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "note": "Fictional API-shaped fixtures, no live verification."
+}

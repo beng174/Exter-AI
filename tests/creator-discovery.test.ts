@@ -1,3 +1,6 @@
+import {mock} from "node:test";
+// This suite uses the recorded November profiles, not the execution date.
+mock.timers.enable({apis:["Date"],now:Date.parse("2026-11-10T12:00:00Z")});
 import test from "node:test";
 import assert from "node:assert/strict";
 import { creatorHandle, followerTier, engagementMetrics, evaluateCreator, ukCreatorSignals, creatorPrecision, parseCreatorLabels, nextCreatorRefresh, matchesCreator, creatorCsv, scrubCreatorText, businessEmail } from "../shared/creator-discovery.js";

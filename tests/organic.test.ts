@@ -290,7 +290,7 @@ test("OR-02 paid plan caps, completed dates and own-profile inputs are explicit"
   assert.equal(lookups[0].input.shouldDownloadVideos, false);
   assert.equal(
     resolveNavigation("/?view=organic&brandId=workspace&author=river").id,
-    "organic",
+    "tiktok",
   );
   assert(navigation.find((n) => n.id === "organic")?.ready);
 });

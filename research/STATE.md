@@ -1495,3 +1495,10 @@ the low-cost kernel remains paused.
 - Preceding worker/competitor repair #49 passed 711 unit tests, 189 local
   infrastructure tests and green final-head CI at 5e88ab2. Both owned live gates
   remain open. Production ION8 outcomes still require observation after deploy.
+
+
+## Clean presentation, 10 December 2026
+
+The feat/clean-ui presentation pass uses one shared header/KPI template, seven sidebar items and a Settings hub. Overview, Competitors, Creatives, Creative detail, Creators, Territories and Reports have responsive white cards and Manrope typography. The existing TikTok view adopts the header; the separate TikTok branch owns its new content. See docs/CLEAN-PAGE-TEMPLATE.md and output/playwright/clean-ui/README.md.
+
+Fixture verification: 721 unit tests; check, build and secrets:check pass. Browser QA covers 42 populated/empty view-width cases and navigation/disclosure interactions. No server, shared formulas, database, provider configuration or dependency changed. Fixtures are not live verification; all existing account and validation gates remain unchanged.

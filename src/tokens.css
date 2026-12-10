@@ -1,19 +1,19 @@
 /* Exter tokens: accents are not body text colours. */
 :root {
-  --exter-blue: #0c1f96;
-  --exter-navy: #111b38;
+  --exter-blue: #0c1f97;
+  --exter-navy: #0c1f97;
   --exter-teal: #00c0cb;
-  --exter-mint: #00dfb8;
+  --exter-mint: #01dfb8;
   --green: #1f2937;
-  --serif: Inter, sans-serif;
+  --serif: Manrope, sans-serif;
   --text: #1f2937;
-  --muted: #515b6b;
-  --line-soft: #e5e7eb;
+  --muted: #6b7280;
+  --line-soft: #e6e8f0;
   --surface-muted: #f3f4f6;
   --type-table: 14px;
   --type-meta: 12px;
   --target-min: 44px;
-  --line: #d6dbe3;
+  --line: #e6e8f0;
   --canvas: #ffffff;
   --surface: #ffffff;
   --surface-subtle: #f8fafc;
@@ -37,5 +37,5 @@
   --space-3: 24px;
   --space-4: 32px;
   --card-radius: 12px;
-  --card-shadow: 0 1px 2px #111b3808;
+  --card-shadow: none;
 }
