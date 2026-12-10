@@ -1,16 +1,28 @@
+import {ResearchEmpty} from '../src/components/ui/ResearchLoading.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createElement as h} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {KpiStrip,PageTemplate,CleanEmpty} from '../src/components/ui/PageTemplate.js';
+import {KpiStrip,PageTemplate,CleanEmpty,formatKpi} from '../src/components/ui/PageTemplate.js';
 import {resolveNavigation,visibleNavigation} from '../src/navigation.js';
 const render=(component:any,props:any)=>renderToStaticMarkup(h(component,props));
-test('headline KPIs preserve observed zero and unknown values without invented period changes',()=>{
+test('headline KPIs preserve zero, use a quiet missing value, and omit absent comparisons',()=>{
  const html=render(KpiStrip,{metrics:[{label:'Ads',value:0,basis:'Observed'},{label:'Reach',value:null,basis:'Observed'},{label:'New ads',value:12345,change:'+20 vs previous period'}]});
- assert.match(html,/>0<\/strong>/);assert.match(html,/>Unavailable<\/strong>/);assert.match(html,/>12,345<\/strong>/);
- assert.equal((html.match(/Previous period unavailable/g)||[]).length,2);assert.match(html,/\+20 vs previous period/);
- assert.throws(()=>render(KpiStrip,{metrics:[]}),/three or four/);
- assert.throws(()=>render(KpiStrip,{metrics:Array.from({length:5},()=>({label:'Extra',value:1}))}),/three or four/);
+ assert.match(html,/>0<\/strong>/);assert.match(html,/data-empty="true"><span aria-hidden="true">–<\/span>/);assert.match(html,/>12,345<\/strong>/);
+ assert.equal((html.match(/No data yet/g)||[]).length,1);assert.ok(!html.includes('Previous period unavailable'));assert.ok(!html.includes('clean-kpi-basis'));assert.match(html,/\+20 vs previous period/);
+ assert.match(html,/role="tooltip">Basis: Observed/);assert.match(html,/role="tooltip">Basis: Unavailable/);
+ for(const missing of [undefined,NaN,Infinity,'Unavailable','unknown'])assert.equal(formatKpi(missing),'–');
+ assert.equal(formatKpi(0),'0');assert.throws(()=>render(KpiStrip,{metrics:Array.from({length:5},()=>({label:'Extra',value:1}))}),/at most four/);
+});
+test('inapplicable KPIs disappear without padding the strip with made-up values',()=>{
+ const html=render(KpiStrip,{metrics:[{label:'Ads',value:0},{label:'Reach',value:null},{label:'Working Score',value:null,applicable:false}]});
+ assert.ok(!html.includes('Working Score'));assert.match(html,/data-count="2"/);assert.equal((html.match(/class="clean-kpi"/g)||[]).length,2);
+ assert.equal(render(KpiStrip,{metrics:[{label:'Working Score',value:null,applicable:false}]}),'');
+ assert.equal(render(KpiStrip,{metrics:[]}),'');
+});
+test('research recovery links to the selected competitor manager, including sample scope',()=>{
+ const html=render(ResearchEmpty,{workspace:'workspace & one',sample:true});
+ assert.match(html,/Add competitors/);assert.match(html,/view=settings&amp;section=brand&amp;brandId=workspace%20%26%20one&amp;demo=1#competitor-setup/);
 });
 test('the standalone page contract gives the incoming TikTok page the same header and strip',()=>{
  const html=render(PageTemplate,{title:'TikTok',subtitle:'Public posts and ads.',controls:h('button',null,'Switch brand'),metrics:[{label:'Posts',value:12},{label:'Views',value:30000},{label:'Engagement',value:'4%'}],primary:h('section',{'aria-label':'Top posts'},'Posts'),children:h('section',null,'Formats')});

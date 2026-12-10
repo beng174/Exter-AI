@@ -1,3 +1,4 @@
+import {ResearchLoading,ResearchEmpty} from "../ui/ResearchLoading";
 import {CleanEmpty} from "../ui/PageTemplate";
 import {CreativeProfilePanel} from "../ui/CreativeProfile";
 import { useEffect, useState } from "react";
@@ -403,7 +404,9 @@ export function OrganicPage({
         }
       />
       {!data ? (
-        <SectionCard title="Public posts">{error?<CleanEmpty sentence="Public posts are temporarily unavailable." action={refresh} label="Try again"/>:<p role="status">Loading public posts…</p>}</SectionCard>
+        <SectionCard title="Public posts">{error?<ResearchEmpty workspace={workspaceId} sentence="Public posts are temporarily unavailable."/>:<ResearchLoading key={workspaceId+query.toString()} workspace={workspaceId} message="Loading public posts…"/>}</SectionCard>
+      ) : !data.total&&!data.posts.length ? (
+        <SectionCard title="Public posts"><ResearchEmpty workspace={workspaceId} sentence="No public posts are available yet."/></SectionCard>
       ) : (
         <>
           <SectionCard title="Post filters"><div className="organic-filters" aria-label="Organic post filters">
