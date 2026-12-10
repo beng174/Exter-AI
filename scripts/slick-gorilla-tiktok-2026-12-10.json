@@ -1,0 +1,1722 @@
+{
+ "version": "exter-tiktok-snapshot-v1",
+ "observedAt": "2026-12-10T23:50:00.000Z",
+ "source": "Public TikTok profile and post pages, read on 10 Dec 2026",
+ "brands": [
+  {
+   "name": "Slick Gorilla",
+   "domain": "slickgorilla.co.uk",
+   "handle": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "workspace": true,
+   "hashtags": [
+    "slickgorilla"
+   ]
+  },
+  {
+   "name": "BSSET",
+   "domain": "bsset.co.uk",
+   "handle": "bssetofficial",
+   "nick": "BSSET",
+   "hashtags": [
+    "bsset",
+    "keepitbsset"
+   ]
+  },
+  {
+   "name": "Rituals Cosmetics UK",
+   "domain": "rituals.com",
+   "handle": "ritualscosmeticsuk",
+   "nick": "Rituals Cosmetics UK"
+  },
+  {
+   "name": "Nivea UK",
+   "domain": "nivea.co.uk",
+   "handle": "nivea_uk",
+   "nick": "NIVEA UK"
+  },
+  {
+   "name": "L'Oréal Paris UK",
+   "domain": "loreal-paris.co.uk",
+   "handle": "lorealparisuk",
+   "nick": "L'Oréal Paris UK",
+   "hashtags": [
+    "lorealparisuk"
+   ]
+  }
+ ],
+ "posts": [
+  {
+   "author": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "id": "7664663562664611095",
+   "createTime": 1784568557,
+   "duration": 12,
+   "views": 1600000,
+   "likes": 54900,
+   "comments": 373,
+   "shares": 7670,
+   "saves": 3138,
+   "caption": "Winners only!  @Pau Revelles x @Sky salon",
+   "mentions": [
+    "revellesss_",
+    "skysalon970"
+   ]
+  },
+  {
+   "author": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "id": "7626823175929629974",
+   "createTime": 1775758154,
+   "duration": 28,
+   "views": 1700000,
+   "likes": 10100,
+   "comments": 281,
+   "shares": 8225,
+   "saves": 1075,
+   "caption": "Rate this cut out of 10? 🫣 ✂️ @m4gicboom_",
+   "mentions": [
+    "m4gicboom_"
+   ]
+  },
+  {
+   "author": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "id": "7437587661910576416",
+   "createTime": 1731698334,
+   "duration": 0,
+   "views": 416200,
+   "likes": 13100,
+   "comments": 101,
+   "shares": 378,
+   "saves": 850,
+   "caption": "We gave the goat & his team Slick trims 🐐⚽️🇵🇹@Vieira the Barber #cristianoronaldo #ronaldo #polandvsportugal #cr7 #football",
+   "mentions": [
+    "vieiratheportuguese"
+   ],
+   "kind": "photo"
+  },
+  {
+   "author": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "id": "7717769443647999254",
+   "createTime": 1796933231,
+   "duration": 33,
+   "views": 245,
+   "likes": 27,
+   "comments": 1,
+   "shares": 0,
+   "saves": 0,
+   "caption": "The flow speaks for itself 🤝 @Lucio Marques",
+   "mentions": [
+    "hairbydurden"
+   ]
+  },
+  {
+   "author": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "id": "7717651314871946518",
+   "createTime": 1796905729,
+   "duration": 20,
+   "views": 403,
+   "likes": 29,
+   "comments": 0,
+   "shares": 0,
+   "saves": 0,
+   "caption": "The best Christmas presents for him 🎄",
+   "mentions": []
+  },
+  {
+   "author": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "id": "7717256237624085782",
+   "createTime": 1796813744,
+   "duration": 27,
+   "views": 1262,
+   "likes": 74,
+   "comments": 4,
+   "shares": 0,
+   "saves": 3,
+   "caption": "Valverde getting ready for the Real Madrid vs arsenal match. What are your predictions? 🏆 #arsenal #madrid",
+   "mentions": []
+  },
+  {
+   "author": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "id": "7716191698623302935",
+   "createTime": 1796565888,
+   "duration": 41,
+   "views": 813,
+   "likes": 29,
+   "comments": 5,
+   "shares": 1,
+   "saves": 0,
+   "caption": "",
+   "mentions": []
+  },
+  {
+   "author": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "id": "7716191533300501782",
+   "createTime": 1796565848,
+   "duration": 11,
+   "views": 988,
+   "likes": 26,
+   "comments": 1,
+   "shares": 0,
+   "saves": 1,
+   "caption": "Quick and easy styling",
+   "mentions": []
+  },
+  {
+   "author": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "id": "7715398954837462294",
+   "createTime": 1796381313,
+   "duration": 0,
+   "views": 1001,
+   "likes": 23,
+   "comments": 0,
+   "shares": 0,
+   "saves": 2,
+   "caption": "",
+   "mentions": [],
+   "kind": "photo"
+  },
+  {
+   "author": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "id": "7715112255607655702",
+   "createTime": 1796314558,
+   "duration": 14,
+   "views": 998,
+   "likes": 24,
+   "comments": 2,
+   "shares": 1,
+   "saves": 1,
+   "caption": "A classic cut 💇‍♂️ @Puzik.Barbershop",
+   "mentions": [
+    "puzik.barbershop"
+   ]
+  },
+  {
+   "author": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "id": "7715068854493252886",
+   "createTime": 1796304452,
+   "duration": 13,
+   "views": 1432,
+   "likes": 43,
+   "comments": 0,
+   "shares": 0,
+   "saves": 0,
+   "caption": "@Lucio Marques",
+   "mentions": [
+    "hairbydurden"
+   ]
+  },
+  {
+   "author": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "id": "7714724989202615574",
+   "createTime": 1796224394,
+   "duration": 0,
+   "views": 811,
+   "likes": 32,
+   "comments": 4,
+   "shares": 0,
+   "saves": 1,
+   "caption": "Turns out we’ve had great hair on repeat all year",
+   "mentions": [],
+   "kind": "photo"
+  },
+  {
+   "author": "slickgorilla",
+   "nick": "Slick Gorilla",
+   "id": "7714682448809938198",
+   "createTime": 1796214495,
+   "duration": 20,
+   "views": 1877,
+   "likes": 62,
+   "comments": 1,
+   "shares": 2,
+   "saves": 3,
+   "caption": "From old school Justin Bieber to mid taper 🤝 @Puzik.Barbershop",
+   "mentions": [
+    "puzik.barbershop"
+   ]
+  },
+  {
+   "author": "bssetofficial",
+   "nick": "BSSET",
+   "id": "7506246635312254230",
+   "createTime": 1747684239,
+   "duration": 46,
+   "views": 1100000,
+   "likes": 21000,
+   "comments": 154,
+   "shares": 904,
+   "saves": 2935,
+   "caption": "Make sure you don’t miss out! 🔥 #BSSET #KeepItBSSET #curlyhair #curlcream",
+   "mentions": []
+  },
+  {
+   "author": "bssetofficial",
+   "nick": "BSSET",
+   "id": "7717674865913810209",
+   "createTime": 1796930940,
+   "duration": 33,
+   "views": 1975,
+   "likes": 81,
+   "comments": 2,
+   "shares": 0,
+   "saves": 4,
+   "caption": "Why’s it so hard to give things out for free 😭😣",
+   "mentions": []
+  },
+  {
+   "author": "bssetofficial",
+   "nick": "BSSET",
+   "id": "7717673755257883937",
+   "createTime": 1796927100,
+   "duration": 35,
+   "views": 2735,
+   "likes": 120,
+   "comments": 6,
+   "shares": 0,
+   "saves": 3,
+   "caption": "What city should we visit next? 🤔 #bsset #keepitbsset",
+   "mentions": []
+  },
+  {
+   "author": "bssetofficial",
+   "nick": "BSSET",
+   "id": "7717654103924526358",
+   "createTime": 1796918400,
+   "duration": 35,
+   "views": 970,
+   "likes": 85,
+   "comments": 4,
+   "shares": 0,
+   "saves": 0,
+   "caption": "Styling a stranger using BSSET Texture Powder and Pomade 💚 #bsset #keepitbsset",
+   "mentions": []
+  },
+  {
+   "author": "bssetofficial",
+   "nick": "BSSET",
+   "id": "7716931618966981910",
+   "createTime": 1796889600,
+   "duration": 8,
+   "views": 17500,
+   "likes": 1207,
+   "comments": 15,
+   "shares": 18,
+   "saves": 63,
+   "caption": "Real ballers use BSSET #bsset #keepitbsset",
+   "mentions": []
+  },
+  {
+   "author": "bssetofficial",
+   "nick": "BSSET",
+   "id": "7716915889018522902",
+   "createTime": 1796803200,
+   "duration": 14,
+   "views": 34900,
+   "likes": 130,
+   "comments": 4,
+   "shares": 6,
+   "saves": 11,
+   "caption": "The process vs the result 👀  #bsset #keepitbsset",
+   "mentions": []
+  },
+  {
+   "author": "bssetofficial",
+   "nick": "BSSET",
+   "id": "7716902094904610070",
+   "createTime": 1796731296,
+   "duration": 9,
+   "views": 9144,
+   "likes": 55,
+   "comments": 2,
+   "shares": 0,
+   "saves": 8,
+   "caption": "Actually the best feeling >> #bsset #keepitbsset",
+   "mentions": []
+  },
+  {
+   "author": "bssetofficial",
+   "nick": "BSSET",
+   "id": "7716699917913165089",
+   "createTime": 1796724000,
+   "duration": 34,
+   "views": 4873,
+   "likes": 35,
+   "comments": 0,
+   "shares": 0,
+   "saves": 3,
+   "caption": "BSSET Pomade for Medium hold with shine, volume and texture 🔥 #bsset #keepitbsset",
+   "mentions": []
+  },
+  {
+   "author": "bssetofficial",
+   "nick": "BSSET",
+   "id": "7716679966552771873",
+   "createTime": 1796679569,
+   "duration": 11,
+   "views": 5308,
+   "likes": 58,
+   "comments": 7,
+   "shares": 2,
+   "saves": 13,
+   "caption": "Th craziest 3 years we could have ever imagined ❤️ This is only the start of the journey  #bsset #keepitbsset",
+   "mentions": []
+  },
+  {
+   "author": "bssetofficial",
+   "nick": "BSSET",
+   "id": "7716660126500932903",
+   "createTime": 1796674948,
+   "duration": 16,
+   "views": 7238,
+   "likes": 28,
+   "comments": 1,
+   "shares": 2,
+   "saves": 6,
+   "caption": "Limited time deal on 3 BSSET Curl creams 🛒🔥 #bsset #keepitbsset",
+   "mentions": []
+  },
+  {
+   "author": "bssetofficial",
+   "nick": "BSSET",
+   "id": "7716269914230705447",
+   "createTime": 1796584095,
+   "duration": 17,
+   "views": 12800,
+   "likes": 84,
+   "comments": 4,
+   "shares": 3,
+   "saves": 8,
+   "caption": "Myth busting 🔫  #bsset #keepitbsset",
+   "mentions": []
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "nick": "Rituals Cosmetics UK",
+   "id": "7716936443490323734",
+   "createTime": 1796739288,
+   "duration": 7,
+   "views": 2939,
+   "likes": 62,
+   "comments": 4,
+   "shares": 2,
+   "saves": 2,
+   "caption": "Dear Santa, please take notes ✍️ Join us LIVE tomorrow at 4:30pm UK time for a little holiday shopping! Expect gifting inspo, exclusive offers, giveaways, and more! 👀🎁 #Rituals #Livestream #HolidayGifting",
+   "mentions": []
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "nick": "Rituals Cosmetics UK",
+   "id": "7716607135420878102",
+   "createTime": 1796662615,
+   "duration": 14,
+   "views": 1823,
+   "likes": 36,
+   "comments": 2,
+   "shares": 1,
+   "saves": 3,
+   "caption": "We might have just solved your gifting dilemma 👀🎁  Tune in for our Holiday Gifting livestream on 09/12 at 4:30 PM UK time for exclusive deals, giveaways, and more! #Livestream #Rituals #HolidayGifting",
+   "mentions": []
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "nick": "Rituals Cosmetics UK",
+   "id": "7715475601322265878",
+   "createTime": 1796399156,
+   "duration": 11,
+   "views": 1634,
+   "likes": 44,
+   "comments": 4,
+   "shares": 1,
+   "saves": 5,
+   "caption": "Sending this to anyone who’s asked what I want as a holiday gift 🙂‍↕️🎁 Join us live on 9 December at 4:30 PM UK time for gifting inspiration, exclusive live-only offers, giveaways, and more! #Livestream #Rituals",
+   "mentions": []
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "nick": "Rituals Cosmetics UK",
+   "id": "7715074116302277910",
+   "createTime": 1796305682,
+   "duration": 8,
+   "views": 1818,
+   "likes": 21,
+   "comments": 0,
+   "shares": 1,
+   "saves": 3,
+   "caption": "At least we’ve got our priorities straight 💅 Holiday shopping, exclusive offers, and giveaways you won’t want to miss! Register for our LIVE on 9 December at 4:30 PM UK time! 👀🎁 #Rituals #Livestream #HolidayGifting",
+   "mentions": []
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "nick": "Rituals Cosmetics UK",
+   "id": "7714743408467676439",
+   "createTime": 1796228681,
+   "duration": 18,
+   "views": 566,
+   "likes": 10,
+   "comments": 1,
+   "shares": 0,
+   "saves": 0,
+   "caption": "A very busy evening of staying in 😌 #Rituals #Beauty",
+   "mentions": []
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "nick": "Rituals Cosmetics UK",
+   "id": "7714362141830122774",
+   "createTime": 1796139908,
+   "duration": 17,
+   "views": 1691,
+   "likes": 53,
+   "comments": 1,
+   "shares": 6,
+   "saves": 5,
+   "caption": "Make your gift unforgettable✨ Enjoy complimentary engraving at selected stores from 4th–6th December when you spend £55/€55.",
+   "mentions": [
+    "pamelanic0le"
+   ]
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "nick": "Rituals Cosmetics UK",
+   "id": "7713993433752407318",
+   "createTime": 1796054062,
+   "duration": 27,
+   "views": 2285,
+   "likes": 19,
+   "comments": 0,
+   "shares": 2,
+   "saves": 2,
+   "caption": "Still haven’t got your Advent Calendar? 👀 Now’s your chance to get yours with 25% off for a limited time only! 🎁✨ #Advent #Rituals",
+   "mentions": [
+    "sofiaruutu"
+   ]
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "nick": "Rituals Cosmetics UK",
+   "id": "7712874490396445985",
+   "createTime": 1795793538,
+   "duration": 30,
+   "views": 567,
+   "likes": 17,
+   "comments": 1,
+   "shares": 0,
+   "saves": 0,
+   "caption": "Because our four-legged friends deserve their own self-care routine too 🫧🐶 #DogCare #Rituals",
+   "mentions": [
+    "lisaifi"
+   ]
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "nick": "Rituals Cosmetics UK",
+   "id": "7712491803605290262",
+   "createTime": 1795704440,
+   "duration": 11,
+   "views": 4799,
+   "likes": 27,
+   "comments": 1,
+   "shares": 3,
+   "saves": 5,
+   "caption": "It’s happening TODAY! 👀🤭 Join us LIVE at 4PM (UK time) for Black Friday deals, exclusive giveaways & more! Register below 🤍 #Rituals #Livestream #BlackFriday",
+   "mentions": []
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "nick": "Rituals Cosmetics UK",
+   "id": "7712047028599065879",
+   "createTime": 1795600881,
+   "duration": 5,
+   "views": 48900,
+   "likes": 139,
+   "comments": 2,
+   "shares": 5,
+   "saves": 17,
+   "caption": "The hardest part? Choosing which gifts to get 👀🎁 Join us for our Black Friday LIVE on 26th November at 4:30 PM GMT and explore our selection of Rituals gifts",
+   "mentions": []
+  },
+  {
+   "author": "nivea_uk",
+   "nick": "NIVEA UK",
+   "id": "7717337298639244566",
+   "createTime": 1796832617,
+   "duration": 26,
+   "views": 1046,
+   "likes": 50,
+   "comments": 0,
+   "shares": 0,
+   "saves": 3,
+   "caption": "Pocket-sized sun protection for easy top-ups throughout the day ☀️💙  Shop the NIVEA Silky UV Stick SPF50 now at @Boots",
+   "mentions": [
+    "bootsuk"
+   ]
+  },
+  {
+   "author": "nivea_uk",
+   "nick": "NIVEA UK",
+   "id": "7715468122047778070",
+   "createTime": 1796397414,
+   "duration": 37,
+   "views": 847,
+   "likes": 44,
+   "comments": 1,
+   "shares": 1,
+   "saves": 2,
+   "caption": "Skin prep 🤝 NIVEA Soft 💙✨  Find your skincare staple at @Boots",
+   "mentions": [
+    "bootsuk"
+   ]
+  },
+  {
+   "author": "nivea_uk",
+   "nick": "NIVEA UK",
+   "id": "7715390745246584086",
+   "createTime": 1796379402,
+   "duration": 9,
+   "views": 679,
+   "likes": 24,
+   "comments": 0,
+   "shares": 0,
+   "saves": 3,
+   "caption": "For everyone asking what we want this Christmas…👀💙@Boots",
+   "mentions": [
+    "bootsuk"
+   ]
+  },
+  {
+   "author": "nivea_uk",
+   "nick": "NIVEA UK",
+   "id": "7714742721520373014",
+   "createTime": 1796228519,
+   "duration": 27,
+   "views": 700,
+   "likes": 54,
+   "comments": 1,
+   "shares": 0,
+   "saves": 3,
+   "caption": "Ice skating? Completed ✅❄️🕺✨",
+   "mentions": []
+  },
+  {
+   "author": "nivea_uk",
+   "nick": "NIVEA UK",
+   "id": "7712801895089212694",
+   "createTime": 1795776640,
+   "duration": 23,
+   "views": 738,
+   "likes": 30,
+   "comments": 1,
+   "shares": 1,
+   "saves": 3,
+   "caption": "🚨Black Friday is ON!🚨 Your skincare favourite, now for less.💙  Shop now from @amazonuk ✨",
+   "mentions": [
+    "amazonuk"
+   ]
+  },
+  {
+   "author": "nivea_uk",
+   "nick": "NIVEA UK",
+   "id": "7711738840964140310",
+   "createTime": 1795529128,
+   "duration": 10,
+   "views": 992,
+   "likes": 57,
+   "comments": 6,
+   "shares": 0,
+   "saves": 8,
+   "caption": "Our faves this Black Friday - All available on @amazonuk 😀😀",
+   "mentions": [
+    "amazonuk"
+   ]
+  },
+  {
+   "author": "nivea_uk",
+   "nick": "NIVEA UK",
+   "id": "7711341296190786838",
+   "createTime": 1795436567,
+   "duration": 6,
+   "views": 279200,
+   "likes": 613,
+   "comments": 106,
+   "shares": 14,
+   "saves": 45,
+   "caption": "✨ WANT TO WIN A SELECTION OF NIVEA GIFT SETS? To celebrate our Black Friday Sales, we are giving YOU the chance to win a selection of Gift Sets",
+   "mentions": []
+  },
+  {
+   "author": "nivea_uk",
+   "nick": "NIVEA UK",
+   "id": "7710339945755462934",
+   "createTime": 1795203418,
+   "duration": 29,
+   "views": 888,
+   "likes": 18,
+   "comments": 3,
+   "shares": 2,
+   "saves": 3,
+   "caption": "Daily routine sorted ✅ shop now from @Tesco",
+   "mentions": [
+    "tesco"
+   ]
+  },
+  {
+   "author": "nivea_uk",
+   "nick": "NIVEA UK",
+   "id": "7709904761914412310",
+   "createTime": 1795102093,
+   "duration": 20,
+   "views": 932,
+   "likes": 19,
+   "comments": 1,
+   "shares": 4,
+   "saves": 1,
+   "caption": "Your new skincare favourite 👀✨ Available to purchase from @Tesco 🛍️",
+   "mentions": [
+    "tesco"
+   ]
+  },
+  {
+   "author": "nivea_uk",
+   "nick": "NIVEA UK",
+   "id": "7709176625929227542",
+   "createTime": 1794932563,
+   "duration": 31,
+   "views": 6204,
+   "likes": 126,
+   "comments": 3,
+   "shares": 1,
+   "saves": 7,
+   "caption": "Being brave means all different things ❤️🩵💙",
+   "mentions": []
+  },
+  {
+   "author": "lorealparisuk",
+   "nick": "L'Oréal Paris UK",
+   "id": "7716945032380501270",
+   "createTime": 1796741288,
+   "duration": 9,
+   "views": 3235,
+   "likes": 69,
+   "comments": 4,
+   "shares": 2,
+   "saves": 2,
+   "caption": "If the Gold Mask makes you want to dance down the street, we say go for it. #LorealParisUK",
+   "mentions": []
+  },
+  {
+   "author": "lorealparisuk",
+   "nick": "L'Oréal Paris UK",
+   "id": "7716662078345383190",
+   "createTime": 1796679000,
+   "duration": 21,
+   "views": 4057,
+   "likes": 140,
+   "comments": 11,
+   "shares": 4,
+   "saves": 13,
+   "caption": "Who said gold masks were just for special occasions? 👀 our NEW collagen gold masks have officially landed and you can get 4 for £12.",
+   "mentions": []
+  },
+  {
+   "author": "lorealparisuk",
+   "nick": "L'Oréal Paris UK",
+   "id": "7716656593567239446",
+   "createTime": 1796674128,
+   "duration": 20,
+   "views": 3734,
+   "likes": 115,
+   "comments": 10,
+   "shares": 1,
+   "saves": 4,
+   "caption": "Replying to @Emma Monae we’re also obsessed, so obsessed that we had to treat you for the holidays, buy X4 for only £12. Thank us later ✨",
+   "mentions": [
+    "emmonaee"
+   ]
+  },
+  {
+   "author": "lorealparisuk",
+   "nick": "L'Oréal Paris UK",
+   "id": "7715498415412530454",
+   "createTime": 1796562000,
+   "duration": 19,
+   "views": 3318,
+   "likes": 65,
+   "comments": 3,
+   "shares": 2,
+   "saves": 6,
+   "caption": "Christmas plans or no Christmas plans, I’m fitting in my 90 minutes. #LorealParisUK",
+   "mentions": []
+  },
+  {
+   "author": "lorealparisuk",
+   "nick": "L'Oréal Paris UK",
+   "id": "7715497860225076502",
+   "createTime": 1796475600,
+   "duration": 8,
+   "views": 4377,
+   "likes": 109,
+   "comments": 14,
+   "shares": 4,
+   "saves": 6,
+   "caption": "We don’t take our skincare routine lightly. Coffee shop included.  #LorealParisUK",
+   "mentions": []
+  },
+  {
+   "author": "lorealparisuk",
+   "nick": "L'Oréal Paris UK",
+   "id": "7715496138165603606",
+   "createTime": 1796403937,
+   "duration": 46,
+   "views": 4222,
+   "likes": 87,
+   "comments": 12,
+   "shares": 7,
+   "saves": 8,
+   "caption": "A girl with her priorities straight.  #LorealParisUK",
+   "mentions": []
+  },
+  {
+   "author": "lorealparisuk",
+   "nick": "L'Oréal Paris UK",
+   "id": "7715148831918132502",
+   "createTime": 1796323073,
+   "duration": 8,
+   "views": 2874,
+   "likes": 61,
+   "comments": 2,
+   "shares": 2,
+   "saves": 5,
+   "caption": "The gold mask girl is the ultimate audio twin. #LorealParisUK",
+   "mentions": []
+  },
+  {
+   "author": "lorealparisuk",
+   "nick": "L'Oréal Paris UK",
+   "id": "7714809356532976918",
+   "createTime": 1796246100,
+   "duration": 23,
+   "views": 4599,
+   "likes": 41,
+   "comments": 12,
+   "shares": 2,
+   "saves": 6,
+   "caption": "Replying to @Jade our brand new collagen infused gold mask has just launched, get it before it sells out ✨ #goldmask #LorealParisUK",
+   "mentions": [
+    "jadesains",
+    "sabinamonteysfullam"
+   ]
+  },
+  {
+   "author": "lorealparisuk",
+   "nick": "L'Oréal Paris UK",
+   "id": "7714805131837066518",
+   "createTime": 1796243052,
+   "duration": 42,
+   "views": 3423,
+   "likes": 122,
+   "comments": 12,
+   "shares": 3,
+   "saves": 5,
+   "caption": "Replying to @Ciara Cogan if there’s one thing about us, we’re going to make mask maxxing boujee 💅✨ #goldmask #collagen",
+   "mentions": [
+    "ciaracogan5"
+   ]
+  },
+  {
+   "author": "lorealparisuk",
+   "nick": "L'Oréal Paris UK",
+   "id": "7714391806183558403",
+   "createTime": 1796151600,
+   "duration": 17,
+   "views": 3408,
+   "likes": 64,
+   "comments": 1,
+   "shares": 3,
+   "saves": 8,
+   "caption": "A little look back at getting ready for the British Fashion Awards, captured on camera. #LorealParisUK",
+   "mentions": []
+  },
+  {
+   "author": "revellesss_",
+   "nick": "Pau Revelles",
+   "id": "7600151197215149315",
+   "createTime": 1769548101,
+   "duration": 26,
+   "views": 7000000,
+   "likes": 356700,
+   "comments": 1533,
+   "shares": 4413,
+   "saves": 21810,
+   "caption": "mucha suerte en tus nuevos retos hermano!❤️  @Slick Gorilla 🦍  #dro #psg #masia #fcbarcelona",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "m4gicboom_",
+   "nick": "m4gicboom_",
+   "id": "7499467937544228118",
+   "createTime": 1746105951,
+   "duration": 19,
+   "views": 12300000,
+   "likes": 434600,
+   "comments": 789,
+   "shares": 60300,
+   "saves": 138686,
+   "caption": "Burst fade 🔥 @Slick Gorilla #burstfade #barber #haircut #pourtoi #fyp",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "m4gicboom_",
+   "nick": "m4gicboom_",
+   "id": "7475730628986539286",
+   "createTime": 1740579178,
+   "duration": 21,
+   "views": 10100000,
+   "likes": 486500,
+   "comments": 1281,
+   "shares": 23100,
+   "saves": 77358,
+   "caption": "Let’s go 🧞‍♂️🤝 @Slick Gorilla #barber #haircut #taperfade #pourtoii #fyp",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "vieiratheportuguese",
+   "nick": "Vieira The Barber",
+   "id": "7373767753720696097",
+   "createTime": 1716839098,
+   "duration": 58,
+   "views": 221800,
+   "likes": 12200,
+   "comments": 65,
+   "shares": 723,
+   "saves": 805,
+   "caption": "💈winners os Portuguese Cup🏆 💈 with @Slick Gorilla  @FC Porto  @tacadeportugal  #fcporto #tacadeportugal #haircut",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "vieiratheportuguese",
+   "nick": "Vieira The Barber",
+   "id": "7328405821128281376",
+   "createTime": 1706277452,
+   "duration": 32,
+   "views": 176700,
+   "likes": 3296,
+   "comments": 12,
+   "shares": 86,
+   "saves": 171,
+   "caption": "💈Serbian Man on Town 💈  @FC Porto - Marko Grujic  With @Slick Gorilla sea salt and light work #football #barberlife",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7714398319140785430",
+   "kind": "video",
+   "viewsText": "764"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7714332894679944470",
+   "kind": "video",
+   "viewsText": "887"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7714281331550604566",
+   "kind": "video",
+   "viewsText": "551"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7713993706465922326",
+   "kind": "video",
+   "viewsText": "1125"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7713685610678078742",
+   "kind": "video",
+   "viewsText": "801"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7713545642655616279",
+   "kind": "video",
+   "viewsText": "806"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7713181088994069782",
+   "kind": "video",
+   "viewsText": "1172"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7712920229134748950",
+   "kind": "video",
+   "viewsText": "9345"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7712825196624776470",
+   "kind": "video",
+   "viewsText": "1110"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7712810301560737046",
+   "kind": "video",
+   "viewsText": "687"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7712575376039415062",
+   "kind": "video",
+   "viewsText": "674"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7712465883859307798",
+   "kind": "video",
+   "viewsText": "1353"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7712179578457902358",
+   "kind": "video",
+   "viewsText": "727.8K"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7712055644844559638",
+   "kind": "video",
+   "viewsText": "1342"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7711770840035101974",
+   "kind": "video",
+   "viewsText": "1477"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7711717211701857558",
+   "kind": "video",
+   "viewsText": "1217"
+  },
+  {
+   "author": "slickgorilla",
+   "id": "7711382067849874710",
+   "kind": "video",
+   "viewsText": "935"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7715913708819533095",
+   "kind": "video",
+   "viewsText": "12.5K"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7715506448549023015",
+   "kind": "video",
+   "viewsText": "18.7K"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7715503241588460833",
+   "kind": "video",
+   "viewsText": "122.5K"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7715115896309566759",
+   "kind": "video",
+   "viewsText": "38.7K"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7715115072699256103",
+   "kind": "video",
+   "viewsText": "12.6K"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7714766038830796071",
+   "kind": "video",
+   "viewsText": "74.1K"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7713919650169507094",
+   "kind": "video",
+   "viewsText": "108.1K"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7712789998373768450",
+   "kind": "video",
+   "viewsText": "24.6K"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7712795960690183447",
+   "kind": "video",
+   "viewsText": "6192"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7712792625861954838",
+   "kind": "video",
+   "viewsText": "44.1K"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7712782277595467030",
+   "kind": "photo",
+   "viewsText": "4653"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7712780009949121814",
+   "kind": "photo",
+   "viewsText": "9084"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7709941823300488470",
+   "kind": "video",
+   "viewsText": "38.2K"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7709816878595575062",
+   "kind": "video",
+   "viewsText": "8653"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7709823321969265942",
+   "kind": "video",
+   "viewsText": "21.9K"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7709818095816215830",
+   "kind": "video",
+   "viewsText": "9182"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7709814462756277526",
+   "kind": "video",
+   "viewsText": "9021"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7709812322159791362",
+   "kind": "photo",
+   "viewsText": "316K"
+  },
+  {
+   "author": "bssetofficial",
+   "id": "7709792022764473603",
+   "kind": "video",
+   "viewsText": "45.4K"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7711409933312478486",
+   "kind": "video",
+   "viewsText": "24.7K"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7710293520531164439",
+   "kind": "video",
+   "viewsText": "84.3K"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7709929739565190422",
+   "kind": "video",
+   "viewsText": "7939"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7709541456397995286",
+   "kind": "video",
+   "viewsText": "2078"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7709167201693093142",
+   "kind": "video",
+   "viewsText": "1207"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7708788666012945686",
+   "kind": "video",
+   "viewsText": "428"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7707594163566415126",
+   "kind": "video",
+   "viewsText": "1587"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7706945172256361750",
+   "kind": "video",
+   "viewsText": "425"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7706567895236529430",
+   "kind": "video",
+   "viewsText": "587"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7706206176463064342",
+   "kind": "video",
+   "viewsText": "1492"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7705086878420045058",
+   "kind": "video",
+   "viewsText": "2145"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7704707645990554902",
+   "kind": "video",
+   "viewsText": "2194"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7704340796798930198",
+   "kind": "video",
+   "viewsText": "3319"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7703978275462204694",
+   "kind": "video",
+   "viewsText": "679"
+  },
+  {
+   "author": "ritualscosmeticsuk",
+   "id": "7703597998164430102",
+   "kind": "video",
+   "viewsText": "1706"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7709092954106891542",
+   "kind": "photo",
+   "viewsText": "857"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7709076020065864982",
+   "kind": "video",
+   "viewsText": "1291"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7708810626000375062",
+   "kind": "video",
+   "viewsText": "1111"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7707996462642122006",
+   "kind": "video",
+   "viewsText": "442.9K"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7707220260125969686",
+   "kind": "video",
+   "viewsText": "889"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7706941478710349078",
+   "kind": "video",
+   "viewsText": "874"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7706476904378928406",
+   "kind": "video",
+   "viewsText": "788"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7706217772300225814",
+   "kind": "video",
+   "viewsText": "641"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7705440796664761622",
+   "kind": "video",
+   "viewsText": "262.6K"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7705038561266961686",
+   "kind": "video",
+   "viewsText": "1.1M"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7704736961344441622",
+   "kind": "video",
+   "viewsText": "3405"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7704411231515381014",
+   "kind": "video",
+   "viewsText": "590"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7704246819341077782",
+   "kind": "photo",
+   "viewsText": "689"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7704022273597951254",
+   "kind": "video",
+   "viewsText": "918"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7703655166473473302",
+   "kind": "video",
+   "viewsText": "937"
+  },
+  {
+   "author": "nivea_uk",
+   "id": "7702015236475276566",
+   "kind": "video",
+   "viewsText": "814"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714387671421898006",
+   "kind": "video",
+   "viewsText": "3295"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714386972902477078",
+   "kind": "video",
+   "viewsText": "3413"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714386318989479190",
+   "kind": "video",
+   "viewsText": "3015"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714306494870850818",
+   "kind": "video",
+   "viewsText": "23.6K"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714298434303413543",
+   "kind": "video",
+   "viewsText": "18.5K"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714297945696275734",
+   "kind": "video",
+   "viewsText": "2608"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714091229063040289",
+   "kind": "video",
+   "viewsText": "23.4K"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714076029018443047",
+   "kind": "video",
+   "viewsText": "3446"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714072688574188839",
+   "kind": "video",
+   "viewsText": "1907"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714068309129317665",
+   "kind": "video",
+   "viewsText": "3218"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714063614981754145",
+   "kind": "video",
+   "viewsText": "2153"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714058426598395169",
+   "kind": "video",
+   "viewsText": "2011"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714046030047677729",
+   "kind": "video",
+   "viewsText": "2576"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714043213517983015",
+   "kind": "video",
+   "viewsText": "1608"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7714037849233886497",
+   "kind": "video",
+   "viewsText": "13.3K"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7713972560471395623",
+   "kind": "video",
+   "viewsText": "4497"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7713959913818475798",
+   "kind": "video",
+   "viewsText": "36.6K"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7713947264716229910",
+   "kind": "video",
+   "viewsText": "7409"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7713888351157243158",
+   "kind": "video",
+   "viewsText": "3563"
+  },
+  {
+   "author": "lorealparisuk",
+   "id": "7712894133186120982",
+   "kind": "video",
+   "viewsText": "9177"
+  },
+  {
+   "author": "samrascals",
+   "id": "6886198968670358786",
+   "kind": "video",
+   "caption": "Slick self-styling @slickgorilla #fy #fyp #foryou #hairstyle #hair #haircut",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "_r3niery",
+   "id": "7717744413178531095",
+   "kind": "video",
+   "caption": "Algo sencillo @slickgorilla",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "ryanfindsdeals",
+   "id": "7581316379312213303",
+   "kind": "video",
+   "caption": "This is the future #hairpowder #stylingpowder #menshair #hairproduct #slickgorilla",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "reecejack_",
+   "id": "7689511118502513942",
+   "kind": "video",
+   "caption": "@Slick Gorilla sponsor ?? #scousetrim #scouse #hair #hairtutorials #tutorial",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "groombarbershop",
+   "id": "7623686867787173138",
+   "kind": "video",
+   "caption": "Certified Groom Barbershop’s favorite for styling hair! @Slick Gorilla Lightwork Pomade",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "ky77e",
+   "id": "7284957259812146465",
+   "kind": "video",
+   "caption": "For All the Dogs 💈 @Slick Gorilla #fashiontiktok #fyp #hairstyle #menshair #viral",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "maxcstone",
+   "id": "7487715668947897623",
+   "kind": "video",
+   "caption": "Replying to @AZ.JR highly requested how I style the new trim no hairspray and what products to get @Slick Gorilla",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "rabblends",
+   "id": "7679450732772216086",
+   "kind": "video",
+   "caption": "@Slick Gorilla life saver #barber #hairstyles #haircutinspo #haircut #hairstylist",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "liam_blackrose",
+   "id": "7464560735335501089",
+   "kind": "video",
+   "caption": "How to style a french crop using the best product out there @Slick Gorilla",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "samrascals",
+   "id": "6986559120207891717",
+   "kind": "video",
+   "caption": "@slickgorilla",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "fellipe.cardoso",
+   "id": "7307418453147684139",
+   "kind": "video",
+   "caption": "Explaining the difference between @Slick Gorilla light work, clay vs pomade clay #slickgorilla",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "eternal.deals1",
+   "id": "7703779045481188639",
+   "kind": "video",
+   "caption": "Blackmask on top #blackmask #based #slickgorilla #texturepowder #hairclay",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "zedan_mutlu",
+   "id": "7318852880692153633",
+   "kind": "video",
+   "caption": "Simple, doesnt take long. Check out @Slick Gorilla for their line of products for the new year!",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "w.wild07",
+   "id": "7673083198892461315",
+   "kind": "video",
+   "caption": "New product alert @Slick Gorilla #hair #hairstyle #slickgorilla",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "ellis.tay",
+   "id": "7577470531427994902",
+   "kind": "video",
+   "caption": "I can’t recommend these products enough @Slick Gorilla are my go to. #foryoupage #hair",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "1naacho",
+   "id": "7652375726838123799",
+   "kind": "video",
+   "caption": "‘NACHO10’ 10% discount! @Slick Gorilla",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "simmy.trimz",
+   "id": "7665156420966305046",
+   "kind": "video",
+   "caption": "Watch me use slick gorilla sea salt spray and texture powder to go from straight to wavy hair #barber #westmidlands",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "hadidahhan1",
+   "id": "7624984249237540118",
+   "kind": "video",
+   "caption": "Styling the textured mullet using @Slick Gorilla #menshair #mullet #flowhair #hairinspo",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "abfindsss",
+   "id": "7678386121474133280",
+   "kind": "video",
+   "caption": "The perfect present for men from @Slick Gorilla literally has all you need hair powder cream salt spray #hairproduct #malegrooming #slickgorilla",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "2fresh.au",
+   "id": "7654863695826144530",
+   "kind": "video",
+   "caption": "Replying to @ArtbyBeast slick gorilla clay review",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "abfindsss",
+   "id": "7678038625770163488",
+   "kind": "video",
+   "caption": "@Slick Gorilla coming with the hair starter kit for wavy or straight hair !! #hairproduct #malegrooming #slickgorilla",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "cleoivay_",
+   "id": "7651284705811172630",
+   "kind": "video",
+   "caption": "shape up before a loose perm next week, using fav @Slick Gorilla cream styler to finish #barber #ad",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  },
+  {
+   "author": "eternal.deals1",
+   "id": "7703603405322767646",
+   "kind": "video",
+   "caption": "Make the switch bro #blackmask #based #slickgorilla #level3 #texturepowder",
+   "mentions": [
+    "slickgorilla"
+   ],
+   "creatorFor": "slickgorilla"
+  }
+ ],
+ "lives": [
+  {
+   "handle": "ritualscosmeticsuk",
+   "brandName": "Rituals Cosmetics UK",
+   "title": "Black Friday LIVE",
+   "startsAt": "2026-11-26T16:00:00.000Z",
+   "basis": "announced",
+   "offer": "Black Friday deals and giveaways",
+   "sourcePostIds": [
+    "7712047028599065879",
+    "7712491803605290262"
+   ],
+   "sourceUrl": "https://www.tiktok.com/@ritualscosmeticsuk/video/7712047028599065879",
+   "teaserViews": 53699,
+   "note": "Announced in 2 posts for 26 Nov, 4pm to 4:30pm UK time. Viewers and sales are not public."
+  },
+  {
+   "handle": "ritualscosmeticsuk",
+   "brandName": "Rituals Cosmetics UK",
+   "title": "Holiday Gifting LIVE",
+   "startsAt": "2026-12-09T16:30:00.000Z",
+   "basis": "announced",
+   "offer": "Live-only offers, gifting ideas and giveaways",
+   "sourcePostIds": [
+    "7716936443490323734",
+    "7716607135420878102",
+    "7715475601322265878",
+    "7715074116302277910"
+   ],
+   "sourceUrl": "https://www.tiktok.com/@ritualscosmeticsuk/video/7716936443490323734",
+   "teaserViews": 8214,
+   "note": "Announced in 4 posts for 9 Dec, 4:30pm UK time. Viewers and sales are not public."
+  }
+ ]
+}

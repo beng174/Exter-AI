@@ -9,7 +9,6 @@ import {
   DataTable,
   DataLabel,
   MetaLine,
-  StatusChip,
 } from "../ui";
 import { BrandName } from "../ui/BrandIdentity";
 import { ukDate, plainEnum } from "../../../shared/creative-presentation";
@@ -19,6 +18,7 @@ import { OrganicAccounts } from "./OrganicAccounts";
 import { SourceLabel } from "../ui/SourceLabel";
 import { navigateHref, NAVIGATION_EVENT } from "../../navigation";
 import "./Organic.css";
+import { TikTokChannels, TikTokLiveSection, TikTokTypeBadge, isLiveTeaser, useLiveSessions } from "./TikTokChannels";
 const number = (n: number | null) =>
   n === null
     ? "Unavailable"
@@ -322,6 +322,7 @@ export function OrganicPage({
   const [location, setLocation] = useState(
     typeof window === "undefined" ? "" : window.location.search,
   );
+  const lives = useLiveSessions(workspaceId);
   useEffect(() => {
     const update = () => setLocation(window.location.search);
     window.addEventListener(NAVIGATION_EVENT, update);
@@ -409,6 +410,8 @@ export function OrganicPage({
         <SectionCard title="Public posts"><ResearchEmpty workspace={workspaceId} sentence="No public posts are available yet."/></SectionCard>
       ) : (
         <>
+          <TikTokChannels workspaceId={workspaceId} organicPosts={data.summary.posts} creatorCount={data.creators.length} lives={lives.sessions} />
+          <TikTokLiveSection sessions={lives.sessions} error={lives.error} />
           <SectionCard title="Post filters"><div className="organic-filters" aria-label="Organic post filters">
             <label>
               Brand
@@ -537,13 +540,11 @@ export function OrganicPage({
                       <a href={post.url} target="_blank" rel="noreferrer">
                         @{post.author}
                       </a>
-                      <StatusChip
-                        status={
-                          post.promotional
-                            ? "Promotional"
-                            : plainEnum(post.disclosure)
-                        }
-                      />
+                      <span className="tt-badges">
+                        <TikTokTypeBadge type={post.kind === "creator" ? "creator" : "organic"} />
+                        {(post.promotional || post.disclosure === "paid") && <TikTokTypeBadge type="paid" />}
+                        {isLiveTeaser(post.caption) && <TikTokTypeBadge type="teaser" />}
+                      </span>
                     </header>
                     {post.video || post.thumbnail ? (
                       <h3>{title(post.caption)}</h3>
@@ -765,6 +766,7 @@ export function OrganicPage({
               </SectionCard>
             ))}
           </div>
+          <div id="organic-creators" />
           <SectionCard
             title={`Creators talking about ${data.accounts.find((a) => a.id === data.selected)?.name || "this brand"}`}
           >
