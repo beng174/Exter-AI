@@ -1,0 +1,190 @@
+{
+  "screens": [
+    {
+      "state": "in-progress",
+      "view": "competitors",
+      "width": 1440,
+      "sectionWidths": [
+        1152,
+        1152,
+        1152,
+        1152
+      ],
+      "geometry": {
+        "narrow": [],
+        "overlaps": []
+      }
+    },
+    {
+      "state": "in-progress",
+      "view": "overview",
+      "width": 1440,
+      "sectionWidths": [
+        1152,
+        1152,
+        1152,
+        1152
+      ],
+      "geometry": {
+        "narrow": [],
+        "overlaps": []
+      }
+    },
+    {
+      "state": "in-progress",
+      "view": "competitors",
+      "width": 390,
+      "sectionWidths": [
+        358,
+        358,
+        358,
+        358
+      ],
+      "geometry": {
+        "narrow": [],
+        "overlaps": []
+      }
+    },
+    {
+      "state": "in-progress",
+      "view": "overview",
+      "width": 390,
+      "sectionWidths": [
+        358,
+        358,
+        358,
+        358
+      ],
+      "geometry": {
+        "narrow": [],
+        "overlaps": []
+      }
+    },
+    {
+      "state": "complete",
+      "view": "competitors",
+      "width": 1440,
+      "sectionWidths": [
+        1152,
+        1152,
+        1152,
+        1152
+      ],
+      "geometry": {
+        "narrow": [],
+        "overlaps": []
+      }
+    },
+    {
+      "state": "complete",
+      "view": "overview",
+      "width": 1440,
+      "sectionWidths": [
+        1152,
+        1152,
+        1152,
+        1152
+      ],
+      "geometry": {
+        "narrow": [],
+        "overlaps": []
+      }
+    },
+    {
+      "state": "complete",
+      "view": "competitors",
+      "width": 390,
+      "sectionWidths": [
+        358,
+        358,
+        358,
+        358
+      ],
+      "geometry": {
+        "narrow": [],
+        "overlaps": []
+      }
+    },
+    {
+      "state": "complete",
+      "view": "overview",
+      "width": 390,
+      "sectionWidths": [
+        358,
+        358,
+        358,
+        358
+      ],
+      "geometry": {
+        "narrow": [],
+        "overlaps": []
+      }
+    },
+    {
+      "state": "no-competitors",
+      "view": "competitors",
+      "width": 1440,
+      "sectionWidths": [
+        1152,
+        1152,
+        1152,
+        1152
+      ],
+      "geometry": {
+        "narrow": [],
+        "overlaps": []
+      }
+    },
+    {
+      "state": "no-competitors",
+      "view": "overview",
+      "width": 1440,
+      "sectionWidths": [
+        1152,
+        1152,
+        1152,
+        1152
+      ],
+      "geometry": {
+        "narrow": [],
+        "overlaps": []
+      }
+    },
+    {
+      "state": "no-competitors",
+      "view": "competitors",
+      "width": 390,
+      "sectionWidths": [
+        358,
+        358,
+        358,
+        358
+      ],
+      "geometry": {
+        "narrow": [],
+        "overlaps": []
+      }
+    },
+    {
+      "state": "no-competitors",
+      "view": "overview",
+      "width": 390,
+      "sectionWidths": [
+        358,
+        358,
+        358,
+        358
+      ],
+      "geometry": {
+        "narrow": [],
+        "overlaps": []
+      }
+    }
+  ],
+  "errors": [],
+  "guardSelfChecks": [
+    "85px prose rejected",
+    "overlapping cost labels rejected"
+  ],
+  "fixture": "Actual React BrandScreen markup replayed in both research route hosts with fictional setup states. No live verification or provider calls."
+}
