@@ -1,7 +1,7 @@
 import { House, Building2, Eye, Grid2X2, Layers2, MessageSquare, Gauge, Database, UserRound, BarChart3, ClipboardCheck, Compass, FileChartColumnIncreasing, Globe2, Layers, MessageSquareText, Settings2, Sparkles, Target, Trophy, UsersRound } from "lucide-react";
 import type { Page } from "../shared/types";
 
-export type ViewId = "overview" | "brands" | "competitors" | "creatives" | "creative" | "formats" | "patterns" | "audience" | "winners" | "briefs" | "creators" | "scores" | "reports" | "ask" | "demo" | "data" | "settings" | "labelling" | "accuracy" | "organic" | "territories";
+export type ViewId = "overview" | "brands" | "competitors" | "creatives" | "creative" | "formats" | "patterns" | "audience" | "winners" | "briefs" | "creators" | "scores" | "reports" | "ask" | "demo" | "data" | "settings" | "labelling" | "accuracy" | "organic" | "territories" | "tiktok";
 export type NavigationGroup = "Overview" | "Research" | "Act" | "Share" | "Settings";
 export interface NavigationItem {
   id: ViewId; label: string; group: NavigationGroup; icon: typeof Compass;
@@ -10,41 +10,43 @@ export interface NavigationItem {
 }
 /** UI-00: readiness means an existing screen, not completion of a later UI rebuild. */
 export const navigation: readonly NavigationItem[] = [
-  { id:"overview", label:"Home", group:"Overview", icon:House, ready:true, screen:"overview", rebuilt:"UI-04" },
-  { id:"brands", label:"Brand research", group:"Research", icon:Building2, ready:true, screen:"brand", rebuilt:"UI-05", aliases:["brand"] },
+  { id:"overview", label:"Overview", group:"Overview", icon:House, ready:true, screen:"overview", rebuilt:"UI-04" },
+  { hidden:true, id:"brands", label:"Brand research", group:"Research", icon:Building2, ready:true, screen:"brand", rebuilt:"UI-05", aliases:["brand"] },
   { id:"competitors", label:"Competitors", group:"Research", icon:Eye, ready:true, screen:"competitors", rebuilt:"UI-06" },
   { id:"creatives", label:"Creatives", group:"Research", icon:Grid2X2, ready:true, screen:"ads", rebuilt:"UI-02", aliases:["ads"] },
-  { id:"organic", label:"Organic", group:"Research", icon:Globe2, ready:true, screen:"organic" },
+  { id:"tiktok", label:"TikTok", group:"Research", icon:Globe2, ready:true, screen:"organic" },
+  { hidden:true, id:"organic", label:"Organic", group:"Research", icon:Globe2, ready:true, screen:"organic" },
   { id:"creative", label:"Creative detail", group:"Research", icon:Grid2X2, ready:true, screen:"ads", rebuilt:"UI-03", hidden:true },
-  { id:"formats", label:"Formats", group:"Research", icon:Layers2, ready:true, screen:"formats", rebuilt:"UI-07" },
-  { id:"patterns", label:"Patterns", group:"Research", icon:BarChart3, ready:true, screen:"patterns", rebuilt:"UI-08" },
+  { hidden:true, id:"formats", label:"Formats", group:"Research", icon:Layers2, ready:true, screen:"formats", rebuilt:"UI-07" },
+  { hidden:true, id:"patterns", label:"Patterns", group:"Research", icon:BarChart3, ready:true, screen:"patterns", rebuilt:"UI-08" },
   { id:"territories", label:"Territories", group:"Research", icon:Layers, ready:true, screen:"territories" },
-  { id:"audience", label:"Audience & voice", group:"Research", icon:MessageSquare, ready:true, screen:"audiences", rebuilt:"UI-09", aliases:["audiences"] },
-  { id:"winners", label:"Winners", group:"Act", icon:Trophy, ready:true, screen:"winners", rebuilt:"UI-10" },
-  { id:"briefs", label:"Opportunities & briefs", group:"Act", icon:Target, ready:true, screen:"briefs", rebuilt:"UI-11" },
+  { hidden:true, id:"audience", label:"Audience & voice", group:"Research", icon:MessageSquare, ready:true, screen:"audiences", rebuilt:"UI-09", aliases:["audiences"] },
+  { hidden:true, id:"winners", label:"Winners", group:"Act", icon:Trophy, ready:true, screen:"winners", rebuilt:"UI-10" },
+  { hidden:true, id:"briefs", label:"Opportunities & briefs", group:"Act", icon:Target, ready:true, screen:"briefs", rebuilt:"UI-11" },
   { id:"creators", label:"Creators", group:"Act", icon:UserRound, ready:true, screen:"creators", rebuilt:"UI-12" },
-  { id:"scores", label:"Scores", group:"Act", icon:Gauge, ready:true, screen:"scores", rebuilt:"UI-13" },
+  { hidden:true, id:"scores", label:"Scores", group:"Act", icon:Gauge, ready:true, screen:"scores", rebuilt:"UI-13" },
   { id:"reports", label:"Reports", group:"Share", icon:FileChartColumnIncreasing, ready:true, screen:"reports", rebuilt:"UI-15" },
-  { id:"ask", label:"Ask Exter", group:"Share", icon:MessageSquareText, ready:true, screen:"ask", rebuilt:"UI-14" },
-  { id:"demo", label:"Brand demo", group:"Share", icon:FileChartColumnIncreasing, ready:true, screen:"demo", demoOnly:true },
-  { id:"data", label:"Data sources", group:"Settings", icon:Database, ready:true, screen:"sources", rebuilt:"UI-16", aliases:["sources"] },
-  { id:"settings", label:"Tests and preparation", group:"Settings", icon:Settings2, ready:true, screen:"settings" },
-  { id:"accuracy", label:"Accuracy", group:"Settings", icon:ClipboardCheck, ready:true, screen:"accuracy" },
-  { id:"labelling", label:"Labelling", group:"Settings", icon:ClipboardCheck, ready:true, screen:"labelling" },
+  { hidden:true, id:"ask", label:"Ask Exter", group:"Share", icon:MessageSquareText, ready:true, screen:"ask", rebuilt:"UI-14" },
+  { hidden:true, id:"demo", label:"Brand demo", group:"Share", icon:FileChartColumnIncreasing, ready:true, screen:"demo", demoOnly:true },
+  { hidden:true, id:"data", label:"Data sources", group:"Settings", icon:Database, ready:true, screen:"sources", rebuilt:"UI-16", aliases:["sources"] },
+  { hidden:true, id:"settings", label:"Settings", group:"Settings", icon:Settings2, ready:true, screen:"settings" },
+  { hidden:true, id:"accuracy", label:"Accuracy", group:"Settings", icon:ClipboardCheck, ready:true, screen:"accuracy" },
+  { hidden:true, id:"labelling", label:"Labelling", group:"Settings", icon:ClipboardCheck, ready:true, screen:"labelling" },
 ];
 export const navigationGroups: readonly NavigationGroup[] = ["Overview","Research","Act","Share","Settings"];
 export function visibleNavigation(demo=false) {
-  return navigationGroups.map(label=>({label,items:navigation.filter(item=>item.group===label && item.ready && !item.hidden && (!item.demoOnly || demo))})).filter(group=>group.items.length);
+  const order:ViewId[]=['overview','tiktok','competitors','creatives','creators','territories','reports'];
+  return [{label:'Overview' as NavigationGroup,items:order.map(id=>navigation.find(item=>item.id===id)!)}];
 }
 export function viewForScreen(screen: Page): ViewId {
-  return navigation.find(item=>item.screen===screen && !item.hidden)!.id;
+  return navigation.find(item=>item.screen===screen)!.id;
 }
 export function resolveNavigation(input: string) {
   const url=new URL(input,"http://exter.local"), requested=url.searchParams.get("view") || "overview";
   const item=navigation.find(item=>item.id===requested || item.aliases?.includes(requested));
   const available=item?.ready && (!item.demoOnly || url.searchParams.get("demo")==="1");
   const selected=available?(item.id==="settings"&&url.hash==="#monthly-budgets"?navigation.find(item=>item.id==="data")!:item):navigation[0];
-  const id=selected.id==="creative" && !url.searchParams.get("id")?"creatives":selected.id;
+  const id=selected.id==="organic"?"tiktok":selected.id==="creative" && !url.searchParams.get("id")?"creatives":selected.id;
   const canonical=navigation.find(item=>item.id===id)!;
   const redirect=requested!==id || id!=="creative" && url.searchParams.has("id");
   if(redirect) url.searchParams.set("view",id);

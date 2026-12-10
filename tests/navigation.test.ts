@@ -14,8 +14,8 @@ test("UI-00 config has unique canonical IDs, ordered groups and only existing re
   }
   for(const screen of screens)assert.equal(resolveNavigation(`/?view=${viewForScreen(screen)}&demo=1`).screen,screen);
   const visible=visibleNavigation().flatMap(group=>group.items.map(item=>item.id));
-  assert.deepEqual(visible,["overview","brands","competitors","creatives","organic","formats","patterns","territories","audience","winners","briefs","creators","scores","reports","ask","data","settings","accuracy","labelling"]);
-  assert.ok(visibleNavigation(true).flatMap(group=>group.items).some(item=>item.id==="demo"));
+  assert.deepEqual(visible,["overview","tiktok","competitors","creatives","creators","territories","reports"]);
+  assert.deepEqual(visibleNavigation(true).flatMap(group=>group.items.map(item=>item.id)),visible);
 });
 test("UI-00 legacy aliases redirect canonically and preserve brand, filters and hashes",()=>{
   for(const [alias,id] of Object.entries({brand:"brands",ads:"creatives",audiences:"audience",sources:"data"})) {
@@ -60,7 +60,7 @@ test("UI-C/UI-D all seven rebuilt routes are ready with correct sidebar titles/g
 
 test("UI-E/UI-F all remaining screens are ready and budgets retain only operator preparation under Settings",()=>{
   for(const id of ["briefs","creators","scores","ask","reports","data"]){const item=navigation.find(item=>item.id===id)!;assert.equal(item.ready,true);assert.match(item.rebuilt!,/^UI-1[1-6]$/);assert.equal(resolveNavigation(`/?view=${id}`).id,id);}
-  assert.equal(navigation.find(item=>item.id==="settings")?.label,"Tests and preparation");
+  assert.equal(navigation.find(item=>item.id==="settings")?.label,"Settings");
   assert.equal(navigation.find(item=>item.id==="audience")?.label,"Audience & voice");
   assert.equal(navigation.find(item=>item.id==="briefs")?.label,"Opportunities & briefs");
 });

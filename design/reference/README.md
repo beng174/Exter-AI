@@ -102,3 +102,7 @@ These rules sit on top of `research/UI-SPEC.md` and decide every layout question
     grids and timelines supersede old section contents. Reference colours, card
     shapes, headers, spacing and data rules remain. Unknown values never become
     chart zeroes. Attach before/after at 1440 and 390px for every requested page.
+
+## 11. Clean page template, 10 December 2026
+
+The owner's new template supersedes the older header, navigation and card arrangements in these images. Every main page uses the same header, three or four KPI tiles, full-width primary visual and twelve-column card grid. Use white surfaces, navy #0C1F97 headings, geometric sans typography, #E6E8F0 borders and no card shadows. Keep text inside cards or the header; put explanations in tooltips/drawers. Put setup, costs and diagnostics in Settings. Preserve honest missing values, source labels, logos and comparison rules. Verify desktop, laptop, tablet and phone with real-shaped fixtures; screenshots are not live verification.

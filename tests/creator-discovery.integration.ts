@@ -15,7 +15,7 @@ import { enqueueCreatorDiscovery, workCreatorDiscoveryOnce, scheduleCreatorRefre
 import { briefDigest, discoveryBatchCount, discoverySnapshot, upsertDiscoveryProfile, deleteDiscoveryCreator } from "../server/creators/discovery-store.js";
 import { CreatorProviderError } from "../server/creators/types.js";
 import { CreatorVerificationError } from "../server/creators/discovery-provider.js";
-import { creatorBrief, creatorProfile } from "./fixtures/creator-discovery.js";
+import { creatorBrief, currentCreatorProfile as creatorProfile } from "./fixtures/creator-discovery.js";
 import type { CreatorBrief, DiscoveryProfile } from "../shared/creator-discovery.js";
 import { retainCreatorPreviews } from "../server/creators/discovery-previews.js";
 
@@ -56,7 +56,7 @@ test("creator API, queue, budgets, monthly refresh, deletion and precision use i
   const labels=await call("/api/creator-discovery/validate",{workspaceId:"one"});assert.equal(labels.status,200);assert.ok(labels.body.every((c:any)=>!c.clientReady));
   const accuracy=await call("/api/accuracy?workspaceId=one");assert.equal(accuracy.status,200);assert.ok(accuracy.body.rows.some((r:any)=>r.field==="Individual creator precision" && r.status!=="Live" && r.detail.includes("85%")));
   const preview=await retainCreatorPreviews(pool,"one",{...saved.profile,posts:[{...saved.profile.posts[0],thumbnail:"https://scontent.cdninstagram.com/fixture.png"}]},{resolve:async()=>[{address:"93.184.216.34",family:4}],fetch:async()=>new Response(Buffer.from([137,80,78,71,13,10,26,10,0]),{headers:{"Content-Type":"image/png"}}),convert:async()=>Buffer.from([137,80,78,71,13,10,26,10,1])});assert.ok(preview.posts[0].thumbnail?.startsWith("/api/creator-discovery/preview?"));
-  const paidBefore=paidCalls;await scheduleCreatorRefresh(pool,new Date("2026-11-30"),env);assert.equal(await work(),false);await scheduleCreatorRefresh(pool,new Date("2026-12-11"),env);assert.ok((await discoverySnapshot(pool,"one")).runs.some(r=>r.kind==="refresh"));for(let i=0;i<5;i++)await work();assert.equal(paidCalls,paidBefore);
+  const paidBefore=paidCalls,refreshDue=Date.parse(saved.nextRefreshAt);await scheduleCreatorRefresh(pool,new Date(refreshDue-86400000),env);assert.equal(await work(),false);await scheduleCreatorRefresh(pool,new Date(refreshDue+86400000),env);assert.ok((await discoverySnapshot(pool,"one")).runs.some(r=>r.kind==="refresh"));for(let i=0;i<5;i++)await work();assert.equal(paidCalls,paidBefore);
   await deleteDiscoveryCreator(pool,"one",saved.profile.handle);assert.equal(await upsertDiscoveryProfile(pool,"one",saved.profile,creatorBrief,briefDigest(creatorBrief),true,at.toISOString()),false);assert.equal((await pool.query("SELECT 1 FROM creator_discovery_previews WHERE workspace_id='one' AND handle=$1",[saved.profile.handle])).rowCount,0);assert.equal((await discoverySnapshot(pool,"one")).creators.some(c=>c.profile.handle===saved.profile.handle),false);
   await deleteDiscoveryCreator(pool,"one","fixture_seed");const afterSeed=await discoverySnapshot(pool,"one");assert.ok(!afterSeed.brief!.seeds.includes("fixture_seed"));assert.notEqual(afterSeed.briefVersion,briefDigest(creatorBrief));assert.ok(afterSeed.creators.every(c=>c.briefVersion===afterSeed.briefVersion&&c.evaluation.parts.find(p=>p.key==="seeds")!.points===null));
   const repeat=await quote("one",{...creatorBrief,keywords:["home fragrance","different category"],hashtags:[],seeds:[],target:5});await enqueueCreatorDiscovery(pool,"one",repeat.id);

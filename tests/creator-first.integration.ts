@@ -12,7 +12,7 @@ import { ApifyCreatorProvider } from "../server/creators/apify.js";
 import { briefDigest, discoverySnapshot } from "../server/creators/discovery-store.js";
 import { workCreatorDiscoveryOnce } from "../server/creators/discovery-jobs.js";
 import { CREATOR_RULE_VERSION, evaluateCreator, type DiscoveryProfile } from "../shared/creator-discovery.js";
-import { creatorBrief, creatorProfile } from "./fixtures/creator-discovery.js";
+import { creatorBrief, currentCreatorProfile as creatorProfile } from "./fixtures/creator-discovery.js";
 const env={APIFY_TOKEN:"fixture-first-provider",APIFY_INSTAGRAM_ACTOR_ID:"apify/instagram-scraper",APIFY_REQUEST_RESERVE_GBP:"0.75",EXTER_AD_MEDIA_GBP_PER_USD:"0.8"};
 test("saved results rescreen without paid work; stop drains partial data and settles only real usage",async()=>{
   const connectionString=process.env.TEST_DATABASE_URL;assert.ok(connectionString);

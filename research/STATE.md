@@ -1495,3 +1495,12 @@ the low-cost kernel remains paused.
 - Preceding worker/competitor repair #49 passed 711 unit tests, 189 local
   infrastructure tests and green final-head CI at 5e88ab2. Both owned live gates
   remain open. Production ION8 outcomes still require observation after deploy.
+
+
+## Clean presentation, 10 December 2026
+
+[PR #51](https://github.com/beng174/Exter-AI/pull/51), from feat/clean-ui against exter-test-drive, uses one shared header/KPI template, seven sidebar items and a Settings hub. Overview, Competitors, Creatives, Creative detail, Creators, Territories and Reports have responsive white cards and Manrope typography. The existing TikTok view adopts the header; the separate TikTok branch owns its new content. See docs/CLEAN-PAGE-TEMPLATE.md and output/playwright/clean-ui/README.md.
+
+Fixture verification: 721 unit tests; check, build and secrets:check pass. Browser QA covers 42 populated/empty view-width cases and navigation/disclosure interactions. No server, shared formulas, database, provider configuration or dependency changed. Fixtures are not live verification; all existing account and validation gates remain unchanged.
+
+CI fixture repair: four integration failures came from November creator profiles expiring with wall time. Test-only profiles now preserve their relative cadence near the test database clock, and refresh checks use the saved due date. All 27 tests in the four affected Postgres suites pass locally; no production rules or assertions changed.
