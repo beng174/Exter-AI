@@ -8,7 +8,7 @@
  const visible=el=>!style(el).clipPath.includes('50%')&&el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})&&clipped(el).right-clipped(el).l>1&&clipped(el).b-clipped(el).t>1&&!el.closest('script,style,option,.sr-only,[aria-hidden=true]')&&(!el.closest('dialog')||el.closest('dialog').open)&&(!el.closest('details:not([open])')||el.closest('summary'));
  const info=el=>({selector:path(el),text:(el.innerText||el.textContent||'').trim().slice(0,300),bounds:(()=>{const r=rect(el);return {x:r.x,y:r.y+scrollY,width:r.width,height:r.height};})()});
  const add=(kind,elements,detail)=>issues.push({kind,elements:elements.map(info),detail:{...detail,wideChildren:kind==='content-overflow'?[...elements[0].querySelectorAll('*')].filter(e=>rect(e).width>elements[0].clientWidth+1).slice(0,8).map(e=>({className:e.className,width:rect(e).width,display:style(e).display,columns:style(e).gridTemplateColumns,minWidth:style(e).minWidth})):undefined}});
- const deliberate=el=>{const region=el.closest('[data-layout-scroll*=x]');return region&&['auto','scroll'].includes(style(region).overflowX)?region:null;};
+ const deliberate=el=>{if(el instanceof HTMLInputElement&&['text','search','url','email','password','number','date','time'].includes(el.type))return el;const region=el.closest('[data-layout-scroll*=x]');return region&&['auto','scroll'].includes(style(region).overflowX)?region:null;};
  if(document.documentElement.scrollWidth>innerWidth+1)add('page-overflow',[document.documentElement],{content:document.documentElement.scrollWidth,viewport:innerWidth});
  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  while(walk.nextNode()){

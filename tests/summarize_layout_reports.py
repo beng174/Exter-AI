@@ -18,7 +18,8 @@ for state,width,route in sorted(expected & seen):
  required=['brand dialog','help dialog']+(['navigation drawer'] if width<960 else [])
  if route=='Creators':required+=['action: Find creators']
  if route=='Reports' and state!='empty':required+=['action: Open report']
- if route=='Creative detail' and state!='empty':required+=['action: View details']
+ if route=='Creative detail' and state!='empty':required+=['action: View details','inside: Correct a tag','field editor:']
+ if route=='Settings data' and state!='empty':required+=['inside: Edit watchlist','inside: Review and approve']
  if route=='Territories' and state!='empty':required+=['territory expanded']
  for key in required:
   if not any(item.startswith(key) for item in opened):missing_overlays.append({'state':state,'width':width,'route':route,'overlay':key})

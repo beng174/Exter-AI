@@ -15,7 +15,7 @@ class SummaryGate(unittest.TestCase):
   for state in ['full','empty','setup','long']:
    for route in ROUTES:
     names=['page']
-    if overlays:names+=['brand dialog','help dialog','navigation drawer','action: Find creators','action: Open report','action: View details','territory expanded']
+    if overlays:names+=['brand dialog','help dialog','navigation drawer','action: Find creators','action: Open report','action: View details','territory expanded','inside: Correct a tag','field editor:','inside: Edit watchlist','inside: Review and approve']
     cases += [dict(state=state,width=width,route=route,opened=name) for name in names]
   return dict(guardSelfChecks=9,cases=cases,violations=[],runtimeErrors=[],unexpectedRequests=[])
  def test_missing_widths_fail(self):

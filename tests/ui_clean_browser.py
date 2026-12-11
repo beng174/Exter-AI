@@ -17,7 +17,7 @@ ROUTES={
  **{'Settings '+section:'settings&section='+section for section in ['data','brand','tests','accuracy','labelling','research']},'Brand research alias':'brands',
 }
 # Explicit presentation actions only. Paid/run/delete/save/confirm actions are never clicked.
-OPEN_ACTION=re.compile(r'^(View details|Details|Show details|View proof|View creator|View brief|Open report|Show post details|Find creators|Edit watchlist|Edit categories|Change logo|Edit advertiser|Show more|Correct a tag|Review and approve|Add account|Add owned account|Add filter|Create segment|New segment|Start review)(\b|$)',re.I)
+OPEN_ACTION=re.compile(r'^(View details|Details|Show details|View proof|View creator|View brief|Open report|Show post details|Find creators|Edit watchlist|Edit categories|Change logo|Edit advertiser|Show more|Correct a tag|Review and approve|Add account|Add owned account|Add filter|Create segment|New segment|Start review|Show all fields)(\b|$)',re.I)
 
 def main():
  from playwright.sync_api import sync_playwright
@@ -26,7 +26,7 @@ def main():
  OUT.mkdir(parents=True,exist_ok=True);widths=list(map(int,args.widths.split(',')));states=args.states.split(',');routes={k:v for k,v in ROUTES.items() if not args.routes or k in args.routes.split(',')}
  fixture=Path(os.environ.get('LAYOUT_FIXTURE','/tmp/no-overlaps-fixtures.json'))
  if not fixture.exists():subprocess.run(['node','--import','tsx','tests/fixtures/no-overlaps.ts',str(fixture)],cwd=ROOT,check=True)
- fixtures=json.loads(fixture.read_text());geometry=(ROOT/'tests/layout_geometry.js').read_text();cases=[];violations=[];runtime=[];unexpected=[];external=[];applicability=[];state='full';counter=0
+ fixtures=json.loads(fixture.read_text());geometry=(ROOT/'tests/layout_geometry.js').read_text();cases=[];violations=[];runtime=[];unexpected=[];external=[];applicability=[];state='full';counter=0;disclosed=set()
  report_path=OUT/(args.phase+'-report-'+('-'.join(map(str,widths)))+'.json')
  class Quiet(SimpleHTTPRequestHandler):
   def log_message(self,*a):pass
@@ -88,7 +88,8 @@ def main():
    nonlocal counter
    settle();counter+=1
    if scope is None:
-    dialogs=page.locator('dialog[open],[role=dialog]:visible');scope=dialogs.last.evaluate("el=>{el.setAttribute('data-layout-active','true');return '[data-layout-active=true]'}") if dialogs.count() else 'main'
+    dialogs=page.locator('dialog[open],[role=dialog]:visible');scope=f'[data-layout-active="{counter}"]' if dialogs.count() else 'main'
+    if dialogs.count():dialogs.last.evaluate('(el,key)=>el.setAttribute("data-layout-active",key)',str(counter))
    result=page.evaluate(geometry,scope);case={'state':state,'width':width,'route':name,'view':view,'url':page.url,'opened':label,'scope':scope,'elements':result['elements'],'textFragments':result['textFragments'],'controls':result['controls'],'violations':len(result['issues']),'scrollRegions':len(result['deliberateScrollRegions'])};cases.append(case)
    for index,issue in enumerate(result['issues']):
     issue.update({k:case[k] for k in ['state','width','route','view','opened']});issue['screenshots']=[]
@@ -106,19 +107,40 @@ def main():
    persist()
   def disclosures(prefix):
    # Open each actual disclosure once, then audit the combined expanded state.
-   seen=set()
+   seen=disclosed
+   visited=0
    for _ in range(500):
     active=page.locator('dialog[open],[role=dialog]:visible');host=active.last if active.count() else page.locator('main');closed=host.locator('details:not([open])>summary:visible');target=None
     choices=closed.evaluate_all("els=>els.map(el=>{if(!el.dataset.layoutNode)el.dataset.layoutNode=crypto.randomUUID();return el.dataset.layoutNode})")
     for key in choices:
-     if key not in seen:target=page.locator('[data-layout-node="'+key+'"]');seen.add(key);break
+     if key not in seen:target=page.locator('[data-layout-node="'+key+'"]');seen.add(key);visited+=1;break
     if target is None:break
     label=target.inner_text().strip();key='d'+str(counter)+'-'+str(len(seen));target.evaluate('(el,key)=>el.dataset.layoutDisclosure=key',key);page.locator('[data-layout-disclosure="'+key+'"]').click();settle()
     popup=page.locator('.reference-date-panel:visible')
     if popup.count():audit(prefix+': '+label,'.reference-date-panel' if popup.evaluate("el=>['absolute','fixed'].includes(getComputedStyle(el).position)") else None);page.locator('[data-layout-disclosure="'+key+'"]').click()
     else:audit(prefix+': '+label)
-   if len(seen)>=500:runtime.append({'state':state,'route':name,'error':'Disclosure traversal exceeded its bound.'})
-   return len(seen)
+   if visited>=500:runtime.append({'state':state,'route':name,'error':'Disclosure traversal exceeded its bound.'})
+   return visited
+  def nested_actions(depth=0):
+   if depth>3:raise AssertionError('Nested dialog depth exceeded')
+   dialogs=page.locator('dialog[open],[role=dialog]:visible')
+   if not dialogs.count():return
+   marker=dialogs.last.evaluate("el=>{if(!el.dataset.layoutPane)el.dataset.layoutPane=crypto.randomUUID();return el.dataset.layoutPane}")
+   host=page.locator('[data-layout-pane="'+marker+'"]');seen=set()
+   for _ in range(160):
+    if not host.count() or not host.is_visible():return
+    choices=host.locator('button:visible:not(:disabled)').evaluate_all("els=>els.map(el=>{if(!el.dataset.layoutNested)el.dataset.layoutNested=crypto.randomUUID();return {id:el.dataset.layoutNested,text:el.innerText.trim(),expanded:el.getAttribute('aria-expanded')}})")
+    choice=next((item for item in choices if OPEN_ACTION.search(item['text']) and item['id'] not in seen and item['expanded']!='true'),None)
+    if choice is None:return
+    seen.add(choice['id']);page.locator('[data-layout-nested="'+choice['id']+'"]').click();audit('inside: '+choice['text']);disclosures('inside '+choice['text'])
+    if choice['text']=='Correct a tag':
+     picker=host.get_by_label('Field to correct',exact=True)
+     if picker.count():
+      options=picker.locator('option').evaluate_all('els=>els.map(el=>({value:el.value,label:el.textContent}))')
+      for option in options:picker.select_option(option['value']);audit('field editor: '+option['label'])
+    active=page.locator('dialog[open],[role=dialog]:visible')
+    if active.count() and active.last.get_attribute('data-layout-pane')!=marker:nested_actions(depth+1);page.keyboard.press('Escape');settle()
+   raise AssertionError('Nested action traversal exceeded its bound')
   def panels():
    # Unique button/control templates, not only a single happy-path drawer.
    seen=set()
@@ -131,11 +153,11 @@ def main():
     if choice is None:break
     text=choice.inner_text().strip();original_url=page.url
     try:
-     choice.click();settle();audit('action: '+text);disclosures(text)
+     choice.click();settle();audit('action: '+text);disclosures(text);nested_actions()
      if text=='Find creators':
-      for tab in page.locator('dialog[open] .creator-dispositions button').all():tab.click();audit('creator list: '+tab.inner_text())
+      for tab in page.locator('dialog[open] .creator-dispositions button').all():tab.click();audit('creator list: '+tab.inner_text());disclosures('creator list '+tab.inner_text());nested_actions()
       picker=page.locator('dialog[open] select').filter(has=page.locator('option[value=table]')).first
-      if picker.count():picker.select_option('table');audit('creator results table')
+      if picker.count():picker.select_option('table');audit('creator results table');disclosures('creator table')
     except Exception as e:runtime.append({'state':state,'route':name,'action':text,'error':str(e)})
     if page.locator('dialog[open],[role=dialog]:visible').count():page.keyboard.press('Escape');settle()
     if page.url!=original_url:
@@ -147,7 +169,7 @@ def main():
    # Negative fixtures make the detector itself a regression test.
    for html,kind in [('<div data-layout-scroll="x" style="width:180px;overflow:visible"><p style="width:240px">Not a scroll container</p></div>','content-overflow'),('<h2 style="width:85px">Brand setup</h2>','narrow-text'),('<article style="width:180px"><p style="width:240px">Overflow</p></article>','content-overflow'),('<button style="width:120px">'+'Long words '*20+'</button>','button-lines'),('<p style="width:85px">Brand setup</p>','narrow-text'),('<div style="width:2000px">Wide</div>','page-overflow'),('<button style="width:120px;height:20px;white-space:nowrap">'+'Long button '*20+'</button>','button-clipped'),('<div style="position:relative"><p style="position:absolute;top:0;left:0">Estimate</p><button style="position:absolute;top:0;left:0">Retry</button></div>','intersection')]:
     page.set_viewport_size({'width':1440,'height':1000});page.set_content('<main>'+html+'</main>');result=page.evaluate(geometry,'main');assert any(i['kind']==kind for i in result['issues']),kind
-   page.set_content('<main><button><span>Nested label</span></button><div data-layout-scroll="x" role="region" aria-label="Intended table scroll" style="width:180px;overflow:auto"><p style="width:300px">Wide table content</p></div></main>');assert not page.evaluate(geometry,'main')['issues']
+   page.set_content('<main><input type="text" style="width:120px" value="Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text Long editable text "><button><span>Nested label</span></button><div data-layout-scroll="x" role="region" aria-label="Intended table scroll" style="width:180px;overflow:auto"><p style="width:300px">Wide table content</p></div></main>');assert not page.evaluate(geometry,'main')['issues']
    for state in states:
     for width in widths:
      page.set_viewport_size({'width':width,'height':1000})

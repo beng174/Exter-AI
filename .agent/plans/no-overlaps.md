@@ -6,19 +6,19 @@ On fix/no-overlaps from exter-test-drive, prevent overlapping, squeezed and over
 ## Progress
 - [x] 2026-12-10 UTC: Read AGENTS.md, product/UI/reference instructions and the browser guidance. The base includes the ffmpeg CI repair and full-width research-body fix, but not the previous setup presentation PR.
 - [x] Build complete fixture/reachable overlay manifest and geometry detector; capture baseline.
-- [ ] Repair shared layouts and onboarding step cards; verify zero violations for the full matrix.
-- [ ] Run all checks, publish report/screenshots and PR against exter-test-drive.
+- [x] Repair shared layouts and onboarding step cards; all 580 base pages pass locally. CI enforces the full expanded-view matrix.
+- [x] Run local checks, publish screenshots and PR #57 against exter-test-drive; its CI checks and attached receipts are the final acceptance gate.
 
 ## Surprises and discoveries
 The first complete populated desktop pass exercised over 700 page/disclosure/dialog states per width. It exposed mobile table rows retaining a fixed desktop height, sticky Basis cells covering neighbouring values, narrow metric grids and comparison headers, and drawers losing their inherited page styles. Long brand names also require taller chart rows. These are presentation fixes only.
 
-The current browser script only covers seven main screens, two states and partial widths. Settings and setup actions are missing, so the retry button can overlap cost rows undetected.
+The original browser script only covered seven main screens, two states and partial widths. Settings and setup actions are missing, so the retry button can overlap cost rows undetected.
 
 ## Decision log
 2026-12-10: Audit actual React screens, native disclosure states and opened dialogs. No cloned markup or fabricated passing rows. Empty states cannot open absent record details; record these as unavailable with the route still audited. Measure visible text fragments and control boxes, and the layout container that constrains text, rather than decorative initials or individual word glyph widths. Deliberate scroll regions must be explicitly marked and labelled in UI markup.
 
 ## Outcomes and retrospective
-726 unit tests, typecheck/build, secrets check, actionlint and four summary-gate tests passed. Setup (47 opened views at 1440/390), critical laptop views (79), and empty/long phone forms (126) passed with zero layout/runtime/request violations. Final full CI matrix remains pending. Fixture layout verification cannot guarantee unknown future data or live provider behaviour; CI enforces the checked contract and matrix.
+726 unit tests, typecheck/build, secrets check, actionlint and four summary-gate tests passed. Setup (47 opened views at 1440/390), critical laptop views (79), and empty/long phone forms (126) passed with zero layout/runtime/request violations. After the base merge, 728 unit tests pass. The final full-matrix receipt is maintained in PR #57 and its CI artifacts. Fixture layout verification cannot guarantee unknown future data or live provider behaviour; CI enforces the checked contract and matrix.
 
 ## Context and orientation
 src/clean.css is the final shell stylesheet. OnboardingProgress renders old subgrid step cards. tests/ui_clean_browser.py will own fixture interception, routes, actions, geometry, negative checks and reports. Fixture data lives in tests/fixtures, not the database.
@@ -40,3 +40,6 @@ Keep existing endpoints, response contracts and data logic. Use the existing Pyt
 
 ## Base update
 PRs #54 and #56 landed during verification. Merge the new base without changing its server, database, import or collection code. Preserve TikTok LIVE UI and cover its channel links and rows with fixtures. The new per-step cost-grid requirement supersedes the previous central cost table; update the prior layout tests to verify the new presentation.
+
+## Final receipt location
+PR https://github.com/beng174/Exter-AI/pull/57 holds the current CI status and final matrix summary. Generated reports live in CI artifacts, so attaching the final receipt does not change the code that was verified. Local nested phone checks cover 385 opened states without violations, including every editable profile field, watchlist dialog and vocabulary review.
