@@ -11,7 +11,7 @@ import argparse,base64,functools,json,os,re,shutil,subprocess,threading,time
 ROOT=Path(__file__).resolve().parents[1];OUT=Path(os.environ.get('LAYOUT_OUTPUT_DIR',str(ROOT/'output/playwright/no-overlaps')))
 ROUTES={
  'Overview':'overview','Winners grid':'winners&previews=all','Winners table':'winners&previews=all&layout=table','Opportunities':'briefs',
- 'TikTok all':'tiktok','TikTok official':'tiktok&kind=brand','TikTok creators':'tiktok&kind=creator','TikTok paid':'tiktok&type=paid',
+ 'TikTok all':'tiktok','TikTok official':'tiktok&kind=brand','TikTok creators':'tiktok&kind=creator','TikTok paid':'tiktok&type=paid','TikTok LIVE':'tiktok#tiktok-live','TikTok ads':'creatives&platform=TikTok',
  'Competitors':'competitors','Patterns':'patterns','Formats':'formats','Customer voice':'audience','Creatives grid':'creatives','Creatives table':'creatives&layout=table',
  'Creative detail':'creative&id=fixture-ad-001','Creators':'creators','Territories':'territories','Reports':'reports','Scores':'scores','Ask':'ask',
  **{'Settings '+section:'settings&section='+section for section in ['data','brand','tests','accuracy','labelling','research']},'Brand research alias':'brands',

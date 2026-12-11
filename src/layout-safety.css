@@ -136,3 +136,13 @@
 .reference-shell .clean-ui .creative-filter-panel {position:static;width:100%;max-width:100%;box-sizing:border-box;margin-top:8px;box-shadow:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
 :is(.clean-ui,.vf-panel-content,.modal) input[type=file] {width:100%;min-width:0;max-width:100%;box-sizing:border-box;font-size:12px}
 .reference-shell .clean-ui .ui-section-card>header {flex-direction:row}
+/* LIVE rows adapt to the content column, including inside narrow templates. */
+.tt-live-list {container-type:inline-size}
+.reference-shell .clean-ui .tt-live-row {grid-template-columns:120px minmax(0,1fr)}
+.reference-shell .clean-ui .tt-live-numbers {grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+.reference-shell .clean-ui .tt-live-link {grid-column:1/-1}
+@container(min-width:960px){
+ .reference-shell .clean-ui .tt-live-row {grid-template-columns:120px minmax(240px,1fr) 384px 96px}
+ .reference-shell .clean-ui .tt-live-numbers,.reference-shell .clean-ui .tt-live-link {grid-column:auto}
+}
+@container(max-width:599px){.reference-shell .clean-ui .tt-live-row {grid-template-columns:minmax(0,1fr)}}

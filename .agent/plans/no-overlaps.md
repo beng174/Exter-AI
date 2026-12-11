@@ -30,10 +30,13 @@ Build the fixture matrix and fail on text/control intersections, card overflow, 
 Run npm run check, npm test, npm run build, npm run secrets:check. Run Python Playwright against local dist with all APIs intercepted and external calls blocked. Wire the same command into CI with pinned Playwright. Save JSON and offending-element screenshots in output/playwright/no-overlaps; attach before/after Competitors setup screenshots at 1440/390.
 
 ## Validation and acceptance
-Four states: full, empty, setup requiring attention/action, and long names/text. Widths: 1440,1280,1024,768,390. A manifest records routes, tabs, overlays, assertions, counts and applicability. The four states and 27 routes produce 540 base-page checks across the five widths. Nine detector examples and four aggregation tests prevent silent or incomplete passes. Negative geometry fixtures prove the gate catches each failure class. A passing run must have zero violations and no unexpected API routes or page errors.
+Four states: full, empty, setup requiring attention/action, and long names/text. Widths: 1440,1280,1024,768,390. A manifest records routes, tabs, overlays, assertions, counts and applicability. The four states and 29 routes produce 580 base-page checks across the five widths. Nine detector examples and four aggregation tests prevent silent or incomplete passes. Negative geometry fixtures prove the gate catches each failure class. A passing run must have zero violations and no unexpected API routes or page errors.
 
 ## Idempotence and recovery
 UI/test/CI changes only; no migrations, writes or live collection. Static replay is repeatable. Revert the UI commit to restore the previous presentation.
 
 ## Interfaces and dependencies
 Keep existing endpoints, response contracts and data logic. Use the existing Python browser pattern and React components. Add only the CI test harness dependency, pinned; app dependencies stay unchanged. No production credentials needed.
+
+## Base update
+PRs #54 and #56 landed during verification. Merge the new base without changing its server, database, import or collection code. Preserve TikTok LIVE UI and cover its channel links and rows with fixtures. The new per-step cost-grid requirement supersedes the previous central cost table; update the prior layout tests to verify the new presentation.

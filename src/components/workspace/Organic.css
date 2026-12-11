@@ -255,3 +255,37 @@
 .organic-card-body header {
   flex-wrap: wrap;
 }
+
+/* TikTok channel types: each kind of content keeps one colour everywhere. */
+.tt-badges{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+.tt-badge{display:inline-flex;align-items:center;min-height:22px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.02em;white-space:nowrap;border:1px solid transparent}
+.tt-badge-organic{background:#e6f7f8;color:#00727a;border-color:#b8e8eb}
+.tt-badge-creator{background:#efeefe;color:#3b2fb3;border-color:#d6d2fb}
+.tt-badge-ad{background:#eef1fb;color:#0c1f97;border-color:#cfd6f3}
+.tt-badge-paid{background:#fff4e0;color:#8a5200;border-color:#f3dcae}
+.tt-badge-live{background:#fde8ec;color:#b0123a;border-color:#f7c4d0}
+.tt-channels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;grid-column:1/-1}
+.tt-channel{display:grid;gap:8px;align-content:start;padding:20px;border:1px solid var(--line,#e6e8f0);border-radius:12px;background:#fff;text-decoration:none;color:var(--ink,#202938);min-width:0}
+.tt-channel:hover{border-color:#b8e8eb}
+.tt-channel strong{font-size:26px;line-height:1.2;font-weight:800;color:var(--navy,#0c1f97)}
+.tt-channel span:last-child{font-size:12px;color:var(--muted,#6b7280);line-height:1.5}
+.tt-channel .tt-badge{justify-self:start}
+.tt-live-empty{margin:0;color:var(--muted,#6b7280);font-size:13px}
+.tt-live-list{display:grid;gap:16px}
+.tt-live-row{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,320px) auto;gap:24px;align-items:center;padding:16px 0;border-top:1px solid var(--line,#e6e8f0)}
+.tt-live-row:first-child{border-top:0;padding-top:0}
+.tt-live-when{display:grid;gap:4px}
+.tt-live-when strong{font-size:14px;color:var(--navy,#0c1f97)}
+.tt-live-when small{font-size:11px;color:var(--muted,#6b7280)}
+.tt-live-what{display:grid;gap:6px;min-width:0}
+.tt-live-what header{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tt-live-what h3{margin:0;font-size:15px}
+.tt-live-what p{margin:0;font-size:13px}
+.tt-live-what small{font-size:11px;color:var(--muted,#6b7280)}
+.tt-live-basis{font-size:10px;color:var(--muted,#6b7280);border:1px solid var(--line,#e6e8f0);border-radius:999px;padding:2px 8px}
+.tt-live-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.tt-live-numbers dt{font-size:10px;color:var(--muted,#6b7280);display:flex;gap:4px;align-items:center}
+.tt-live-numbers dd{margin:4px 0 0;font-size:16px;font-weight:800;color:var(--ink,#202938)}
+.tt-live-link{font-size:12px;font-weight:700;white-space:nowrap}
+@media(max-width:1023px){.tt-channels{grid-template-columns:repeat(2,minmax(0,1fr))}.tt-live-row{grid-template-columns:96px minmax(0,1fr)}.tt-live-numbers{grid-column:1/-1}.tt-live-link{grid-column:1/-1}}
+@media(max-width:599px){.tt-channels{grid-template-columns:1fr}.tt-live-row{grid-template-columns:1fr;gap:12px}}

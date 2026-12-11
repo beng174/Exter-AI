@@ -5,6 +5,7 @@ import {attachDecision,attachDecisionStep} from './decision/api.js';
 import {attachReadTransport,attachReadSettings} from './mcp/read-api.js';
 import {attachProfiles,attachProfileStep} from './profiling/api.js';
 import {attachOrganic,attachOrganicStep} from './organic/api.js';
+import {attachTikTokLives} from './tiktok/lives.js';
 import {attachTikTok,attachTikTokStep,ensureWorkspaceTikTok} from "./tiktok/api.js";
 import {tiktokCommercialStatus} from "./connectors/tiktok-commercial.js";
 
@@ -313,6 +314,7 @@ export function createApp(db: DatabaseSync = openDatabase()) {
   attachGeminiSmoke(app, db, video);
   attachTikTok(app,db,infrastructureDatabase);
   attachOrganic(app,db,infrastructureDatabase,process.env,{...organicActions,forgetProfiles:profileActions.forget});
+  attachTikTokLives(app,db,infrastructureDatabase);
   if(process.env.DATABASE_URL&&tiktokCommercialStatus().configured)setImmediate(()=>{for(const row of db.prepare("SELECT id FROM brands LIMIT 1000").all())void ensureWorkspaceTikTok(infrastructureDatabase(),db,String(row.id),app.locals.demoCollection).catch(()=>{});});
   attachKernelJobs(app, broker, id => resolveDemoBrandId(db, id));
   attachBrandDemo(app, db);

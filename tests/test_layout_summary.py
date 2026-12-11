@@ -23,7 +23,7 @@ class SummaryGate(unittest.TestCase):
   self.assertNotEqual(code,0);self.assertTrue(data['missingPages'])
  def test_base_pages_without_opened_views_fail(self):
   code,data=self.run_gate({w:self.receipt(w) for w in [1440,1280,1024,768,390]})
-  self.assertNotEqual(code,0);self.assertEqual(data['auditedPages'],540);self.assertTrue(data['missingOverlays'])
+  self.assertNotEqual(code,0);self.assertEqual(data['auditedPages'],len(ROUTES)*20);self.assertTrue(data['missingOverlays'])
  def test_real_failure_cannot_be_hidden_by_a_complete_matrix(self):
   reports={w:self.receipt(w,True) for w in [1440,1280,1024,768,390]}
   reports[390]['violations']=[{'kind':'intersection'}]
