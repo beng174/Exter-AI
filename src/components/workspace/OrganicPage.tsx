@@ -19,6 +19,7 @@ import { SourceLabel } from "../ui/SourceLabel";
 import { navigateHref, NAVIGATION_EVENT } from "../../navigation";
 import "./Organic.css";
 import { TikTokChannels, TikTokLiveSection, TikTokTypeBadge, isLiveTeaser, useLiveSessions } from "./TikTokChannels";
+const PROFILE_DIMENSIONS = ["Hook", "Angle", "Audience", "Story"];
 const number = (n: number | null) =>
   n === null
     ? "Unavailable"
@@ -702,28 +703,37 @@ export function OrganicPage({
           </SectionCard>
           {message && <p role="status">{message}</p>}
           <div className="reference-two">
-            {["Format", "Hook", "Sound", "Disclosure"].map((dimension) => (
+            {["Brand", "Format", "Hook", "Angle", "Audience", "Story", "Sound", "Disclosure"].map((dimension) => (
               <SectionCard
                 key={dimension}
                 title={
                   dimension === "Disclosure"
                     ? "Organic vs paid"
-                    : dimension + "s"
+                    : dimension === "Brand"
+                      ? "Brands compared"
+                      : dimension === "Story"
+                        ? "Story structures"
+                        : dimension === "Audience"
+                          ? "Audiences"
+                          : dimension + "s"
                 }
               >
                 {data.groups.some((g) => g.dimension === dimension) ? (
                   <DataTable
                     caption={dimension + " breakdown"}
                     showBasis={false}
-                    basis={dimension === "Hook" ? "Modelled" : "Observed"}
+                    basis={PROFILE_DIMENSIONS.includes(dimension) ? "Estimated" : "Observed"}
                     rows={data.groups.filter((g) => g.dimension === dimension)}
                     rowKey={(g) => g.name}
-                    onRow={(g) =>
-                      filter({
-                        [dimension === "Disclosure"
-                          ? "type"
-                          : dimension.toLowerCase()]: g.name,
-                      })
+                    onRow={
+                      ["Format", "Sound", "Disclosure"].includes(dimension)
+                        ? (g) =>
+                            filter({
+                              [dimension === "Disclosure"
+                                ? "type"
+                                : dimension.toLowerCase()]: g.name,
+                            })
+                        : undefined
                     }
                     columns={[
                       {
@@ -757,8 +767,8 @@ export function OrganicPage({
                   />
                 ) : (
                   <p className="reference-muted">
-                    {dimension === "Hook"
-                      ? "Hooks appear once top posts are analysed."
+                    {PROFILE_DIMENSIONS.includes(dimension)
+                      ? "Appears once posts are analysed."
                       : "No matching post information has been collected."}
                   </p>
                 )}
