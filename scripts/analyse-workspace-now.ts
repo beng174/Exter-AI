@@ -152,7 +152,7 @@ async function run(since: Date, label: string, until?: () => Promise<boolean>) {
     await pool.query("UPDATE decision_batches SET available_at=now() WHERE workspace_id=$1 AND status IN ('queued','running')", [workspace]);
     await stepDecision(pool, db, workspace, { env: process.env, provider: provider as unknown as DecisionProvider });
     const all = await batches(since);
-    const stuck = all.find((b) => ["paused", "uncertain", "failed"].includes(b.status));
+    const stuck = all.find((b) => ["paused", "uncertain"].includes(b.status) || (b.status === "failed" && b.error !== "The proposal quoted a review that does not match."));
     if (stuck) throw new Error(`${plain(stuck.kind)} stopped: ${stuck.error || stuck.status}`);
     const active = all.filter((b) => ["queued", "running", "starting"].includes(b.status)).length;
     const p = await progress();
@@ -198,12 +198,28 @@ async function main() {
     // 1. Pain points: territories need an approved list for the category.
     let vocab = (await pool.query("SELECT * FROM decision_pain_vocabularies WHERE workspace_id=$1 AND category=$2 ORDER BY (status='approved') DESC,version DESC LIMIT 1", [workspace, category])).rows[0];
     if (!vocab && !dryRun) {
-      const quotes = await reviewQuotes(db, workspace), key = profileHash(category);
-      await pool.query("INSERT INTO decision_batches(id,workspace_id,kind,items) VALUES($1,$2,'vocabulary',$3)", [
-        randomUUID(), workspace, JSON.stringify([{ key, category, quotes, request: { key, prompt: PAIN_PROMPT, data: { category, quotes } } }]),
-      ]);
-      // Stop as soon as the proposal is saved, so no creative is analysed before approval.
-      await run(started, "Pain points", async () => Boolean((await pool.query("SELECT 1 FROM decision_pain_vocabularies WHERE workspace_id=$1 AND category=$2", [workspace, category])).rowCount));
+      const propose = async (quotes: { quote: string; url: string | null }[]) => {
+        const key = profileHash(quotes.length ? category : [category, "category-only"]);
+        await pool.query("INSERT INTO decision_batches(id,workspace_id,kind,items) VALUES($1,$2,'vocabulary',$3)", [
+          randomUUID(), workspace, JSON.stringify([{ key, category, quotes, request: { key, prompt: PAIN_PROMPT, data: { category, quotes } } }]),
+        ]);
+        // Stop as soon as the proposal is saved, so no creative is analysed before approval.
+        await run(started, "Pain points", async () => Boolean((await pool.query("SELECT 1 FROM decision_pain_vocabularies WHERE workspace_id=$1 AND category=$2", [workspace, category])).rowCount));
+      };
+      const quotes = await reviewQuotes(db, workspace);
+      try {
+        await propose(quotes);
+      } catch (error) {
+        if (!quotes.length) throw error;
+        // A proposal that misquotes a review is refused. Close it and ask again from the category alone.
+        log(`Pain points from reviews were refused (${(error as Error).message}). Asking from the category only.`);
+        const open = (await pool.query("SELECT id,reservation_id FROM decision_batches WHERE workspace_id=$1 AND kind='vocabulary' AND created_at>=$2 AND status NOT IN ('complete','failed')", [workspace, started])).rows;
+        for (const b of open) {
+          if (b.reservation_id) await releaseGeminiCost(b.reservation_id, pool).catch(() => {});
+          await pool.query("UPDATE decision_batches SET status='failed',error='The proposal quoted a review that does not match.',finished_at=now() WHERE id=$1", [b.id]);
+        }
+        await propose([]);
+      }
       vocab = (await pool.query("SELECT * FROM decision_pain_vocabularies WHERE workspace_id=$1 AND category=$2 ORDER BY version DESC LIMIT 1", [workspace, category])).rows[0];
       if (!vocab) throw new Error("No pain points were proposed. Run the script again.");
     }
