@@ -658,3 +658,16 @@ ALTER TABLE creative_profile_jobs ADD COLUMN IF NOT EXISTS transport_version tex
 
 CREATE TABLE IF NOT EXISTS brand_onboarding_recoveries(workspace_id text PRIMARY KEY,version integer NOT NULL,run_id text NOT NULL,queued_at timestamptz NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS onboarding_identity_domain ON brand_onboarding_runs(workspace_id,(data->>'manualDomain'),created_at DESC) WHERE data ? 'manualDomain';
+
+-- TikTok LIVE sessions. Additive. Each row states its basis: announced (the brand's own public posts named the LIVE),
+-- observed (seen live by a monitor) or official (the shop's own analytics). Unknown numbers stay NULL.
+CREATE TABLE IF NOT EXISTS tiktok_live_sessions(
+ id text PRIMARY KEY,workspace_id text NOT NULL,handle text NOT NULL,brand_name text NOT NULL,
+ title text NOT NULL,starts_at timestamptz NOT NULL,ends_at timestamptz,
+ basis text NOT NULL DEFAULT 'announced' CHECK(basis IN ('announced','observed','official')),
+ offer text,source_post_ids jsonb NOT NULL DEFAULT '[]',source_url text,teaser_views bigint,
+ peak_viewers bigint,gmv numeric,currency text,note text,
+ created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),
+ UNIQUE(workspace_id,handle,starts_at)
+);
+CREATE INDEX IF NOT EXISTS tiktok_live_sessions_workspace ON tiktok_live_sessions(workspace_id,starts_at DESC);
