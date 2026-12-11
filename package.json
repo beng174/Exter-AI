@@ -14,6 +14,7 @@
     "models:verify": "NODE_USE_ENV_PROXY=1 node --import tsx scripts/verify-brain.ts",
     "research:valentte": "NODE_USE_ENV_PROXY=1 node --import tsx scripts/test-valentte.ts",
     "import:meta-library": "node --import tsx scripts/import-meta-library.ts",
+    "analyse:now": "node --env-file-if-exists=.env --import tsx scripts/analyse-workspace-now.ts",
     "import:tiktok-snapshot": "NODE_USE_ENV_PROXY=1 node --env-file-if-exists=.env --import tsx scripts/import-tiktok-snapshot.ts",
     "claude:setup": "node scripts/setup-claude-mac.mjs",
     "video:analyse": "NODE_USE_ENV_PROXY=1 node --import tsx scripts/analyse-video.ts",

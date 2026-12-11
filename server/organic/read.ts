@@ -225,9 +225,16 @@ export async function readOrganic(
       analysis: r.analysis,
     };
   });
+  // Saved creative profiles (Estimated) fill the breakdowns that a per-post analysis has not.
+  const profile = (path: string) =>
+    `(SELECT cp.data#>>'{factors,${path}}' FROM creative_profiles cp WHERE cp.workspace_id=p.workspace_id AND cp.entity_kind='organic_post' AND cp.entity_id=p.post_id ORDER BY cp.created_at DESC LIMIT 1)`;
   const groupColumns = [
+    ["Brand", "b.brand_name||CASE WHEN b.kind='creator' THEN ' creators' ELSE '' END"],
     ["Format", "p.format"],
-    ["Hook", "p.analysis->>'hook'"],
+    ["Hook", `COALESCE(p.analysis->>'hook',${profile("hookType,value")})`],
+    ["Angle", `COALESCE(p.analysis->>'angle',${profile("angle,value")})`],
+    ["Audience", `COALESCE(${profile("primaryPersona,value,other")},${profile("primaryPersona,value,choice")})`],
+    ["Story", `COALESCE(${profile("storyStructure,value,other")},${profile("storyStructure,value,choice")})`],
     ["Sound", "p.data#>>'{sound,name}'"],
     [
       "Disclosure",

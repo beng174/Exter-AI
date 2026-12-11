@@ -1504,3 +1504,14 @@ the low-cost kernel remains paused.
 Fixture verification: 721 unit tests; check, build and secrets:check pass. Browser QA covers 42 populated/empty view-width cases and navigation/disclosure interactions. No server, shared formulas, database, provider configuration or dependency changed. Fixtures are not live verification; all existing account and validation gates remain unchanged.
 
 CI fixture repair: four integration failures came from November creator profiles expiring with wall time. Test-only profiles now preserve their relative cadence near the test database clock, and refresh checks use the saved due date. All 27 tests in the four affected Postgres suites pass locally; no production rules or assertions changed.
+
+## 11 December 2026: run a workspace's analysis now
+
+`scripts/analyse-workspace-now.ts` runs one workspace's decision steps (sync, pain point
+proposal, creative profiles, territory grouping and naming) in one process, with standard
+model requests instead of the batch queue, for demos that cannot wait for batch results.
+It reuses the worker's own steps, budget reservations and saving, holds the workspace's
+worker lease while it runs, records the standard-request cost, and stops before any paid
+work with `--dry-run`. Pain points still need an explicit `--approve-pains`.
+The TikTok page breakdowns gain Brand, Angle, Audience and Story, filled from saved
+profiles (Estimated) when a post has no per-post analysis. Not live-verified here.
