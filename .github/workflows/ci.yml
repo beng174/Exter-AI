@@ -167,3 +167,59 @@ jobs:
       - run: pip install --no-deps -r worker/requirements-visual.txt
       - run: python -m unittest discover -s worker -p 'test_*.py'
       - run: python worker/smoke_rapidocr.py
+
+  layout:
+    name: Layout (${{ matrix.width }}px)
+    env:
+      LAYOUT_OUTPUT_DIR: /tmp/exter-layout-results
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1440, 1280, 1024, 768, 390]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run build
+      - run: python -m pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Audit all routes, states and reachable overlays
+        run: python tests/ui_clean_browser.py --widths ${{ matrix.width }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: no-overlaps-${{ matrix.width }}
+          path: ${{ env.LAYOUT_OUTPUT_DIR }}/
+          if-no-files-found: error
+
+  layout-summary:
+    name: Layout matrix summary
+    env:
+      LAYOUT_OUTPUT_DIR: /tmp/exter-layout-results
+    needs: layout
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/test_layout_summary.py
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: no-overlaps-*
+          merge-multiple: true
+          path: ${{ env.LAYOUT_OUTPUT_DIR }}/
+      - run: python tests/summarize_layout_reports.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: no-overlaps-summary
+          path: ${{ env.LAYOUT_OUTPUT_DIR }}/summary.json

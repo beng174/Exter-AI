@@ -25,6 +25,7 @@ import "./shell.css";
 import "./reference.css";
 import "./alignment.css";
 import "./clean.css";
+import "./layout-safety.css";
 
 function BrandModal({
   brands,
@@ -76,18 +77,15 @@ function BrandModal({
         <span className="eyebrow">YOUR WORKSPACES</span>
         <h2>A new perspective starts here.</h2>
         <p>Choose a brand or start automatic setup.</p>
-        <div className="brand-options">
+        <div className="brand-options" data-layout-scroll="y" role="region" aria-label="Workspaces" tabIndex={0}>
           {brands.map((b) => (
-            <button key={b.id} onClick={() => onSelect(b)}>
+            <button key={b.id} title={b.category} onClick={() => onSelect(b)}>
               <BrandMark name={b.name} size={32} nameBeside/>
               <span>
                 <strong>{b.name}</strong>
-                <small>
-                  {b.category} ·{" "}
-                  {b.mode === "demo" ? "Sample data" : "Real workspace"}
-                </small>
+
               </span>
-              {b.id === current ? (
+              {b.mode==="demo"&&<small>Sample</small>}{b.id === current ? (
                 <Check size={17} />
               ) : (
                 <ChevronRight size={17} />
