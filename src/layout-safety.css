@@ -1,0 +1,148 @@
+/* Geometry contract: shrinking tracks, flowing actions, readable prose and bounded tables. */
+:is(.clean-ui,.vf-panel-content,.modal) :is(section,article,form,fieldset,dl,li) {min-width:0;box-sizing:border-box}
+:is(.clean-ui,.vf-panel-content,.modal) :is(input,select,textarea,button) {box-sizing:border-box;max-width:100%}
+:is(.clean-ui,.vf-panel-content,.modal) button {height:auto;line-height:1.5;white-space:normal}
+.reference-shell .clean-ui .clean-subtitle {white-space:normal;overflow:visible;max-width:65ch}
+.reference-shell .clean-ui .clean-brand-switch {max-width:320px;min-width:200px;flex-shrink:1}
+.clean-brand-switch>span {white-space:normal;font-size:12px;overflow:visible!important;overflow-wrap:normal}
+.reference-shell .clean-ui h1 {white-space:normal;overflow:visible;text-overflow:clip}
+.reference-shell .clean-ui .ui-section-card>header {flex-wrap:wrap;align-items:flex-start}
+.reference-shell .clean-ui .ui-section-card>header>div:first-child {flex:1 1 240px;min-width:0}
+:is(.clean-ui,.vf-panel-content) .ui-data-table {min-width:0;max-width:100%}
+:is(.clean-ui,.vf-panel-content) .ui-table-scroll {width:100%;max-width:100%;overflow:auto}
+:is(.clean-ui,.vf-panel-content) .ui-data-table table {table-layout:auto;min-width:600px}
+:is(.clean-ui,.vf-panel-content) table :is(th,td):not(.ui-table-number,.ui-table-chip,.ui-table-basis) {min-width:120px}
+:is(.clean-ui,.vf-panel-content) .ui-status-chip {white-space:nowrap;max-width:100%}
+:is(.clean-ui,.vf-panel-content) :is(.reference-form,.accuracy-form,.creator-filter-grid,.creator-brief-grid,.decision-filters,.organic-filters) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;align-items:end}
+:is(.clean-ui,.vf-panel-content) :is(.ui-comparison-filters,.decision-filters,.reference-form,.organic-filters) label {min-width:120px}
+:is(.clean-ui,.vf-panel-content) :is(.reference-actions,.decision-actions,.ui-actions,.organic-actions) {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.reference-shell .clean-ui .vf-labels>button {display:grid;grid-template-rows:auto auto;gap:8px;justify-items:start}
+.reference-shell .clean-ui .vf-thumb-small {padding:4px;flex-shrink:0;overflow:hidden}
+.reference-shell .clean-ui .vf-thumb-small>span {display:flex;justify-content:center;align-items:center;max-width:100%}
+.reference-shell .clean-ui .clean-empty p {width:100%;max-width:440px}
+.vf-panel {box-sizing:border-box;width:min(840px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow:auto}
+.vf-panel-content {min-width:0;width:100%;box-sizing:border-box}
+.vf-panel-content>header {display:flex;align-items:flex-start;gap:16px;justify-content:space-between;position:static}
+.vf-panel-content>header>h2 {min-width:0;flex:1;overflow-wrap:normal}
+.vf-panel-content>header>button {flex-shrink:0}
+.modal {max-width:calc(100vw - 32px);box-sizing:border-box;max-height:calc(100dvh - 32px);overflow:auto}
+@media(max-width:1279px){.clean-header-row {flex-wrap:wrap}.clean-heading,.clean-header-controls {flex-basis:100%;max-width:none}.clean-header-controls {justify-content:flex-start}}
+@media(max-width:767px){:is(.clean-ui,.vf-panel-content) :is(.research-grid-two,.organic-grid,.research-grid-three,.clean-link-grid) {grid-template-columns:minmax(0,1fr)}.vf-panel-content {padding:16px}.clean-brand-switch {min-width:0!important}}
+.ui-creative-open {text-decoration:none;color:inherit}
+:is(.clean-ui,.vf-panel-content) .creative-score-scroll table {table-layout:auto;min-width:780px}
+:is(.clean-ui,.vf-panel-content) .vf-scene-strip {max-width:100%;overflow-x:auto}
+:is(.clean-ui,.vf-panel-content,.modal) label {min-width:min(120px,100%)}
+:is(.clean-ui,.vf-panel-content) .organic-account-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+:is(.clean-ui,.vf-panel-content) .organic-account {min-width:0}
+.brand-options>button {flex-shrink:0}
+.brand-options strong {font-size:13px}
+.brand-options small {font-size:11px;line-height:1.5}
+.modal-close {position:static;justify-self:end;align-self:end;float:right}
+.modal :is(h2,.eyebrow) {padding-right:36px}
+.reference-shell .clean-ui label {min-width:min(120px,100%)}
+.reference-shell .clean-ui .reference-date-panel {position:static;width:100%;max-width:100%;grid-template-columns:minmax(0,1fr);margin-top:12px;box-shadow:none;box-sizing:border-box}
+.reference-shell .clean-ui .clean-header-controls .reference-date:has(details[open]) {flex-basis:100%;max-width:320px;width:100%}
+.reference-shell .clean-ui .reference-date-panel input {width:100%;min-width:0}
+.vf-panel .button {font-size:12px;min-height:44px;padding:10px 16px;line-height:1.5}
+:is(.clean-ui,.vf-panel-content) .organic-account-grid article {min-width:0}
+:is(.clean-ui,.vf-panel-content) .organic-account-grid header {display:flex;align-items:start;flex-wrap:wrap;gap:12px}
+:is(.clean-ui,.vf-panel-content) .organic-account-grid a {overflow-wrap:anywhere}
+.reference-shell .clean-ui .reference-date-panel {display:grid}
+.vf-panel-content,.creative-profile,.profile-fields,.organic-post-details {grid-template-columns:minmax(0,1fr)}
+.creative-profile {container-type:inline-size}
+@container(max-width:600px){.profile-factor {grid-template-columns:minmax(0,1fr)}.profile-factor>.button,.profile-editor {grid-column:1}.profile-group>summary {flex-wrap:wrap}}
+@media(max-width:599px){.vf-panel-content :is(.creative-performance,.creative-readings,.reference-three,.research-grid-two,.read-model-signals) {grid-template-columns:minmax(0,1fr)}}
+.reference-shell .vf-panel-content.clean-ui {padding:24px;width:100%;max-width:100%;margin:0;grid-template-columns:minmax(0,1fr)}
+.public-signals .ui-metric-text .ui-metric-value {font-size:14px;font-weight:600;line-height:1.5;overflow-wrap:normal}
+@media(max-width:599px){.reference-shell .vf-panel-content.clean-ui {padding:16px}}
+.reference-shell .vf-panel-content.reference-ui .creative-detail:not([data-read-model]) .creative-detail-columns {grid-template-columns:minmax(0,1fr)}
+.reference-shell .vf-panel-content.reference-ui .creative-detail:not([data-read-model]) .creative-detail-media-column {min-width:0;max-width:100%;width:100%}
+.reference-shell .clean-ui .demo-preparation-controls {grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+.reference-shell .clean-ui .demo-preparation-fields {grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+.brand-logo-editor {display:grid;grid-template-columns:minmax(0,1fr);max-width:100%;box-sizing:border-box}
+.brand-logo-editor label {width:100%;min-width:0!important;max-width:100%}
+.brand-logo-editor input {width:100%;max-width:100%;min-width:0;box-sizing:border-box;font-size:12px}
+.reference-shell .clean-ui .reference-brand-strip {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.reference-shell .clean-ui .reference-brand-strip button {width:100%;min-width:0}
+.reference-shell .vf-panel-content .creative-browser {grid-template-columns:minmax(0,1fr)}
+.reference-shell .vf-panel-content .creative-browser>.ui-page-header {display:none}
+.reference-shell .brand-options>button {display:grid;grid-template-columns:32px minmax(0,1fr) 17px;gap:8px;padding:8px}
+.reference-shell .brand-options strong {font-size:12px;line-height:1.5}
+:is(.clean-ui,.vf-panel-content) .ad-media-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;min-width:0}
+:is(.clean-ui,.vf-panel-content) .ad-media-filters :is(label,input,select) {min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+:is(.clean-ui,.vf-panel-content) #ads-without-media {min-width:0;width:100%}
+.reference-shell .clean-ui .vf-card-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+/* Stacked mobile rows must grow with their contents, including retained previews. */
+@media(max-width:599px){
+ .reference-shell .clean-ui.reference-ui .ui-data-table :is(table,tbody,tr) {display:block;height:auto;min-width:0;width:100%}
+ .reference-shell .clean-ui .ui-data-table td {height:auto;position:static;box-sizing:border-box}
+ .reference-shell .clean-ui .ui-data-table td:has(.vf-table-creative) {display:block}
+ .reference-shell .clean-ui .ui-data-table td:has(.vf-table-creative)>* {max-width:100%}
+ .reference-shell .clean-ui .ui-table-scroll {max-height:none;overflow:visible}
+}
+.reference-shell .clean-ui .vf-table-creative .vf-thumb-small {width:72px;height:72px;min-width:72px;aspect-ratio:1}
+@media(max-width:599px){
+ .reference-shell .clean-ui .ui-data-table tbody>tr[tabindex] {display:block;height:auto;min-height:0}
+}
+.vf-chart-legend>span {min-width:120px}
+@media(min-width:600px){
+ .reference-shell .clean-ui .vf-compare table {table-layout:auto}
+ .reference-shell .clean-ui .vf-compare :is(th,td) {min-width:120px;overflow-wrap:normal}
+}
+.reference-shell .clean-ui .creative-browser-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.reference-shell .clean-ui .ui-data-table :is(th,td).ui-table-basis {position:static}
+.reference-shell .clean-ui .ui-data-table th {position:static}
+.reference-shell .clean-ui .creative-detail .creative-performance {grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.reference-shell .clean-ui .creative-history>div {grid-template-columns:minmax(120px,1fr) minmax(0,2fr)}
+.reference-shell .clean-ui .creative-detail .public-signals .creative-performance {grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.reference-shell .clean-ui .ui-metric-tile>p {width:100%;min-width:0}
+.clean-media-caption {flex-wrap:wrap}
+.clean-media-caption .brand-name,.vf-panel-content>.brand-name {min-width:120px;max-width:100%}
+.creator-passed-rules {display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 12px}
+@media(max-width:1199px){.reference-shell .clean-ui .ask-page-layout {grid-template-columns:minmax(0,1fr)}}
+.ad-media-coverage dl {grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.ad-media-details dl>div {grid-template-columns:minmax(120px,1fr) minmax(40px,auto)}
+.reference-shell .clean-ui .ui-data-table .brand-name>span:last-child {white-space:normal}
+.ad-media-run-context {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ad-media-run-context time {font-size:12px;color:var(--muted)}
+@media(max-width:599px){
+ .reference-shell .clean-ui .ui-data-table td>button {min-width:120px}
+ .reference-shell .clean-ui .ad-media-ad-copy {min-width:0;max-width:100%}
+ .reference-shell .clean-ui .ui-data-table td:has(.ad-media-ad-copy) {display:block}
+ .reference-shell .clean-ui .ui-data-table td:has(.ad-media-ad-copy)>* {max-width:100%}
+}
+.reference-shell .clean-ui .vf-numbers {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:16px}
+:is(.clean-ui,.vf-panel-content,.modal) :is(h1,h2,h3,h4,h5,h6) {min-width:min(120px,100%)}
+.reference-shell .clean-ui .ui-metric-tile>h3 {width:100%}
+.reference-shell .clean-ui .reference-brand-strip {grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.reference-shell .clean-ui .reference-brand-strip button {font-size:12px;padding:12px}
+.reference-shell .clean-ui .ad-media-runs .ui-data-table table {table-layout:auto}
+.ask-page-layout .earlier-question {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;text-decoration:none}
+.clean-territory-scroll {width:100%;min-width:0;overflow-x:auto}
+@media(min-width:600px){
+ .reference-shell .clean-ui .clean-territory-table {table-layout:auto}
+ .reference-shell .clean-ui .clean-territory-table :is(th,td) {min-width:120px}
+}
+.reference-shell .brand-options>button:has(>small) {grid-template-columns:32px minmax(0,1fr) 44px 17px}
+.reference-shell .clean-ui #pattern-labels-heading {min-width:120px}
+.ask-page-layout .earlier-question {display:flex;flex-wrap:wrap;gap:4px 8px;-webkit-line-clamp:unset;overflow:visible;white-space:normal}
+/* Keep the mobile menu above its dismiss surface, with dialogs above both. */
+.reference-shell .ui-sidebar {z-index:80}
+.ui-mobile-scrim {z-index:70}
+@media(min-width:600px){
+ .reference-shell .clean-ui .clean-territory-table :is(th,td):first-child {min-width:240px}
+}
+.reference-shell .clean-ui .creative-filter-pills details[open] {flex-basis:100%;width:100%}
+.reference-shell .clean-ui .creative-filter-panel {position:static;width:100%;max-width:100%;box-sizing:border-box;margin-top:8px;box-shadow:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+:is(.clean-ui,.vf-panel-content,.modal) input[type=file] {width:100%;min-width:0;max-width:100%;box-sizing:border-box;font-size:12px}
+.reference-shell .clean-ui .ui-section-card>header {flex-direction:row}
+/* LIVE rows adapt to the content column, including inside narrow templates. */
+.tt-live-list {container-type:inline-size}
+.reference-shell .clean-ui .tt-live-row {grid-template-columns:120px minmax(0,1fr)}
+.reference-shell .clean-ui .tt-live-numbers {grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+.reference-shell .clean-ui .tt-live-link {grid-column:1/-1}
+@container(min-width:960px){
+ .reference-shell .clean-ui .tt-live-row {grid-template-columns:120px minmax(240px,1fr) 384px 96px}
+ .reference-shell .clean-ui .tt-live-numbers,.reference-shell .clean-ui .tt-live-link {grid-column:auto}
+}
+@container(max-width:599px){.reference-shell .clean-ui .tt-live-row {grid-template-columns:minmax(0,1fr)}}

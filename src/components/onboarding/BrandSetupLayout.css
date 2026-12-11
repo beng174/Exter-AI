@@ -34,3 +34,4 @@
 
 @media(min-width:1200px){.clean-ui .ui-comparison-filters label {min-width:120px}}
 .clean-ui .clean-empty p {width:100%;max-width:440px}
+@media(min-width:1400px){.onboarding-progress .ui-section-card>header {margin-bottom:24px}}

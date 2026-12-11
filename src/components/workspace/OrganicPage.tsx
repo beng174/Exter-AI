@@ -274,7 +274,7 @@ function OrganicAnalysisDetails({
   return (
     <details>
       <summary>Creative analysis</summary>
-      <dl>
+      <dl data-layout-compact="metrics">
         {[
           ["Hook", "hook"],
           ["Angle", "angle"],
@@ -592,7 +592,7 @@ export function OrganicPage({
                     {expanded === post.id ? (
                       <div className="organic-post-details">
                         <p>{post.caption || "No caption was published."}</p>
-                        <dl>
+                        <dl data-layout-compact="metrics">
                           {[
                             ["Likes", post.likes],
                             ["Comments", post.comments],

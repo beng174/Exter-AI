@@ -15,12 +15,12 @@ test('setup steps preserve counts, use readable statuses and show the attention 
  const html=renderToStaticMarkup(createElement(SetupSteps,{steps}));
  for(const status of ['Complete','In progress','Queued','Needs attention'])assert.ok(html.includes(status));
  assert.equal((html.match(/Confirm which account belongs to this brand\./g)||[]).length,1);
- assert.ok(!html.includes('Estimate'));assert.ok(!html.includes('Observed'));assert.ok(!html.includes('Modelled'));
+ const visible=html.replace(/<details class="onboarding-cost-details">[\s\S]*?<\/details>/g,'');assert.ok(!visible.includes('Estimate'));assert.ok(!visible.includes('Observed'));assert.ok(!visible.includes('Modelled'));
 });
-test('brand setup uses one sequence and costs stay in a collapsed three-column table',()=>{
+test('brand setup uses one sequence and each step keeps costs collapsed in three columns',()=>{
  const source=readFileSync('src/components/onboarding/OnboardingProgress.tsx','utf8');
  assert.match(source,/<details className="onboarding-cost-details"><summary>Costs<\/summary>/);
- for(const label of ['Estimate','Held','Cost so far'])assert.ok(source.includes(`scope="col">${label}`));
+ const html=renderToStaticMarkup(createElement(SetupSteps,{steps}));assert.equal((html.match(/<details class="onboarding-cost-details">/g)||[]).length,steps.length);for(const label of ['Estimate','Held','Cost so far'])assert.equal(html.split(`<dt>${label}</dt>`).length-1,steps.length);
  const brand=readFileSync('src/components/research/BrandScreen.tsx','utf8');
  assert.ok(brand.indexOf('<OnboardingProgress')<brand.indexOf('title="Brand profile"'));
  assert.ok(brand.indexOf('title="Brand profile"')<brand.indexOf('title="What the public sources say"'));

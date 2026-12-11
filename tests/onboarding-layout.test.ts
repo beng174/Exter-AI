@@ -1,0 +1,32 @@
+import test, {after} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdir,mkdtemp,writeFile,rm} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {build} from 'esbuild';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import type {OnboardingStepView} from '../shared/onboarding/types.js';
+await mkdir(resolve('work'),{recursive:true});
+const dir=await mkdtemp(resolve('work/onboarding-layout-'));
+const compiled=await build({entryPoints:['src/components/onboarding/OnboardingProgress.tsx'],bundle:true,format:'esm',platform:'node',write:false,external:['react','react-dom'],loader:{'.css':'empty'}});
+await writeFile(join(dir,'view.mjs'),compiled.outputFiles[0].contents);
+const {SetupSteps}=await import(pathToFileURL(join(dir,'view.mjs')).href);
+after(()=>rm(dir,{recursive:true,force:true}));
+test('setup attention keeps its explanation and retry before collapsed costs',()=>{
+ const step={key:'website',label:'Website analysed',count:42,status:'failed',detail:'The website could not finish. '.repeat(12),estimatedGbp:.12,reservedGbp:.08,actualGbp:.04,costBasis:'observed'} as unknown as OnboardingStepView;
+ const html=renderToStaticMarkup(createElement(SetupSteps,{steps:[step],onRetry:()=>{}}));
+ assert.match(html,/Needs attention/);assert.match(html,/Show more/);
+ assert(html.indexOf('onboarding-reason')<html.indexOf('onboarding-step-action'));
+ assert(html.indexOf('Retry discovery')<html.indexOf('onboarding-cost-details'));
+ assert.match(html,/<details class="onboarding-cost-details"><summary>Costs<\/summary>/);
+ for(const label of ['Estimate','Held','Cost so far'])assert(html.includes(`<dt>${label}</dt>`));
+ for(const cost of ['£0.12','£0.08','£0.04'])assert(html.includes(cost));
+ assert(!html.includes('ui-basis-legend'));
+});
+test('unrecorded setup costs stay missing and complete steps have no retry',()=>{
+ const html=renderToStaticMarkup(createElement(SetupSteps,{steps:[{key:'media',label:'Previews',count:null,status:'complete',detail:null,estimatedGbp:null,reservedGbp:null,actualGbp:null,costBasis:null}],onRetry:()=>{}}));
+ assert(!html.includes('Pending'));assert(!html.includes('Retry discovery'));assert(!html.includes('Show more'));
+ assert.equal((html.match(/data-empty="true"/g)||[]).length,3);
+ assert.equal((html.match(/\u2013/g)||[]).length,4);
+});

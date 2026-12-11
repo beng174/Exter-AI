@@ -1,5 +1,5 @@
 import {CompetitorManager} from './CompetitorManager';
-import {useEffect,useState} from "react";
+import {useEffect,useState,useRef} from "react";
 import type {OnboardingView} from "../../../shared/onboarding/types";
 import {api} from "../../lib/api";
 import {invalidateWorkspaceReads} from "../../lib/read-cache";
@@ -8,13 +8,13 @@ import {SectionCard,DataLabel,StatusChip} from "../ui";
 import {ukDate} from "../../../shared/creative-presentation";
 import "./OnboardingProgress.css";
 const statusNames:Record<string,string>={queued:"Queued",running:"In progress",complete:"Complete",needs_review:"Needs attention",paused:"Needs attention",uncertain:"Needs attention",failed:"Needs attention"};
-const money=(value:number|null)=>value===null?"Pending":value===0?"£0":value<.01?`£${value.toFixed(4)}`:`£${value.toFixed(2)}`;
+const money=(value:number|null)=>value===null?"\u2013":value===0?"£0":value<.01?`£${value.toFixed(4)}`:`£${value.toFixed(2)}`;
 function PageName({workspaceId,pageId,name}:{workspaceId:string;pageId:string;name:string}){
  const [image,setImage]=useState<string|null>(null);
  useEffect(()=>{let active=true,objectUrl:string|null=null;const controller=new AbortController();fetch(`/api/brands/${encodeURIComponent(workspaceId)}/onboarding/page-picture`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pageId}),signal:controller.signal}).then(async response=>{if(response.status===200&&response.headers.get('content-type')?.startsWith('image/png')){const blob=await response.blob();if(active){objectUrl=URL.createObjectURL(blob);setImage(objectUrl);}}}).catch(()=>{});return()=>{active=false;controller.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);};},[workspaceId,pageId]);
  return <span className="brand-name">{image?<img className="onboarding-page-logo" src={image} alt=""/>:<BrandMark name={name} size={20} nameBeside/>}<span>{name}</span></span>;
 }
-export function OnboardingProgress({workspaceId,sample=false,includeCompetitors=true}:{workspaceId:string;sample?:boolean;includeCompetitors?:boolean}){
+export function OnboardingProgress({workspaceId,sample=false,includeCompetitors=true,activeOnly=false}:{workspaceId:string;sample?:boolean;includeCompetitors?:boolean;activeOnly?:boolean}){
  const [data,setData]=useState<OnboardingView|null>(null),[failed,setFailed]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[pollVersion,setPollVersion]=useState(0),[swap,setSwap]=useState<Record<string,string>>({});
  const url=`/api/brands/${encodeURIComponent(workspaceId)}/onboarding`;
  const refresh=async()=>{const value=await api<OnboardingView|null>(url);setData(value);setFailed(false);return value;};
@@ -34,12 +34,11 @@ export function OnboardingProgress({workspaceId,sample=false,includeCompetitors=
   void read();return()=>{active=false;clearTimeout(timer);};
  },[url,sample,workspaceId,pollVersion]);
  async function action(path:string,body:unknown){setBusy(true);setMessage('');try{await api(`/api/brands/${encodeURIComponent(workspaceId)}/onboarding/${path}`,body);await refresh();setPollVersion(value=>value+1);invalidateWorkspaceReads();window.dispatchEvent(new Event('exter:brand-identities'));window.dispatchEvent(new Event('exter:onboarding-updated'));}catch{setMessage('That change could not finish. Refresh and retry.');}finally{setBusy(false);}}
- if(sample)return null;if(!data)return includeCompetitors?<CompetitorManager workspaceId={workspaceId}/>:null;
+ if(sample||activeOnly&&(!data||data.status==='complete'))return null;if(!data)return includeCompetitors?<CompetitorManager workspaceId={workspaceId}/>:null;
  const current=data.competitors.filter(c=>['automatic','confirmed'].includes(c.state)),suggested=data.competitors.filter(c=>['needs_review','suggested'].includes(c.state));
  return <div className="onboarding-progress" id="brand-setup"><SectionCard title={data.kind==='monthly'?'Monthly competitor review':'Brand setup'} basisLegend={false} actions={<StatusChip status={statusNames[data.status]||'In progress'}/>}>
  {failed&&<p role="status">Progress could not refresh. Earlier details are still shown.</p>}{data.error&&<p role="status">{data.error} <a href={`/?view=data&brandId=${encodeURIComponent(workspaceId)}#monthly-budgets`}>Review Data sources</a></p>}
- <SetupSteps steps={data.steps}/>
- <details className="onboarding-cost-details"><summary>Costs</summary><table className="onboarding-cost-table"><caption className="sr-only">Setup costs by step</caption><colgroup><col/><col/><col/></colgroup><thead><tr><th scope="col">Estimate</th><th scope="col">Held</th><th scope="col">Cost so far</th></tr></thead>{data.steps.map(step=><tbody key={step.key}><tr><th scope="rowgroup" colSpan={3}>{step.label}</th></tr><tr><td>{money(step.estimatedGbp)}</td><td>{money(step.reservedGbp)}</td><td title={step.costBasis==='observed'?'Observed':'Estimated'}>{money(step.actualGbp)}</td></tr></tbody>)}</table></details>
+ <SetupSteps steps={data.steps} busy={busy} onRetry={()=>void api(`/api/brands/${encodeURIComponent(workspaceId)}/competitors/discover`,{}).then(refresh)}/>
  <details className="onboarding-extra"><summary>Setup details and Page choices</summary>
  <p className="onboarding-coverage">{data.totals.ads.toLocaleString('en-GB')} ads · {data.totals.mediaPercent===null?'Preview coverage pending':`${data.totals.mediaPercent.toFixed(1)}% with a preview`} · {data.totals.taggedPercent===null?'Tagging pending':`${data.totals.taggedPercent.toFixed(1)}% tagged`} <DataLabel basis="Observed"/></p>
  {data.understanding&&<details className="onboarding-understanding"><summary>What Exter learned about this brand</summary><dl><div><dt>Website categories <DataLabel basis="Modelled"/></dt><dd>{data.understanding.categories.join(', ')}</dd></div><div><dt>Discovery keywords <DataLabel basis="Modelled"/></dt><dd>{data.understanding.keywords.join(', ')}</dd></div>{data.priceRange&&<div><dt>Product prices <DataLabel basis="Observed"/></dt><dd>£{data.priceRange.min.toFixed(2)} to £{data.priceRange.max.toFixed(2)} · {data.priceRange.products} prices found</dd></div>}{data.understanding.audience&&<div><dt>Audience <DataLabel basis="Modelled"/></dt><dd>{data.understanding.audience}</dd></div>}<div><dt>UK presence <DataLabel basis={data.confirmedPages.some(page=>page.ukAds>0)?"Observed":"Modelled"}/></dt><dd>{data.confirmedPages.some(page=>page.ukAds>0)?'UK ads found':data.understanding.ukPresence==='yes'?'UK presence found':data.understanding.ukPresence==='no'?'No UK presence found':'Needs checking'}{data.understanding.ukReasons.length>0&&` · ${data.understanding.ukReasons.join('. ')}`}</dd></div></dl>{data.understanding.claims.length>0&&<h4>Key claims <DataLabel basis="Modelled"/></h4>}{data.understanding.claims.map((claim,i)=><blockquote key={i}>{claim.text}<p>“{claim.quote}” <a href={data.sources[claim.source]?.url} target="_blank" rel="noreferrer">Website source</a></p></blockquote>)}</details>}
@@ -53,10 +52,17 @@ export function OnboardingProgress({workspaceId,sample=false,includeCompetitors=
  </SectionCard>{includeCompetitors&&<CompetitorManager workspaceId={workspaceId}/>}</div>;
 }
 
-/** Presentation only: preserves the saved step counts and status. */
-export function SetupSteps({steps}:{steps:OnboardingView['steps']}) {
+/** Presentation only: each step keeps its own action and collapsible cost row. */
+export function SetupSteps({steps,busy=false,onRetry}:{steps:OnboardingView['steps'];busy?:boolean;onRetry?:()=>void}) {
  return <ol className="onboarding-checklist">{steps.map(step=><li key={step.key}>
-  <div className="onboarding-step-name"><strong>{step.label}</strong><span className="onboarding-count" aria-label={`${step.label} count`}>{step.count===null?'Pending':step.count.toLocaleString('en-GB')}</span><StatusChip status={statusNames[step.status]||'Queued'}/></div>
-  {['failed','paused','needs_review','uncertain'].includes(step.status)&&step.detail&&<p className="onboarding-step-reason">{step.detail}</p>}
+  <div className="onboarding-step-name"><strong>{step.label}</strong><span className="onboarding-count" title="Saved count">{step.count===null?'\u2013':step.count.toLocaleString('en-GB')}</span><StatusChip status={statusNames[step.status]||'Queued'}/></div>
+  {step.detail&&<StepReason text={step.detail}/>}
+  {['failed','paused','needs_review'].includes(step.status)&&onRetry&&<div className="onboarding-step-action"><button className="button secondary" disabled={busy} onClick={onRetry}>Retry discovery</button></div>}
+  <details className="onboarding-cost-details"><summary>Costs</summary><dl className="onboarding-costs" data-layout-compact="costs">{[['Estimate',step.estimatedGbp],['Held',step.reservedGbp],['Cost so far',step.actualGbp]].map(([label,value])=><div key={String(label)}><dt>{label}</dt><dd data-empty={value===null} title={value===null?'No cost recorded yet.':`Basis: ${label==='Cost so far'&&step.costBasis==='observed'?'Observed':'Estimated'}`}>{value===null?'\u2013':money(value as number)}</dd></div>)}</dl></details>
  </li>)}</ol>;
+}
+function StepReason({text}:{text:string}) {
+ const [expanded,setExpanded]=useState(false),[canExpand,setCanExpand]=useState(text.length>95),paragraph=useRef<HTMLParagraphElement>(null);
+ useEffect(()=>{if(expanded||!paragraph.current)return;const node=paragraph.current;const measure=()=>setCanExpand(node.scrollHeight>node.clientHeight+1);measure();const observer=new ResizeObserver(measure);observer.observe(node);return()=>observer.disconnect();},[expanded,text]);
+ return <div className="onboarding-reason"><p ref={paragraph} className={expanded?'':'onboarding-reason-clamped'}>{text}</p>{canExpand&&<button type="button" className="text-button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?'Show less':'Show more'}</button>}</div>;
 }
