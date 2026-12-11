@@ -14,7 +14,7 @@
 import { readFile } from "node:fs/promises";
 import pg from "pg";
 import { normaliseOrganicPost, organicHandle } from "../shared/organic/rules.js";
-import { saveOrganicPost, refreshOrganicSignals } from "../server/organic/store.js";
+import { saveOrganicPost, refreshOrganicSignals, ensureOrganicAccounts } from "../server/organic/store.js";
 import { retainOrganicMedia } from "../server/organic/media.js";
 import { AdMediaStorage } from "../server/ad-media/storage.js";
 import { TIKTOK_MEDIA_HOSTS } from "../server/tiktok/api.js";
@@ -109,6 +109,9 @@ async function postDetail(author: string, kind: "video" | "photo", id: string): 
 }
 
 try {
+  // The workspace's own brand only gets an account once a saved page exists. Create it if missing.
+  const own = snapshot.brands.find((b) => b.workspace);
+  if (own && !dryRun) await ensureOrganicAccounts(pool, workspace, [{ key: workspace, name: own.name, domain: own.domain }], ["TikTok"]);
   const accounts = (await pool.query(
     "SELECT * FROM organic_accounts WHERE workspace_id=$1 AND platform='TikTok' AND deleted_at IS NULL",
     [workspace],
