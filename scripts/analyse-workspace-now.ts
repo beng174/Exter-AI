@@ -11,6 +11,7 @@
 // --dry-run        show what would be analysed and the estimated cost, then stop
 // --approve-pains  approve the proposed category pain points so territories can form
 //                  (they can be edited later; without it the script stops and lists them)
+// --platform TikTok  analyse only this platform's creatives (others stay waiting for approval)
 import pg from "pg";
 import { randomUUID } from "node:crypto";
 import { openDatabase, readBrand } from "../server/db.js";
@@ -27,12 +28,13 @@ import { decisionInventory } from "../server/decision/inventory.js";
 import { releaseGeminiCost } from "../server/infrastructure/budget.js";
 
 const args = process.argv.slice(2);
-let workspace = "", dryRun = false, approvePains = false;
+let workspace = "", dryRun = false, approvePains = false, platform: string | null = null;
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === "--workspace") workspace = args[++i] || "";
   else if (a === "--dry-run") dryRun = true;
   else if (a === "--approve-pains") approvePains = true;
+  else if (a === "--platform") platform = args[++i] || null;
   else throw new Error(`Unknown option ${a}`);
 }
 if (!workspace) throw new Error("Usage: --workspace <brandId> [--approve-pains] [--dry-run]");
@@ -102,7 +104,7 @@ async function lease() {
   await pool.query("INSERT INTO decision_workers(id,workspace_id) VALUES(md5($1),$1) ON CONFLICT(workspace_id) DO NOTHING", [workspace]);
   for (let i = 0; i < 40; i++) {
     const got = await pool.query(
-      "UPDATE decision_workers SET lease_owner=$2,lease_until=now()+interval '60 minutes' WHERE workspace_id=$1 AND (lease_until IS NULL OR lease_until<now()) RETURNING id",
+      "UPDATE decision_workers SET lease_owner=$2,lease_until=now()+interval '60 minutes' WHERE workspace_id=$1 AND (lease_until IS NULL OR lease_until<now() OR lease_owner LIKE 'manual-%') RETURNING id",
       [workspace, owner],
     );
     if (got.rowCount) return;
@@ -110,6 +112,11 @@ async function lease() {
   }
   throw new Error("The background worker is busy with this workspace. Try again in a minute.");
 }
+let leased = false;
+process.on("SIGINT", () => {
+  log("Stopping safely…");
+  (leased ? release() : Promise.resolve()).finally(() => pool.end().finally(() => process.exit(130)));
+});
 async function release() {
   const open = (await pool.query(
     "SELECT id,reservation_id FROM decision_batches WHERE workspace_id=$1 AND provider_name LIKE $2 AND status NOT IN ('complete','failed')",
@@ -166,12 +173,16 @@ async function main() {
   for (const name of ["GEMINI_REQUEST_RESERVE_GBP", "EXTER_AD_MEDIA_GBP_PER_USD"])
     if (!(Number(process.env[name]) > 0)) throw new Error(`${name} is missing or not a number on this service.`);
 
+  log("Waiting for the background worker to pause this workspace…");
   await lease();
+  leased = true;
   try {
     const started = new Date();
-    for (let i = 0; i < 12; i++) {
+    log("Preparing ads and posts (no cost)…");
+    for (let i = 0; i < 20; i++) {
       const saved = await syncDecisionItems(pool, db, workspace, keys, 500);
       const inv = await decisionInventory(pool, workspace);
+      log(`  ${inv.total - inv.preparing} of ${inv.total} ready`);
       if (!saved || inv.preparing === 0) break;
     }
     const inv = await decisionInventory(pool, workspace);
@@ -214,9 +225,20 @@ async function main() {
     // 2. Cost check and approval, then profiles, territories and names.
     const quote = await quoteProfiles(pool, workspace);
     if (!quote.configured) throw new Error("The AI cost settings are incomplete on this service.");
-    log(`To analyse: ${quote.uniqueItems} creatives · estimated £${(quote.estimatedGbp ?? 0).toFixed(2)} at batch prices (about £${((quote.estimatedGbp ?? 0) * 2).toFixed(2)} as standard requests).`);
+    const byPlatform = (await pool.query(
+      "SELECT platform,kind,count(DISTINCT input_hash)::integer n FROM decision_items WHERE workspace_id=$1 AND kind<>'review' AND profile_id IS NULL AND status IN ('queued','waiting_approval','blocked') GROUP BY 1,2 ORDER BY 1,2",
+      [workspace],
+    )).rows;
+    for (const r of byPlatform) log(`  Not analysed yet: ${r.n} ${r.platform} ${r.kind === "ad" ? "ads" : "posts"}`);
+    const scoped = byPlatform.filter((r) => !platform || r.platform === platform).reduce((n, r) => n + r.n, 0);
+    const share = quote.uniqueItems ? scoped / quote.uniqueItems : 0, estimate = (quote.estimatedGbp ?? 0) * share * 2;
+    log(`To analyse${platform ? ` (${platform} only)` : ""}: ${scoped} creatives · estimated £${estimate.toFixed(2)} · about ${Math.max(1, Math.ceil(scoped / 150))} min.`);
     if (dryRun) return log("Dry run: nothing was sent.");
-    if (quote.uniqueItems) {
+    if (platform && scoped) {
+      await pool.query("INSERT INTO decision_backfill_inputs(workspace_id,input_hash,quote_hash) SELECT DISTINCT workspace_id,input_hash,$2 FROM decision_items WHERE workspace_id=$1 AND platform=$3 AND kind<>'review' AND profile_id IS NULL AND status IN ('queued','waiting_approval','blocked') ON CONFLICT(workspace_id,input_hash) DO UPDATE SET quote_hash=excluded.quote_hash,approved_at=now()", [workspace, quote.hash, platform]);
+      await pool.query("UPDATE decision_policies SET max_batch_gbp=GREATEST(COALESCE(max_batch_gbp,0),$2) WHERE workspace_id=$1", [workspace, quote.maximumPerBatch]);
+      await pool.query("UPDATE decision_items SET status='queued',reason=NULL WHERE workspace_id=$1 AND platform=$2 AND kind<>'review' AND profile_id IS NULL AND status IN ('waiting_approval','blocked')", [workspace, platform]);
+    } else if (scoped) {
       try {
         await approveProfiles(pool, workspace, quote.hash);
       } catch {
